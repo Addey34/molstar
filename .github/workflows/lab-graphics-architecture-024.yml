@@ -1,0 +1,63 @@
+name: Lab graphics architecture 024
+on:
+  push:
+    branches:
+      - lab/graphics-architecture-024
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-architecture-024
+  cancel-in-progress: false
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium and software Vulkan
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Compare architecture on existing complex scenes
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/graphics-024"
+          source=packages/graphics/src/canvas3d/passes/multi-sample.ts
+          baseline=10c79231df9ff389547d8c2184039ccb4a3216dc
+          mkdir -p "$root"
+          git fetch --no-tags --depth=1 origin "$baseline"
+          cp "$source" "$RUNNER_TEMP/experiment.ts"
+          trap 'cp "$RUNNER_TEMP/experiment.ts" "$source"' EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; pnpm exec playwright --version; uname -a; lscpu; } > "$root/environment.txt"
+          for variant in baseline experiment; do
+            mkdir -p "$root/$variant"
+            if [ "$variant" = baseline ]; then git show "$baseline:$source" > "$source"; else cp "$RUNNER_TEMP/experiment.ts" "$source"; fi
+            git hash-object "$source" > "$root/$variant/source.txt"
+            pnpm test:visual --filter 'renderer/marking/architecture024-*' --profiles webgl2,webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --budget 420 --timing 2>&1 | tee "$root/$variant/run.log"
+          done
+          cp "$RUNNER_TEMP/experiment.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Record changes and verify invariant controls
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check pillow==12.0.0 numpy==2.3.5
+          python research-lab/architecture-024.py "$RUNNER_TEMP/graphics-024"
+      - name: Preserve diagnostic images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-architecture-024
+          path: ${{ runner.temp }}/graphics-024/
+          retention-days: 14

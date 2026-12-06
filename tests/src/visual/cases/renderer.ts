@@ -1187,3 +1187,66 @@ RendererCases.push(
     ),
   ),
 );
+
+// Fork-only counter-audit of the causal intervention on existing renderer scenes.
+// Deliberately keep changed images as diagnostics rather than bless new snapshots.
+const architecture024Sources = [
+  'renderer/multisample/on',
+  'renderer/multisample/smaa',
+  'renderer/marking/highlight-select',
+  'renderer/marking/mark-tones',
+  'renderer/marking/multi-sample-smaa',
+  'renderer/marking/dim-occlusion',
+  'renderer/marking/dim-occlusion-half-resolution',
+  'renderer/marking/transparent-layer-marked',
+  'renderer/marking/transparent-layer-unmarked',
+  'renderer/marking/alpha-thickness',
+  'renderer/marking/direct-volume',
+] as const;
+function architecture024Case(id: string): VisualTestCase {
+  const test = RendererCases.find((c) => c.id === id);
+  if (!test) throw new Error('Missing architecture source case: ' + id);
+  return test;
+}
+RendererCases.push(
+  ...architecture024Sources.map((id): VisualTestCase => {
+    const test = architecture024Case(id);
+    return {
+      ...test,
+      id: 'renderer/marking/architecture024-' + id.split('/').slice(1).join('-'),
+      tags: [],
+      size: { width: 384, height: 384 },
+      canvasProps: { ...test.canvasProps, multiSample: { ...test.canvasProps?.multiSample, mode: 'on', sampleLevel: 2 } },
+    };
+  }),
+  ...(['off', 'smaa'] as const).map((mode): VisualTestCase => {
+    const test = architecture024Case('renderer/marking/dim-occlusion');
+    return {
+      ...test,
+      id: 'renderer/marking/architecture024-no-multisample-' + mode,
+      tags: [],
+      size: { width: 384, height: 384 },
+      canvasProps: {
+        ...test.canvasProps,
+        multiSample: { mode: 'off' },
+        postprocessing: {
+          ...test.canvasProps?.postprocessing,
+          antialiasing: mode === 'smaa' ? { name: 'smaa', params: PD.getDefaultValues(SmaaParams) } : { name: 'off', params: {} },
+        },
+      },
+    };
+  }),
+  ...(['transparent-background', 'more-samples'] as const).map((variant): VisualTestCase => {
+    const test = architecture024Case('renderer/marking/composition022-white-80-overlay');
+    return {
+      ...test,
+      id: 'renderer/marking/architecture024-' + variant,
+      tags: [],
+      canvasProps: {
+        ...test.canvasProps,
+        ...(variant === 'transparent-background' ? { transparentBackground: true } : {}),
+        multiSample: { mode: 'on', sampleLevel: variant === 'more-samples' ? 4 : 2 },
+      },
+    };
+  }),
+);
