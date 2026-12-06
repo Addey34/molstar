@@ -1,0 +1,29 @@
+# MOL-QUALIFICATION-002 — 2026-12-06
+
+Status: remote execution launched; qualification pending. No claim of reproduction or fix.
+
+## Execution
+
+- Fork Actions workflow endpoint node.yml now reports active (ID 442723647).
+- Upstream and fork master were identical at fa0d097489b12414edc2809e735a5d0ead2b3867.
+- Dedicated branch lab/qualification-002 starts from that SHA, with only a fork-specific workflow added.
+- Workflow commit: 69a098bd455f9098257ac106096c35c6428d4fb9.
+- Run: https://github.com/Addey34/molstar/actions/runs/47617791007 — in_progress at first observation.
+- Source: https://github.com/Addey34/molstar/blob/69a098bd455f9098257ac106096c35c6428d4fb9/.github/workflows/lab-qualification-002.yml
+
+The workflow checks out the exact unmodified baseline, uses Node 22, pnpm 12.15.0, frozen dependency installation, Mesa Vulkan, Xvfb, Dawn native binding, and MOLSTAR_REQUIRE_WEBGPU=1. It runs each of the two failing files independently three times with one worker. This deliberately differs from the original two-worker combined run. A pass in isolation does not falsify a concurrency-dependent failure.
+
+## Boundaries
+
+One GitHub-hosted standard public-repository job; 30-minute cap; each invocation has a 180-second outer timeout and 15-second kill grace. Read-only token, no credential persistence, no deployment, no paid runner, no secrets. Push trigger is restricted to this branch and workflow path, with explicit repository guard. Existing official workflows are unmodified. Activation of inherited scheduled workflows is not controlled by this new workflow; inspect fork settings separately. Node patch version, runner image and system packages are not fully pinned; record actual environment and do not claim identical execution environments.
+
+Artifact retention 14 days. Collect baseline/environment, raw logs, per-attempt exit status and summary. Inspect logs for expected test count, skipped tests, assertion, worker crash or infrastructure failure; exit code alone is insufficient. A setup error or timeout is not reproduction. Verify all six intended invocations ran, distinguish runner-level cancellation and artifact upload failure, and read logs before qualifying.
+
+## Decisions after evidence
+
+- If assertion reproduces, investigate draw notification and hold/pending lifecycle with narrowly scoped instrumentation.
+- If SIGABRT reproduces, isolate native device lifetime and texture/readback operations separately.
+- If isolated tests pass, consider a bounded combined two-worker reproduction matching upstream before classifying.
+- No changes to official tests or engine until evidence warrants them; no upstream write.
+
+Master was verified unchanged after workflow commit. No local machine work or additional agent. No additional paid service intentionally used; final resource consumption and results not yet available.
