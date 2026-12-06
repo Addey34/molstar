@@ -1,6 +1,6 @@
 # MOL-GRAPHICS-COMPOSITION-023 — 2026-12-06
 
-Status: causal intervention committed, comparison queued; no qualified correction yet.
+Status: causal intervention passed all eight controlled image groups; not a production-ready correction.
 
 022 completed 24/24 renders and eight diagnostic groups on software WebGL2 and WebGPU; contrast and strength predictions confirmed. See graphics-composition-022.md.
 
@@ -11,3 +11,7 @@ Branch lab/graphics-per-sample-023, HEAD d1590a8b5c64633df3a6e04e34499247e327959
 Workflow https://github.com/Addey34/molstar/actions/runs/47629993642 queued at inspection. Same runner and exact same 24 fixtures from lot 022, baseline and experiment source swap, 48 planned renders, source restored and diff checked. Python compares 8 groups with baseline-derived grayscale edge mask, interior/background and full image max-channel RGBA error. Predeclared gates: reproduce edge mean >10 levels, experiment edge mean <=2 and max <=6, interior/background max <=2, unchanged control/material max <=2. These bounds are specific to the flat unlit opaque display-space scene, not global visual acceptance thresholds. All metrics and unresolved IDs saved before final assertion; no weakened thresholds or hidden failures. Frozen pnpm dependencies, pinned Pillow/Numpy, mandatory backends software rendering, standard runner read-only, 20min cap.
 
 Next inspect actual results, preserve all failures. If causal intervention succeeds, assess architecture costs and design alternatives (e.g. retain per-sample color/opacity covariance or restricted rerender) before production candidate. Need temporal path, redraw invalidation/correctness, HDR, transparent layers, selection, stereo, host effects, SMAA and performance separately. No changes to either narrow CIF fix, no external post/PR, no local user PC computation, no extra paid service intentionally engaged.
+
+## Executed result
+
+Run 47629993642 job 146020090332 success. Both baseline and experiment 12/12 renders per backend (48 total), eight groups passed every predeclared diagnostic gate. Edge counts 723 GL/731 GPU. Before intervention mean max-channel error 17.065/33.347 levels (GL at .4/.8), 16.850/33.289 (GPU), max 21/42. After intervention: all eight groups exactly zero max-channel RGBA error across full 384x384 images (147456 pixels per group), not only the edge masks. No changes in control and material images, likewise exactly zero full-image error. Artifact 15978784847 (1293986 bytes) uploaded; metadata and numeric logs inspected, archive not independently opened in this turn. Timing logs baseline GL/GPU target rendering total 1.7/2.1 s, experiment .9/2.2 s, fixed order and tiny workloads; not a controlled performance conclusion. Causal intervention validates restricted opaque flat non-temporal sample path only. No temporal-specific change, SMAA not solved, no redraw/host/HDR qualification. Next counter-audit 024. No publication or changes to narrow CIF contribution.
