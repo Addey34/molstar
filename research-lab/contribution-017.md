@@ -1,0 +1,17 @@
+# MOL-CONTRIBUTION-017 — 2026-12-06
+
+Status: narrow contribution technically qualified and fork draft updated; owner review and confirmation of applicable maintainer expectations remain pending. No upstream submission.
+
+## Exact contribution and provenance
+
+Fork PR https://github.com/Addey34/molstar/pull/1 open, draft, mergeable, not merged. Head 9124fc0bc241bcc76dfb6071b18362e3e0bdcf38; base and both upstream and fork master fa0d097489b12414edc2809e735a5d0ead2b3867. Compare ahead 2, behind 0. Five files only: CIF Core source, nine-case test file, package contributor, root changelog, v6 changelog. Production change is one conditional expression plus comment/author header. No lab, workflow, dependency or general policy change. Exact CIF Core source blob 659fea5d39e8719e706086ffc2ea695568438271 identical at narrow HEAD, experimental fix 15afb7158f0d3e74f70872241e964f52a9bbc5b0, oracle 90f2b2bf13f08aee2b12d9284dfb4c7dcf48720d and final corpus b1922c4515c03cc897ed2f63f16b714ec27af98f. Official run 47619358875 attempt 2 success, nine jobs successful. Native GL checkout log shows synthetic merge 59b644873999be6591f20bf7f15422008f82818e; REST confirms parents base and head and tree a09c0b4780845fdae47f2bbad7f9bcfaca1fafd3 exactly equals head tree. First native GL image failure preserved; successful retry does not establish cause or eliminate intermittency.
+
+## Contribution rules and overlap
+
+Read exact upstream README (welcomes issues/PRs), AGENTS.md (v6 architecture, test lanes, headers, changelogs) and PR template. No standalone CONTRIBUTING/AI_POLICY/AI_CONTRIBUTING/CLA/DCO file found in recursive repository tree by filename check; public web search did not establish a Molstar AI submission policy. Absence of found policy is not permission. Owner must review actual patch and be able to explain and maintain it; confirm applicable maintainer expectations before external action. Current REST list 15 open PRs, no apparent overlapping CIF-name fix in titles; new #2092 concerns GPU surfaces. Targeted open issue search found no new related result. Not exhaustive of unpublished work or all diffs. Issue #2090 remains open with zero comments at inspection; original sandbox not independently accessible, no claim of resolution. Published v5.13.0 divergence verified in lab; no v5 backport submitted.
+
+## Evidence and decision
+
+PR body updated with red/green tests, real/synthetic Gemmi comparison, targeted mutation evidence, exact tree and retry disclosure. Explicitly states ChatGPT generated implementation, tests and experiments under owner direction, not merely incidental assistance. Owner and maintainer-policy gates unchecked. No code change or review request. Do not merge mirror master. Retain narrow scope and upstream review burden low. No external issue/PR/comment created during this lot.
+
+Performance 016 completed: 2800 timed constructions, five settings (up to 192 operators), 5.3–12.1% lower warm medians vs lot 015, no clear cold improvement. Keep simpler lot 015 as experimental base; no promotion of reverse index. No new paid service intentionally used, no local PC. Next action after human review: obtain explicit owner approval for external contact and confirm AI policy (a concise factual inquiry if needed); choose correct upstream branch with maintainers, then submit only the narrow correction if accepted. Do not claim author personally wrote code or scientific certification. See performance-016.md for caveats.
