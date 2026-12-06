@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/lab-cif-core-2090.yml
       - packages/model/src/formats/structure/_test/cif-core-lab-2090.test.ts
+      - packages/model/src/formats/structure/cif-core.ts
 
 permissions:
   contents: read
@@ -39,3 +40,5 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run existing and exploratory CIF Core tests
         run: pnpm test:unit packages/model/src/formats/structure/_test/cif-core --maxWorkers=1 --reporter=verbose
+      - name: Run model structure-format and core symmetry tests
+        run: pnpm test:unit packages/model/src/formats/structure packages/core/src/math/geometry/_test/spacegroup --maxWorkers=2 --reporter=default
