@@ -341,6 +341,55 @@ export async function renderTest(
     // capturing would read from the released context: its error instead of the read's
     if (releaseErrors.includes(NotRestored)) throw new Error(releaseErrors.join('; '));
 
+    // LAB ONLY: do not call requestDraw on every frame, which can restart accumulation.
+    // Read a persistent outside target after the public progress counter has converged.
+    if (test.labTemporalConvergence) {
+      const outside = createOutsideTarget(context.graphics, canvas.width, canvas.height);
+      const progress: number[] = [];
+      let frames = 0;
+      const sub = canvas3d.frameDrawn.subscribe(() => { frames++; });
+      const errors: string[] = [];
+      try {
+        canvas3d.setOutput(outside.target);
+        await canvas3d.prepare();
+        await context.graphics.resources.pending.whenReady();
+        const expected = 2 ** (p.multiSample.sampleLevel ?? 2);
+        canvas3d.requestDraw();
+        let converged = false;
+        for (let i = 0; i < 64; i++) {
+          canvas3d.tick(now(), { isSynchronous: true });
+          context.graphics.flush();
+          await context.graphics.waitForGpuCommandsComplete();
+          await context.graphics.resources.pending.whenReady();
+          const a = canvas3d.accumulation;
+          if (a) {
+            if (a.total !== expected) errors.push('Unexpected accumulation total: ' + a.total);
+            progress.push(a.done);
+          } else if (progress.some((n) => n > 0) && frames >= 2) {
+            converged = true;
+            break;
+          }
+        }
+        if (!converged) errors.push('Temporal convergence not observed: ' + JSON.stringify({ frames, progress }));
+        if (progress.some((v, i) => i > 0 && v < progress[i - 1])) {
+          errors.push('Temporal accumulation restarted during static scene: ' + progress.join(','));
+        }
+        console.log('LAB temporal026', test.id, JSON.stringify({ frames, progress, converged, expected }));
+        const bytes = await context.graphics.readRenderTarget(outside.target, 0, 0, canvas.width, canvas.height);
+        const image = new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height);
+        return {
+          image,
+          errors: [...errors, ...interactErrors, ...releaseErrors, ...instance.takeErrors(), ...log.errors, ...(test.checkImage?.(image) ?? [])],
+          warnings: log.warnings,
+          timeMs: performance.now() - start,
+        };
+      } finally {
+        sub.unsubscribe();
+        canvas3d.setOutput('drawing-buffer');
+        outside.destroy();
+      }
+    }
+
     if (test.capture === 'canvas' || test.capture === 'output') {
       // each frame drawn after one with the camera turned (`cameraMotion`), 16 ms before it: every repeat (draw
       // lists) and the output's frames blurred as the first

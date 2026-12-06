@@ -1187,3 +1187,25 @@ RendererCases.push(
     ),
   ),
 );
+
+// Fork-only interactive temporal convergence cases, not image-pass exports.
+const temporal026Sources = [
+  'white-80-control', 'white-80-overlay', 'white-80-material',
+  'black-80-control', 'black-80-overlay', 'black-80-material',
+] as const;
+RendererCases.push(
+  ...[2, 4].flatMap((sampleLevel) =>
+    temporal026Sources.map((suffix): VisualTestCase => {
+      const source = RendererCases.find((c) => c.id === 'renderer/marking/composition022-' + suffix);
+      if (!source) throw new Error('Missing temporal source case: ' + suffix);
+      return {
+        ...source,
+        id: `renderer/marking/temporal026-level${sampleLevel}-${suffix}`,
+        tags: [],
+        capture: 'output',
+        labTemporalConvergence: true,
+        canvasProps: { ...source.canvasProps, multiSample: { mode: 'temporal', sampleLevel } },
+      };
+    }),
+  ),
+);
