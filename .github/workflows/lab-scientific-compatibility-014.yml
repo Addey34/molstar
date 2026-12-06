@@ -1,0 +1,63 @@
+name: Lab scientific compatibility 014
+on:
+  push:
+    branches:
+      - lab/scientific-compatibility-014
+permissions:
+  contents: read
+concurrency:
+  group: lab-scientific-compatibility-014
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Generate reference and install
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/compat" "$RUNNER_TEMP/wheels"
+          python -m pip download --only-binary=:all: --no-deps gemmi==0.7.5 -d "$RUNNER_TEMP/wheels"
+          sha256sum "$RUNNER_TEMP"/wheels/* > "$RUNNER_TEMP/compat/wheels.sha256"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          python research-lab/oracle/compatibility.py "$RUNNER_TEMP/compat/reference.json"
+          test "$(git hash-object data/examples/867861-core.cif)" = aa77d962c74517ca7f4d83f5e008ad91c0cbe490
+          pnpm install --frozen-lockfile
+      - name: Differential source comparison
+        run: |
+          set -euo pipefail
+          source=packages/model/src/formats/structure/cif-core.ts
+          baseline=fa0d097489b12414edc2809e735a5d0ead2b3867
+          candidate=e8cce7a5ed2fe58af79344a93f09f3078b4257e2
+          git fetch --no-tags --depth=1 origin "$baseline" "$candidate"
+          cp "$source" "$RUNNER_TEMP/original.ts"
+          trap 'cp "$RUNNER_TEMP/original.ts" "$source"' EXIT
+          for label in upstream prototype; do
+            if [ "$label" = upstream ]; then sha="$baseline"; else sha="$candidate"; fi
+            git show "$sha:$source" > "$source"
+            echo "$label $sha $(git hash-object "$source")"
+            MOL_COMPAT_REFERENCE="$RUNNER_TEMP/compat/reference.json" MOL_COMPAT_REPORT="$RUNNER_TEMP/compat/$label.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-compat-lab.test.ts --maxWorkers=1 --reporter=verbose
+          done
+          cp "$RUNNER_TEMP/original.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Preserve aggregate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scientific-compatibility-014
+          path: ${{ runner.temp }}/compat/
+          retention-days: 14
