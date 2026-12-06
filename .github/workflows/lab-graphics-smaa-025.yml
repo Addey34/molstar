@@ -1,0 +1,69 @@
+name: Lab graphics SMAA 025
+on:
+  push:
+    branches:
+      - lab/graphics-smaa-025
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-smaa-025
+  cancel-in-progress: false
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium and software Vulkan
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Render baseline and instrumented coverage
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/graphics-025"
+          gl=packages/graphics/src/gl/webgl/shader/marking/overlay.frag.ts
+          gpu=packages/graphics/src/gl/webgpu/shader/marking.wgsl.ts
+          mkdir -p "$root"
+          cp "$gl" "$RUNNER_TEMP/original-gl.ts"
+          cp "$gpu" "$RUNNER_TEMP/original-gpu.ts"
+          trap 'cp "$RUNNER_TEMP/original-gl.ts" "$gl"; cp "$RUNNER_TEMP/original-gpu.ts" "$gpu"' EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; pnpm exec playwright --version; uname -a; lscpu; } > "$root/environment.txt"
+          for variant in baseline probe; do
+            mkdir -p "$root/$variant"
+            if [ "$variant" = probe ]; then
+              cp research-lab/smaa025-overlay-gl.txt "$gl"
+              cp research-lab/smaa025-marking-gpu.txt "$gpu"
+            fi
+            git hash-object "$gl" "$gpu" > "$root/$variant/source.txt"
+            filter='renderer/marking/smaa025-*'
+            if [ "$variant" = probe ]; then filter='renderer/marking/smaa025-*-overlay'; fi
+            pnpm test:visual --filter "$filter" --profiles webgl2,webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --budget 420 --timing 2>&1 | tee "$root/$variant/run.log"
+          done
+          cp "$RUNNER_TEMP/original-gl.ts" "$gl"
+          cp "$RUNNER_TEMP/original-gpu.ts" "$gpu"
+          git diff --exit-code -- "$gl" "$gpu"
+      - name: Analyse actual coverage versus color weights
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check pillow==12.0.0 numpy==2.3.5
+          python research-lab/smaa-025.py "$RUNNER_TEMP/graphics-025"
+      - name: Preserve diagnostic images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-smaa-025
+          path: ${{ runner.temp }}/graphics-025/
+          retention-days: 14

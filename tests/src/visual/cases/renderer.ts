@@ -1187,3 +1187,53 @@ RendererCases.push(
     ),
   ),
 );
+
+// Fork-only SMAA diagnostic. No jitter, no lighting, no selection fill or edge.
+// Vary foreground contrast across SMAA's default edge threshold (0.1).
+RendererCases.push(
+  ...([
+    ['white-high', 0xffffff, 0x333333],
+    ['black-high', 0x000000, 0xcccccc],
+    ['white-low', 0xffffff, 0xeeeeee],
+    ['black-low', 0x000000, 0x111111],
+  ] as const).flatMap(([contrast, background, foreground]): VisualTestCase[] =>
+    (['control', 'overlay', 'material'] as const).map((variant): VisualTestCase => ({
+      id: `renderer/marking/smaa025-${contrast}-${variant}`,
+      description: 'SMAA color versus numeric coverage mask; unlit opaque objects.',
+      requires: Impostor,
+      size: { width: 384, height: 384 },
+      view: ObliqueView,
+      canvasProps: {
+        renderer: {
+          backgroundColor: Color(background), dimColor: Color(background),
+          dimStrength: variant === 'control' ? 0 : 0.8, colorMarker: true,
+          selectStrength: 0, highlightStrength: 0,
+        },
+        marking: {
+          ...PD.getDefaultValues(MarkingParams), enabled: variant !== 'material',
+          selectEdgeStrength: 0, highlightEdgeStrength: 0,
+        },
+        multiSample: { mode: 'off' },
+        postprocessing: {
+          antialiasing: { name: 'smaa', params: PD.getDefaultValues(SmaaParams) },
+          occlusion: { name: 'off', params: {} },
+          outline: { name: 'off', params: {} },
+        },
+      },
+      scene: async () => {
+        const selected = await shapeRepr('mesh', meshBox(4), {
+          colors: [Color(0x4477bb)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(-9, 0, 0))],
+          props: { ignoreLight: true },
+        });
+        selected.mark(EveryLoci, MarkerAction.Select);
+        const unmarked = await shapeRepr('spheres', sphereGrid(3, 2.8), {
+          colors: [Color(foreground)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(6, 0, 0))],
+          props: { alpha: 1, ignoreLight: true },
+        });
+        return [selected, unmarked];
+      },
+    })),
+  ),
+);
