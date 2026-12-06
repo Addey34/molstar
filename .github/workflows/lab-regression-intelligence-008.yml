@@ -1,0 +1,116 @@
+name: Lab regression intelligence 008
+on:
+  push:
+    branches:
+      - lab/regression-intelligence-008
+    paths:
+      - .github/workflows/lab-regression-intelligence-008.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-regression-intelligence-008
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STRUCT_IMAGE_REPORT: '1'
+      BASELINE: fa0d097489b12414edc2809e735a5d0ead2b3867
+      CANDIDATE: 9124fc0bc241bcc76dfb6071b18362e3e0bdcf38
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Record environment and scope
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/regression"
+          git cat-file -e "$BASELINE^{commit}"
+          git cat-file -e "$CANDIDATE^{commit}"
+          git diff --name-status "$BASELINE" "$CANDIDATE" | tee "$RUNNER_TEMP/regression/diff.txt"
+          git diff --exit-code "$BASELINE" "$CANDIDATE" -- pnpm-lock.yaml scripts/native.mjs packages/graphics packages/struct/plugin
+          {
+            git rev-parse HEAD
+            node --version
+            pnpm --version
+            cat /etc/os-release
+            uname -a
+            lscpu
+            free -m
+            echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+          } > "$RUNNER_TEMP/regression/environment.txt"
+      - name: Install frozen dependencies and native GL
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm native:install
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+      - name: Alternating paired reproduction
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/regression"
+          printf 'label\tattempt\tsha\texit\n' > "$evidence/status.tsv"
+          # Alternate order to reduce systematic first-run bias; one worker, separate process per trial.
+          for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then order="candidate baseline"; else order="baseline candidate"; fi
+            for label in $order; do
+              if [ "$label" = baseline ]; then sha="$BASELINE"; else sha="$CANDIDATE"; fi
+              git checkout --detach "$sha"
+              test "$(git rev-parse HEAD)" = "$sha"
+              prefix="$evidence/$label-$attempt"
+              set +e
+              timeout --signal=TERM --kill-after=15s 120s xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/struct/plugin/src/features/export/_test/image-gl.test.ts --mode medium --maxWorkers=1 --reporter=verbose --reporter=json --outputFile="$prefix.json" 2>&1 | tee "$prefix.log"
+              code=${PIPESTATUS[0]}
+              set -e
+              printf '%s\t%s\t%s\t%s\n' "$label" "$attempt" "$sha" "$code" >> "$evidence/status.tsv"
+            done
+          done
+          python - "$evidence" <<'PY'
+          import csv, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          trials = list(csv.DictReader((root / "status.tsv").open(), delimiter="\t"))
+          assert len(trials) == 6, len(trials)
+          complete = True
+          for trial in trials:
+              prefix = root / (trial["label"] + "-" + trial["attempt"])
+              try:
+                  report = json.loads(prefix.with_suffix(".json").read_text())
+                  tests = [t for s in report["testResults"] for t in s["assertionResults"]]
+                  radial = [t for t in tests if "radialGradient background spans" in t["title"]]
+                  assert len(tests) == 7 and len(radial) == 1
+                  assert all(t["status"] in ("passed", "failed") for t in tests)
+                  assert trial["exit"] in ("0", "1")
+                  assert int(trial["exit"]) == int(any(t["status"] == "failed" for t in tests))
+                  trial.update({"radial": radial[0]["status"], "passed": report["numPassedTests"], "failed": report["numFailedTests"]})
+              except (OSError, KeyError, ValueError, AssertionError) as err:
+                  trial.update({"radial": "inconclusive", "reason": str(err)})
+                  complete = False
+              print(json.dumps(trial))
+          (root / "summary.json").write_text(json.dumps(trials, indent=2))
+          if not complete:
+              raise SystemExit("Incomplete trial evidence: do not classify")
+          # Preserve the actual outcome; an observed assertion failure is not a green qualification.
+          if any(t["exit"] != "0" for t in trials):
+              raise SystemExit("At least one native GL trial failed")
+          PY
+      - name: Preserve paired evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-intelligence-008
+          path: ${{ runner.temp }}/regression/
+          if-no-files-found: warn
+          retention-days: 14
