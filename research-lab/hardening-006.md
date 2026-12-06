@@ -1,6 +1,6 @@
 # MOL-LAB-HARDENING-006 — 2026-12-06
 
-Status: clean contribution CI restarted after formatting correction; independent oracle launched. No upstream submission.
+Status: independent Gemmi comparison 20/20 passed; clean contribution CI pending. No upstream submission.
 
 ## Clean contribution and gate
 
@@ -17,3 +17,7 @@ This is deterministic synthetic coverage, not a real-world corpus, general prope
 ## Reusable gate and resource policy
 
 For a candidate: exact base/HEAD, baseline fail on intended invariant, negative controls, minimal patch, independent oracle when scientific geometry affected, targeted then official CI, inspect raw logs and record unexecuted checks, source/licence/units/tolerance, external policy and owner review. Reuse built-in tests; do not add general tools without demonstrated need. Prefer isolated narrow runs, then one official run per finalized revision; avoid excessive reruns. This revision triggered a second full run while first still finishing; record that overlap and avoid repetition. No extra paid service intentionally used, no local PC, no upstream action. Stable v5.13.0 source contains same name logic but not independently executed; original issue #2090 remains unconfirmed. No actual external AI submission policy confirmed. Unknown-name behavior is preserved, not certified scientifically safe.
+
+## Executed oracle result
+
+Run 47619446360, job 145986976754: success. Generation log confirms Gemmi 0.7.5 generated 20 cases and 60 reference atom positions. All 20 distinct Vitest cases passed, no skips reported. This covers 180 Cartesian coordinate comparisons, 20 volume and dimension checks, group and operator count checks and sampled symmetry application. Artifact 15975135995 uploaded (2283 bytes): https://github.com/Addey34/molstar/actions/runs/47619446360/artifacts/15975135995 . Artifact metadata and logs verified, archive contents not separately inspected. Independent oracle comparison is qualified only for the selected cases and exact branch commit. Latest official CI 47619358875: formatting/lint, build, quick shards 2/3/4 passed; others pending at inspection. No further full run launched. Next: read final CI results, evaluate stable v5 with same oracle, then consider real licensed CIF fixtures and maintainer submission gate.
