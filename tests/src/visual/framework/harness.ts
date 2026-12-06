@@ -380,7 +380,10 @@ export async function renderTest(
           ready: pending.isReady(), tracked: pending.trackedCount - trackedBefore,
           events: events.slice() };
         const bytes = await context.graphics.readRenderTarget(outside.target, 0, 0, canvas.width, canvas.height);
-        return { image: new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height), events: phase.events, phase };
+        const image = new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height);
+        const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(image.data));
+        const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        return { image, events: phase.events, phase: { ...phase, sha256 } };
       };
       const difference = (a: ImageData, b: ImageData) => {
         let max = 0, sum = 0, changed = 0, gt2 = 0;

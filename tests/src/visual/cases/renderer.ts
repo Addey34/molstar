@@ -1103,7 +1103,7 @@ RendererCases.push(
 
 // Fork-only focused temporal counter-audit: same original 027 scene and controls.
 RendererCases.push(
-  ...([{ mode: 'on', level: 2 }, { mode: 'temporal', level: 2 }, { mode: 'temporal', level: 4 }] as const).flatMap(({ mode, level }) =>
+  ...([{ mode: 'off', level: 2 }, { mode: 'on', level: 2 }, { mode: 'temporal', level: 2 }, { mode: 'temporal', level: 4 }] as const).flatMap(({ mode, level }) =>
     [false, true].map((smaa): VisualTestCase => {
       const source = RendererCases.find(c => c.id === 'renderer/marking/composition022-white-80-overlay');
       if (!source) throw new Error('Missing temporal source case');
