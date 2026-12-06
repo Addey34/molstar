@@ -4,6 +4,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { CIF } from '@molstar/io/reader/cif';
 import type { Mat4 } from '@molstar/core/math/linear-algebra';
@@ -23,8 +25,11 @@ describe('bounded operation lookup performance',()=>{
     if(!input||!output)throw new Error('Missing paths');
     const refs=JSON.parse(readFileSync(input,'utf8')) as Ref[];
     expect(refs.length).toBe(5);
-    const gc=(globalThis as {gc?:()=>void}).gc;
-    if(!gc)throw new Error('GC must be exposed for retained-memory snapshots');
+    // Vitest isolates the test context from the parent Node process.
+    // Expose GC only in this disposable benchmark worker.
+    setFlagsFromString('--expose_gc');
+    const gc=runInNewContext('gc') as ()=>void;
+    if(typeof gc!=='function')throw new Error('GC must be exposed for retained-memory snapshots');
     gc();
     const before=process.memoryUsage();
     const rows=[];
