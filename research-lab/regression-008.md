@@ -1,6 +1,6 @@
 # MOL-REGRESSION-INTELLIGENCE-008 — 2026-12-06
 
-Status: scientific corpus closed successfully; paired native GL experiment running. Contribution PR remains a fork-only draft.
+Status: paired medium image tests 42/42 passed; lab verifier failed due to lane exclusions. Official medium failure unresolved.
 
 ## Confirmed evidence
 
@@ -17,3 +17,7 @@ Branch lab/regression-intelligence-008 based on exact clean contribution HEAD, w
 This paired experiment reduces environment differences but does not reproduce full medium-suite contention, process reuse across other files or all runner hardware. A six-trial pass does not prove that the earlier failure is resolved. If baseline fails, investigate shared rendering behavior independently; if only candidate fails, inspect indirect model impact and reproduce; if both pass, record non-reproduction and consider bounded full-medium baseline run with telemetry. If the experiment checker fails, inspect actual logs before concluding. Keep independent Dawn worker aborts separate; current clean PR Dawn job passed, not proof of a fix.
 
 Resource policy: use targeted official tests, one bounded job, no new paid service or local PC. No broad infrastructure expansion until measurable need. Owner approval and maintainer policy gate remain mandatory.
+
+## Paired results
+
+Run 47620179642 job 145989263214 ended failure at lab verifier, not at a rendering test. All six trial logs and exit statuses show 7 passed, 3 skipped (heavy cases), exit 0. 42 executed medium tests succeeded, 18 lane exclusions across repetitions. Every trial radialGradient metrics identical: max channel difference 15, divergent pixels 15, maximum per row/column 4. All six named tiled-vs-untiled metrics identical across trials and both revisions. First-run timings differ substantially; not a benchmark. The verifier erroneously required seven total assertions without skips; actual report has ten including three heavy exclusions. Automated classification remains inconclusive; raw-log evidence supports non-reproduction under isolated conditions. Artifact 15975027464, 16260 bytes, upload verified, JSON archive not independently inspected. Do not waive original official failure. No causal link to CIF fix established. Next bounded investigation should use actual medium lane on baseline or retry only original failed job with explicit provenance (not silently greenwash); preserve first attempt and separate results.
