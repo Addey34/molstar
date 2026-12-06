@@ -1,0 +1,14 @@
+# MOL-TENSOR-LOCALITY-038-A — 2026-12-06
+
+Status: independent opportunity selected while temporal 035 running; protocol pushed, not qualified. Exact upstream parent fa0d097489b12414edc2809e735a5d0ead2b3867. Issue #1736 open, 0 comments when read; maintainer explicitly requests an experiment for Tensor.forEach preserving memory locality vs function-call cost. Limited PR search returned #1735 and #1421, both closed. Existing Tensor.strides deliberately returns undefined for copied or overridden accessor spaces; preserve that invariant. AGENTS.md says ask before changing a public API, so no exported method, no production or caller changes, no new dependencies. Experimental implementation only inside native Vitest test. Header attribution and formatting not yet verified by lint; no local typecheck/run before push.
+
+Compare five methods on identical logical work: canonical inline, storage-order inline, canonical callback, storage-order callback, and storage-order direct-read callback with guarded strides. Compare exact integer sums and coordinate-weighted sums (order-independent); 6 axis permutations, 2 non-cubic dimensions (122,880 and 3,932,160 cells), 2 workloads, 10 rounds/method per case, 1,200 timed traversals plus 240 warmups. Each method occupies every position twice using rotated/reversed schedules. Median/MAD/range and within-round ratios, no timing threshold. Correctness sweeps ranks 1–4, singleton and zero extents, overridden getters (copy and in place), nested iteration, exact physical order. Borrowed coordinates are a proposed contract, not public API; rank zero and arbitrary malformed dimensions not scoped. Callback mutation of coords unsupported. Existing Tensor tests run alongside. CPU Node/V8 only, no browser/real volume workload yet. Direct access is valid only on native unchanged spaces and storage order; custom space fallback uses get. Actual results needed before proposing an API. No upstream post or issue creation.
+
+## Opportunity queue from initial audit (not exhaustive)
+- #1952: confirmed cause, no safe general patch; retain evidence, await maintainer preferences.
+- Temporal 035: hypothesis under test; 036/037 conditional.
+- #1736: explicit invitation to test an algorithmic optimization; first independent 038-A experiment.
+- Graphics: existing benchmark suite already covers render overhead, culling/raster, GPU pass timestamps, surfaces, marching cubes, volume and video. Reuse rather than duplicate; identify actual bottleneck on hardware before patching.
+- #798: reported iOS crash/reload; needs device and current reproducibility, not assumed a live memory defect.
+- Memory 039: inspect accounting and resource lifetimes, actual VRAM not yet measured.
+- Scientific data 040: inspect wrapped Tensor and real volume call sites if 038-A justifies further work; no blanket replacement.
