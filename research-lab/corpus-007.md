@@ -1,6 +1,6 @@
 # MOL-SCIENTIFIC-CORPUS-007 — 2026-12-06
 
-Status: expanded campaign launched; results pending. No new contribution-source changes.
+Status: real and stable comparisons executed; both mutants detected, variant-specific checker correction launched. No new contribution-source changes.
 
 ## Official contribution CI
 
@@ -20,3 +20,7 @@ Branch lab/scientific-corpus-007 from oracle branch 90f2b2bf13f08aee2b12d9284dfb
 - No changes to clean PR HEAD or master; no upstream submission. No PC use or extra paid service intentionally used.
 
 Next: inspect raw logs and results. If any check fails, determine whether engine, oracle, mutation report schema or environment caused it. Independently validate the medium GL anomaly; prepare clean contribution only after gates and owner approval. Do not imply the original #2090 reproduction is known.
+
+## First campaign results
+
+Run 47619853857 job 145988254939: overall failure due to mutation-checker assertion (not a failed v6 scientific comparison). Real Gemmi parser counted 121 unique labels; Molstar matched all 121 and 363 Cartesian components. Corrected v6 21/21 cases passed. Published v5.13.0 matched 12/21, mismatched 9/21 exactly as predicted; all five field-level checks failed on each of the 9 compact/alternate/real cases. No stable backport executed. Mutation positive control 9/9. Removal mutant: expected 3 failures confirmed, checker passed. Wrong-group mutant: 2 failures observed, checker incorrectly required 3; nonorthogonal case only checks geometry and P 1 preserves geometry while losing inversion. Both mutant test runs returned failure; the exact failed names for wrong-group are not yet independently verified from its JSON archive. Correction b1922c4515c03cc897ed2f63f16b714ec27af98f changes only lab checker and invocation, expects 3 vs 2 variant-specific failures and named scientific assertions, no change to regression assertions or production engine. Rerun launched; do not mark mutation gate green until verified. No real data or derived coordinate reference uploaded as artifact. User-visible CI logs report aggregate counts. Clean PR unchanged.
