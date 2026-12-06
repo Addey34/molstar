@@ -76,6 +76,8 @@ export interface VisualTestCase {
    * `Canvas3D.setOutput`) and read from it, its bytes more than a level off the canvas's reported
    */
   readonly capture?: 'image-pass' | 'canvas' | 'output';
+  /** Fork-only temporal marking diagnostic. */
+  readonly labTemporal035?: boolean;
   /**
    * The image pass's size as a multiple of the canvas's (`size`, default 1): an export larger than the canvas, whose
    * screen layer is drawn as large as the canvas shows it

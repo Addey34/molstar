@@ -671,6 +671,7 @@ async function collectRows(page, profile, results, rows) {
         }
       }
     }
+    if (r.id.startsWith('renderer/marking/temporal035-')) console.log('LAB temporal035 row ' + JSON.stringify({ profile, ...row }));
     rows.push(row);
   }
 }

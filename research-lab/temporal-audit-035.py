@@ -1,0 +1,51 @@
+"""Compare within-backend natural vs full and test shifted-depth counterfactual."""
+import json,sys,hashlib
+from pathlib import Path
+root=Path(sys.argv[1]); problems=[]; rows={}
+variants=("baseline","fresh-shifted-depth")
+expected={(p,f"renderer/marking/temporal035-{m}-{n}-{aa}") for p in ("webgl2","webgpu") for m,n in (("on",2),("temporal",2),("temporal",4)) for aa in ("no-aa","smaa")}
+actions=("highlight-spheres","remove-highlight","highlight-again","remove-again","deselect-box","reselect-box")
+def fail(*msg): problems.append(msg)
+for v in variants:
+    data={}; rows[v]=data
+    try:
+        exit_code=int((root/v/"exit.txt").read_text())
+        if exit_code not in (0,1) or (root/v/"tee-exit.txt").read_text().strip()!="0": fail(v,"runner infrastructure")
+        source=(root/v/"source.txt").read_text().strip()
+        if (v=="baseline")!=(source=="3f29882df2807697453f670018a5e1c0a9754948"): fail(v,"source identity")
+        for line in (root/v/"run.log").read_text().splitlines():
+            if not line.startswith("LAB temporal035 row "): continue
+            row=json.loads(line[len("LAB temporal035 row "):])
+            key=(row["profile"],row["id"])
+            if key in data: fail(v,"duplicate",key)
+            if row["status"] not in ("pass","fail") or row.get("errors"): fail(v,"render failure",key,row.get("errors"))
+            traces=[w[len("[target] LAB temporal035 "):] for w in row.get("warnings",[]) if w.startswith("[target] LAB temporal035 ")]
+            if len(traces)!=1: fail(v,"trace count",key); continue
+            t=json.loads(traces[0])
+            if tuple(s["step"] for s in t["steps"])!=actions: fail(v,"action inventory",key)
+            phases=[t["initial"]]+[s[k] for s in t["steps"] for k in ("live","full","repeat")]
+            if any(not f["settled"] or f["wantsFrames"] or f["accumulation"] is not None or not f["ready"] or not f["events"] for f in phases): fail(v,"unsettled",key)
+            for s in t["steps"]:
+                if s["repeatDelta"]["changed"]!=0: fail(v,"unstable reference",key,s["step"])
+                if s["changed"]["changed"]==0: fail(v,"invisible action",key,s["step"])
+                if not all(any(e["kind"]=="scene" for e in s[k]["events"]) for k in ("full","repeat")): fail(v,"forced render missing",key,s["step"])
+            image=root/v/"images"/key[0]/(key[1].replace("/",".")+".target.png")
+            data[key]=dict(status=row["status"],metrics=row.get("metrics"),trace=t,sha256=hashlib.sha256(image.read_bytes()).hexdigest())
+        if set(data)!=expected: fail(v,"inventory",sorted(expected-set(data)),sorted(set(data)-expected))
+        if exit_code!=int(any(r["status"]=="fail" for r in data.values())): fail(v,"runner exit mismatch")
+    except (OSError,ValueError,TypeError,KeyError) as e: fail(v,"parse",str(e))
+pairs=[]
+for key in sorted(expected):
+    if any(key not in rows[v] for v in variants): continue
+    a,b=[rows[v][key] for v in variants]
+    if a["status"]=="pass" and b["status"]=="fail": fail("new cross-backend failure",key)
+    for x,y in zip(a["trace"]["steps"],b["trace"]["steps"]):
+        def brief(s): return dict(delta=s["delta"],kinds=[e["kind"] for e in s["live"]["events"]],repeat=s["repeatDelta"])
+        pair=dict(profile=key[0],case=key[1],action=x["step"],baseline=brief(x),fresh=brief(y))
+        pairs.append(pair); print("LAB temporal035 pair",json.dumps(pair,sort_keys=True))
+if len(pairs)!=72: fail("pair count",len(pairs))
+report=dict(pairs=pairs,problems=problems,actual_cases=sum(map(len,rows.values())),expected_cases=24)
+root.mkdir(parents=True,exist_ok=True)
+(root/"temporal-summary.json").write_text(json.dumps(report,indent=2))
+print("LAB temporal035 summary",json.dumps({k:v for k,v in report.items() if k!="pairs"}))
+sys.exit(bool(problems))
