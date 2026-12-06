@@ -1,0 +1,63 @@
+name: Lab contribution mastery 018
+on:
+  push:
+    branches:
+      - lab/contribution-mastery-018
+permissions:
+  contents: read
+concurrency:
+  group: lab-contribution-mastery-018
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Install frozen dependencies
+        run: npm ci
+      - name: Compare original and fixed v5 source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          git fetch --no-tags --depth=1 origin 68b179ab5c89998131bcc2f8d19ed6506a87e01e
+          source=src/mol-model-formats/structure/cif-core.ts
+          cp "$source" "$RUNNER_TEMP/fixed.ts"
+          trap 'cp "$RUNNER_TEMP/fixed.ts" "$source"' EXIT
+          git show "68b179ab5c89998131bcc2f8d19ed6506a87e01e:$source" > "$source"
+          set +e
+          npm run jest -- --runInBand src/mol-model-formats/structure/_spec/cif-core-spacegroup.spec.ts --json --outputFile="$RUNNER_TEMP/evidence/baseline.json"
+          code=$?
+          set -e
+          test "$code" = 1
+          cp "$RUNNER_TEMP/fixed.ts" "$source"
+          npm run jest -- --runInBand src/mol-model-formats/structure/_spec/cif-core-spacegroup.spec.ts --json --outputFile="$RUNNER_TEMP/evidence/fixed.json"
+          node - "$RUNNER_TEMP/evidence" <<'JS'
+          const fs=require('node:fs'), dir=process.argv[2];
+          for (const [file,pass,fail] of [['baseline',6,3],['fixed',9,0]]) {
+            const report=JSON.parse(fs.readFileSync(dir+'/'+file+'.json'));
+            if(report.numPassedTests!==pass||report.numFailedTests!==fail||report.numPendingTests!==0) throw Error(JSON.stringify(report));
+            console.log(file,pass,fail,report.testResults.flatMap(r=>r.assertionResults.filter(t=>t.status==='failed').map(t=>t.fullName)));
+          }
+          JS
+          git diff --exit-code -- "$source"
+      - name: Lint and related tests
+        run: |
+          npm run lint
+          npm run jest -- --runInBand src/mol-model-formats/structure src/mol-math/geometry
+      - name: Compile libraries
+        run: npm run build:lib
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v5-qualification-018
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 14
