@@ -109,6 +109,36 @@ function entrySignature(entry: SpacegroupEntry): string {
   return signature;
 }
 
+// Lazy reverse indexes of immutable table entries, one bucket per operation count.
+// Build only for operation-only lookups; explicit Hall/number/name can prune first.
+let entriesByOrder: Map<number, SpacegroupEntry[]> | undefined;
+const entriesBySignature = new Map<number, Map<string, SpacegroupEntry[]>>();
+function lookupOperationSet(count: number, signature: string): readonly SpacegroupEntry[] {
+  if (!entriesByOrder) {
+    entriesByOrder = new Map();
+    for (const entry of SpacegroupData) {
+      const n = orderForEntry(entry);
+      const bucket = entriesByOrder.get(n);
+      if (bucket) bucket.push(entry);
+      else entriesByOrder.set(n, [entry]);
+    }
+  }
+  let index = entriesBySignature.get(count);
+  if (!index) {
+    const bucket = entriesByOrder.get(count);
+    if (!bucket) return [];
+    index = new Map();
+    for (const entry of bucket) {
+      const key = entrySignature(entry);
+      const matches = index.get(key);
+      if (matches) matches.push(entry);
+      else index.set(key, [entry]);
+    }
+    entriesBySignature.set(count, index);
+  }
+  return index.get(signature) ?? [];
+}
+
 function parseOperation(text: string): Mat4 {
   // Existing parser is designed for trusted table expressions and uses parseFloat.
   // Validate complete tokens before passing external input to it.
@@ -137,7 +167,10 @@ function resolveExplicitSetting(db: CifCore_Database, size: Vec3, angles: Vec3):
       if(operations.valueKind(i)!==Column.ValueKind.Present) throw new Error('Missing CIF symmetry operation');
       return parseOperation(operations.value(i));
     })):undefined;
-    entries=SpacegroupData.filter(e=>
+    const candidates = provided && !hasHall && !hasNumber && !hasName
+      ? lookupOperationSet(operations.rowCount, provided)
+      : SpacegroupData;
+    entries=candidates.filter(e=>
       (!hasHall||e.hall===hall) &&
       (!hasNumber||e.itaNumber===number) &&
       (!hasName||(named!==undefined && e.itaNumber===named.itaNumber)) &&

@@ -1,0 +1,68 @@
+name: Lab performance 016
+on:
+  push:
+    branches:
+      - lab/performance-016
+permissions:
+  contents: read
+concurrency:
+  group: lab-performance-016
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Install and generate references
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/perf" "$RUNNER_TEMP/wheels"
+          python -m pip download --only-binary=:all: --no-deps gemmi==0.7.5 -d "$RUNNER_TEMP/wheels"
+          sha256sum "$RUNNER_TEMP"/wheels/* > "$RUNNER_TEMP/perf/wheels.sha256"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          python research-lab/oracle/performance.py "$RUNNER_TEMP/perf/reference.json"
+          python research-lab/oracle/cell-aware.py "$RUNNER_TEMP/perf/hr-reference.json"
+          pnpm install --frozen-lockfile
+          { git rev-parse HEAD; node --version; pnpm --version; lscpu; } > "$RUNNER_TEMP/perf/environment.txt"
+      - name: Paired ABBA measurements with GC exposed
+        run: |
+          set -euo pipefail
+          source=packages/model/src/formats/structure/cif-core.ts
+          baseline=03613ced16d0b27887f299c19b228ac421bbdc78
+          git fetch --no-tags --depth=1 origin "$baseline"
+          cp "$source" "$RUNNER_TEMP/original.ts"
+          trap 'cp "$RUNNER_TEMP/original.ts" "$source"' EXIT
+          for label in A1 B1 B2 A2; do
+            if [[ "$label" == A* ]]; then git show "$baseline:$source" > "$source"; else cp "$RUNNER_TEMP/original.ts" "$source"; fi
+            echo "$label $(git hash-object "$source")"
+            MOL_PERF_REF="$RUNNER_TEMP/perf/reference.json" MOL_PERF_REPORT="$RUNNER_TEMP/perf/$label.json" node --expose-gc node_modules/vitest/vitest.mjs run packages/model/src/formats/structure/_test/cif-core-perf-lab.test.ts --project unit --maxWorkers=1 --reporter=verbose
+          done
+          cp "$RUNNER_TEMP/original.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Replay targeted science gates
+        if: always()
+        run: |
+          set -euo pipefail
+          MOL_CELL_REFERENCE="$RUNNER_TEMP/perf/hr-reference.json" MOL_CELL_REPORT="$RUNNER_TEMP/perf/hr-report.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-cell-aware-lab.test.ts --maxWorkers=1 --reporter=verbose
+          pnpm test:unit packages/model/src/formats/structure/_test/cif-core-spacegroup.test.ts packages/model/src/formats/structure/_test/cif-core.test.ts --maxWorkers=1 --reporter=verbose
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-016
+          path: ${{ runner.temp }}/perf/
+          retention-days: 14
