@@ -1,0 +1,106 @@
+name: Lab scientific corpus 007
+on:
+  push:
+    branches:
+      - lab/scientific-corpus-007
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-scientific-corpus-007
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Generate references without redistributing the real fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/wheels"
+          python -m pip download --only-binary=:all: --no-deps gemmi==0.7.5 -d "$RUNNER_TEMP/wheels"
+          sha256sum "$RUNNER_TEMP"/wheels/* > "$RUNNER_TEMP/corpus/wheels.sha256"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          test "$(git hash-object data/examples/867861-core.cif)" = aa77d962c74517ca7f4d83f5e008ad91c0cbe490
+          sha256sum data/examples/867861-core.cif > "$RUNNER_TEMP/corpus/fixture.sha256"
+          python research-lab/oracle/generate.py "$RUNNER_TEMP/corpus/reference.json"
+          python research-lab/oracle/real.py data/examples/867861-core.cif "$RUNNER_TEMP/real-reference.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/corpus/commit.txt"
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Compare corrected v6 to Gemmi
+        run: |
+          set -euo pipefail
+          MOL_ORACLE_FILE="$RUNNER_TEMP/corpus/reference.json" MOL_REAL_REFERENCE="$RUNNER_TEMP/real-reference.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-oracle-lab.test.ts packages/model/src/formats/structure/_test/cif-core-real-lab.test.ts --maxWorkers=1 --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/corpus/v6.log"
+      - name: Challenge regression tests with two deliberate mutations
+        if: always()
+        run: |
+          set -euo pipefail
+          source=packages/model/src/formats/structure/cif-core.ts
+          cp "$source" "$RUNNER_TEMP/original-cif-core.ts"
+          trap 'cp "$RUNNER_TEMP/original-cif-core.ts" "$source"' EXIT
+          pnpm test:unit packages/model/src/formats/structure/_test/cif-core-spacegroup.test.ts --maxWorkers=1
+          for variant in removed wrong-group; do
+            cp "$RUNNER_TEMP/original-cif-core.ts" "$source"
+            python - "$source" "$variant" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          anchor = "return groupName === 'P-1' ? 'P -1' : groupName;"
+          assert source.count(anchor) == 1
+          replacement = "return groupName;" if sys.argv[2] == "removed" else "return groupName === 'P-1' ? 'P 1' : groupName;"
+          path.write_text(source.replace(anchor, replacement))
+          PY
+            set +e
+            pnpm test:unit packages/model/src/formats/structure/_test/cif-core-spacegroup.test.ts --maxWorkers=1 --reporter=json --outputFile="$RUNNER_TEMP/corpus/mutation-$variant.json"
+            code=$?
+            set -e
+            test "$code" = 1
+            python research-lab/oracle/check-mutation.py "$RUNNER_TEMP/corpus/mutation-$variant.json"
+          done
+          cp "$RUNNER_TEMP/original-cif-core.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Compare published v5.13.0
+        if: always()
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          mkdir -p "$RUNNER_TEMP/v5"
+          cp research-lab/oracle/stable.cjs "$RUNNER_TEMP/v5/stable.cjs"
+          cd "$RUNNER_TEMP/v5"
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund --save-exact molstar@5.13.0
+          cp package-lock.json "$RUNNER_TEMP/corpus/v5-package-lock.json"
+          node stable.cjs "$RUNNER_TEMP/corpus/reference.json" "$RUNNER_TEMP/real-reference.json" "$root/data/examples/867861-core.cif" 2>&1 | tee "$RUNNER_TEMP/corpus/v5.log"
+      - name: Preserve synthetic references and summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scientific-corpus-007
+          path: |
+            ${{ runner.temp }}/corpus/reference.json
+            ${{ runner.temp }}/corpus/wheels.sha256
+            ${{ runner.temp }}/corpus/fixture.sha256
+            ${{ runner.temp }}/corpus/commit.txt
+            ${{ runner.temp }}/corpus/mutation-*.json
+            ${{ runner.temp }}/corpus/v5-package-lock.json
+            ${{ runner.temp }}/corpus/v5.log
+          if-no-files-found: warn
+          retention-days: 14
