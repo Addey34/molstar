@@ -31,7 +31,7 @@ jobs:
           version: 12.15.0
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: pnpm
       - name: Record reference and environment
         run: |
@@ -55,37 +55,35 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y mesa-vulkan-drivers xvfb
           pnpm native:install -- --webgpu
-      - name: Reproduce separately with one worker
+      - name: Reproduce original combined Dawn lane
         shell: bash
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/mol-evidence"
-          printf 'case\tattempt\texit\n' > "$evidence/results.tsv"
-          failed=0
-          for case in webgpu-update-hold webgpu-lazy-storage; do
-            for attempt in 1 2 3; do
-              log="$evidence/$case-$attempt.log"
-              set +e
-              timeout --signal=TERM --kill-after=15s 180s xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit "packages/plugin/headless/src/_test/$case.test.ts" --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose 2>&1 | tee "$log"
-              code=${PIPESTATUS[0]}
-              set -e
-              printf '%s\t%s\t%s\n' "$case" "$attempt" "$code" >> "$evidence/results.tsv"
-              if [ "$code" -ne 0 ]; then failed=1; fi
+          (
+            while sleep 5; do
+              printf '%s ' "$(date -u +%FT%TZ)"
+              free -m | awk 'NR==2 {print "memory: " $3 " of " $2 " MB used"}'
             done
-          done
+          ) > "$evidence/memory.log" &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          set +e
+          timeout --signal=TERM --kill-after=15s 1200s xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless packages/graphics packages/struct/plugin/src/features/export --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose 2>&1 | tee "$evidence/combined.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$code" > "$evidence/exit-code.txt"
           {
-            echo '### Isolated Dawn reproduction (software Vulkan, not physical GPU)'
-            echo '~~~'
-            cat "$evidence/results.tsv"
-            echo '~~~'
-            echo 'Exit zero alone does not establish that the intended tests ran; inspect logs for skips and errors.'
+            echo '### Original combined Dawn lane (two workers, software Vulkan)'
+            echo "Exit status: $code"
+            echo 'Review test totals, skips, worker crashes and memory samples.'
           } >> "$GITHUB_STEP_SUMMARY"
-          exit "$failed"
+          exit "$code"
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mol-qualification-002
+          name: mol-qualification-002-combined
           path: ${{ runner.temp }}/mol-evidence/
           if-no-files-found: warn
           retention-days: 14
