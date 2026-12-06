@@ -17,6 +17,7 @@ import type { ModelFormat } from '../format.js';
 import type { CifCore_Database } from '@molstar/io/reader/cif/schema/cif-core';
 import { type CifFrame, CIF } from '@molstar/io/reader/cif';
 import { Spacegroup, SpacegroupCell } from '@molstar/core/math/geometry';
+import { findSpacegroupEntry, SpacegroupData, type SpacegroupEntry } from '@molstar/core/math/geometry/spacegroup/tables';
 import { Vec3 } from '@molstar/core/math/linear-algebra';
 import { ModelSymmetry } from './property/symmetry.js';
 import { IndexPairBonds } from './property/bonds/index-pair.js';
@@ -25,14 +26,37 @@ import { guessElementSymbolString } from './util.js';
 import type { Trajectory } from '@molstar/model/model/structure';
 import { cantorPairing } from '@molstar/core/data/util';
 
+// Fork-only experimental compatibility policy. Exact names keep their existing precedence.
+// A compact alias is admitted only if it identifies one table entry, including
+// the setting and origin, and the canonical name round-trips to that entry.
+let compactSpacegroups: Map<string, string> | undefined;
+function resolveCompactSpacegroup(name: string): string {
+  if (findSpacegroupEntry(name) || name.includes(' ')) return name;
+  if (!compactSpacegroups) {
+    const owners = new Map<string, SpacegroupEntry | null>();
+    for (const entry of SpacegroupData) {
+      for (const alias of entry.names) {
+        const key = alias.replaceAll(' ', '');
+        const previous = owners.get(key);
+        if (previous === undefined) owners.set(key, entry);
+        else if (previous !== entry) owners.set(key, null);
+      }
+    }
+    compactSpacegroups = new Map();
+    for (const [key, entry] of owners) {
+      if (entry && findSpacegroupEntry(entry.names[0]) === entry) compactSpacegroups.set(key, entry.names[0]);
+    }
+  }
+  return compactSpacegroups.get(name) ?? name;
+}
+
 function getSpacegroupNameOrNumber(space_group: CifCore_Database['space_group']) {
   const groupNumber = space_group.it_number.value(0);
   const space_group_name = space_group['name_h-m_full'].isDefined
     ? space_group['name_h-m_full']
     : space_group['name_h-m_alt'];
   const groupName = space_group_name.value(0).replace('_', ' ');
-  // Preserve the inversion sign in the compact spelling found in legacy CIF files.
-  if (!space_group.it_number.isDefined) return groupName === 'P-1' ? 'P -1' : groupName;
+  if (!space_group.it_number.isDefined) return resolveCompactSpacegroup(groupName);
   if (!space_group_name.isDefined) return groupNumber;
   return groupNumber;
 }

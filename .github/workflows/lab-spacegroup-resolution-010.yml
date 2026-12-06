@@ -1,0 +1,72 @@
+name: Lab spacegroup resolution 010
+on:
+  push:
+    branches:
+      - lab/spacegroup-resolution-010
+    paths:
+      - .github/workflows/lab-spacegroup-resolution-010.yml
+      - research-lab/oracle/generate.py
+      - packages/model/src/formats/structure/_test/cif-core-table-lab.test.ts
+      - packages/model/src/formats/structure/cif-core.ts
+      - research-lab/oracle/table.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-spacegroup-resolution-010
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Generate independent reference
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/oracle" "$RUNNER_TEMP/wheels"
+          python -m pip download --only-binary=:all: --no-deps gemmi==0.7.5 -d "$RUNNER_TEMP/wheels"
+          sha256sum "$RUNNER_TEMP"/wheels/* > "$RUNNER_TEMP/oracle/wheels.sha256"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          python research-lab/oracle/table.py packages/core/src/math/geometry/spacegroup/syminfo.ts "$RUNNER_TEMP/oracle/table-reference.json"
+          python research-lab/oracle/generate.py "$RUNNER_TEMP/oracle/reference.json"
+          {
+            git rev-parse HEAD
+            python --version
+            node --version
+            pnpm --version
+          } > "$RUNNER_TEMP/oracle/environment.txt"
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Compare Molstar and Gemmi
+        run: |
+          set -euo pipefail
+          MOL_ORACLE_FILE="$RUNNER_TEMP/oracle/reference.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-oracle-lab.test.ts --maxWorkers=1 --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/oracle/comparison.log"
+      - name: Exhaustive alias and affine-operator audit
+        if: always()
+        run: |
+          set -euo pipefail
+          MOL_TABLE_REFERENCE="$RUNNER_TEMP/oracle/table-reference.json" MOL_TABLE_REPORT="$RUNNER_TEMP/oracle/table-report.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-table-lab.test.ts --maxWorkers=1 --testTimeout=120000 --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/oracle/table.log"
+      - name: Preserve reference and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacegroup-resolution-010
+          path: ${{ runner.temp }}/oracle/
+          if-no-files-found: warn
+          retention-days: 14
