@@ -1,6 +1,6 @@
 # MOL-SPACEGROUP-RESOLUTION-010 — 2026-12-06
 
-Status: conservative resolver experiment launched; not qualified. No change to clean PR #1.
+Status: internal compatibility audit completed; independent gate failed on 85 unresolved aliases. Broad resolver not qualified. No change to clean PR #1.
 
 ## Table inventory
 
@@ -21,3 +21,7 @@ Run 47620558110 at workflow commit 433c15bf26b750b2a2112f7488b9988191ad6345 succ
 ## Next gate
 
 Read exact run results. If discrepancies appear, classify naming differences, origin/axis conventions, unsupported aliases, or existing engine behavior; do not broaden production acceptance solely from unique table keys. Keep narrow PR separate and in draft. No upstream submission without owner approval and policy confirmation.
+
+## Executed result
+
+Run 47620973337, job 145991729721, overall failure on final independent gate. Setup and generator succeeded. Seven-group screen 14/14 passed, including six formerly failing compact spellings. Exhaustive audit completed all 597 exact names, 554 unique compact keys, 33 ambiguous keys. All exact behavior comparisons, canonical roundtrips, geometry and rejection assertions reached completion. Independent operator set comparison: Gemmi recognized 476/554; 469/554 agreed on ITA number and full affine sets modulo lattice translations, 78/554 not recognized by Gemmi (many extended H-M aliases), 7/554 recognized with differing affine sets: R3, R-3, R32, R3m, R3c, R-3m, R-3c (Gemmi returned H settings). No ITA-number disagreement reported. The 85 unresolved cases intentionally fail the gate. This is not 85 proven engine bugs: distinguish name coverage and H/R conventions. A unique alias can still inherit the table's existing origin-choice precedence; no blanket scientific endorsement. Artifact 15976075119, 23580 bytes, logs and upload metadata verified. Next: compare exact canonical names and explicit H/R settings, use independently identified Hall/basis conventions for extended aliases, evaluate cell-aware behavior and potential setting ambiguity; keep broad experiment isolated. No change to PR #1 or master; no upstream action.
