@@ -1052,3 +1052,43 @@ function clipProps(variant: Clip.Variant, third = false): Clip.Props {
   }
   return { variant, objects };
 }
+
+
+// Fork-only diagnostic matrix for issue 1952, no production changes.
+// Same scene/camera in every case; dim strength is the sole difference in each pair.
+RendererCases.push(
+  ...(['off', 'smaa', 'multisample'] as const).flatMap((mode): VisualTestCase[] =>
+    [0, 0.8].map((dimStrength): VisualTestCase => ({
+      id: `renderer/marking/issue1952-${mode}-${dimStrength ? 'dim' : 'control'}`,
+      description: 'Unmarked sphere silhouettes beside a selected object; diagnostic of coverage blending.',
+      requires: Impostor,
+      size: { width: 384, height: 384 },
+      view: ObliqueView,
+      canvasProps: {
+        renderer: { dimStrength, dimColor: Color(0xffffff), colorMarker: true },
+        marking: { ...PD.getDefaultValues(MarkingParams), enabled: true },
+        multiSample: { mode: mode === 'multisample' ? 'on' : 'off', sampleLevel: 2 },
+        postprocessing: {
+          antialiasing: mode === 'smaa'
+            ? { name: 'smaa', params: PD.getDefaultValues(SmaaParams) }
+            : { name: 'off', params: {} },
+          occlusion: { name: 'off', params: {} },
+          outline: { name: 'off', params: {} },
+        },
+      },
+      scene: async () => {
+        const selected = await shapeRepr('mesh', meshBox(4), {
+          colors: [Color(0x4477bb)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(-9, 0, 0))],
+        });
+        selected.mark(EveryLoci, MarkerAction.Select);
+        const unmarked = await shapeRepr('spheres', sphereGrid(3, 2.8), {
+          colors: [Color(0x333333)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(6, 0, 0))],
+          props: { alpha: 1 },
+        });
+        return [selected, unmarked];
+      },
+    })),
+  ),
+);
