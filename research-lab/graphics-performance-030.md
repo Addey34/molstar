@@ -1,0 +1,15 @@
+# MOL-GRAPHICS-PERFORMANCE-030 — 2026-12-06
+
+Status: benchmark protocol only; no timing results claimed. Independent branch from 10c79231df9ff389547d8c2184039ccb4a3216dc. No production source modification. Previous campaigns not polled.
+
+## Existing tools and scope
+
+The repository already provides scripts/benchmark.mjs and tests/src/benchmark with sequential Playwright cases, GPU timestamp mode, byte notes and profiling. Reuse those for hardware characterization rather than create another general framework. This narrow headless test uses existing Dawn helpers and Canvas3D.frameDrawn to isolate the interaction studied in 027. A is natural selection redraw; B is the same selection plus requestDraw(). Both use the unmodified engine; A may fall back to a scene redraw. It is not a benchmark of the 023 candidate or the 028 CPU cache.
+
+## Design
+
+Two synthetic chains, 128 atoms each, spacefill, fixed camera, opaque, marking and dim enabled. Two square sizes (128 and 256), multisample off and on (sampleLevel 2): four cases. For each case, four warmup actions (excluded), six alternating ABBA/BAAB blocks (24 measured actions, 12 per path). Total 96 planned measured actions and 16 warmups. Each action starts from the same deselected state after a forced reset and convergence; compare every reset with the initial neutral image. Each action must visibly change pixels; B must emit scene frame. Record every frame kind and ID; log A scene fallbacks. Readback is excluded from timed interval. Compare all RGBA channels to B in each block, including B/B repeatability; a mismatch suppresses the case's comparable ratio. No approximation threshold is claimed. Record per-action CPU synchronous action + tick/flush time, wall-clock action-to-fenced-convergence time, tick count, per-block ratios and median/min/max/MAD. Wall time includes waits and host scheduling, not isolated GPU execution or user input-to-display latency. No absolute CI time gates. A ratio is descriptive and not evidence for a new architecture.
+
+## Limits
+
+Headless WebGPU diagnostic only; CI installs software Vulkan, actual adapter must be verified before classifying results. A forced redraw is a policy comparison, not a distinct patch. Synthetic molecules are not experimental PDB structures. No browser WebGL2, temporal, real-scene, VRAM, GPU timestamps or hardware performance qualification. No local execution or typecheck performed before push; CI may expose incorrect fixture or API assumptions (including convergence and exact reset stability). Logs are retained even on test failure; missing blocks are incomplete. Texture handle count is not memory. Sizes, six blocks and exact byte comparison are experimental choices. No earlier CI status consulted, no upstream contact, no deliberate paid service or user PC workload; account billing not audited. Before 031 review all previous campaigns and decide whether any architecture or narrow test is justified; use existing browser benchmark plus real structures and actual GPU if needed. Avoid further speculation without evidence.
