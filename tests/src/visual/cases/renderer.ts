@@ -1092,3 +1092,50 @@ RendererCases.push(
     })),
   ),
 );
+
+// Controlled opaque, unlit scene. Material-color reference is composed before AA.
+// No marked fill or outline; white background equals dim target.
+RendererCases.push(
+  ...(['off', 'smaa', 'multisample'] as const).flatMap((mode): VisualTestCase[] =>
+    (['control', 'overlay', 'material'] as const).map((variant): VisualTestCase => ({
+      id: `renderer/marking/coverage021-${mode}-${variant}`,
+      description: 'Flat opaque silhouette, pre-AA material dimming versus post-AA overlay.',
+      requires: Impostor,
+      size: { width: 384, height: 384 },
+      view: ObliqueView,
+      canvasProps: {
+        renderer: {
+          backgroundColor: Color(0xffffff), dimColor: Color(0xffffff),
+          dimStrength: variant === 'control' ? 0 : 0.8, colorMarker: true,
+          selectStrength: 0, highlightStrength: 0,
+        },
+        marking: {
+          ...PD.getDefaultValues(MarkingParams), enabled: variant !== 'material',
+          selectEdgeStrength: 0, highlightEdgeStrength: 0,
+        },
+        multiSample: { mode: mode === 'multisample' ? 'on' : 'off', sampleLevel: 2 },
+        postprocessing: {
+          antialiasing: mode === 'smaa'
+            ? { name: 'smaa', params: PD.getDefaultValues(SmaaParams) }
+            : { name: 'off', params: {} },
+          occlusion: { name: 'off', params: {} },
+          outline: { name: 'off', params: {} },
+        },
+      },
+      scene: async () => {
+        const selected = await shapeRepr('mesh', meshBox(4), {
+          colors: [Color(0x4477bb)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(-9, 0, 0))],
+          props: { ignoreLight: true },
+        });
+        selected.mark(EveryLoci, MarkerAction.Select);
+        const unmarked = await shapeRepr('spheres', sphereGrid(3, 2.8), {
+          colors: [Color(0x333333)],
+          transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(6, 0, 0))],
+          props: { alpha: 1, ignoreLight: true },
+        });
+        return [selected, unmarked];
+      },
+    })),
+  ),
+);
