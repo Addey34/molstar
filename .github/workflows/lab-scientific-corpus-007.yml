@@ -73,7 +73,7 @@ jobs:
             code=$?
             set -e
             test "$code" = 1
-            python research-lab/oracle/check-mutation.py "$RUNNER_TEMP/corpus/mutation-$variant.json"
+            python research-lab/oracle/check-mutation.py "$RUNNER_TEMP/corpus/mutation-$variant.json" "$variant"
           done
           cp "$RUNNER_TEMP/original-cif-core.ts" "$source"
           git diff --exit-code -- "$source"
