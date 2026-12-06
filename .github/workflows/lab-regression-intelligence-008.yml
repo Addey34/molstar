@@ -90,8 +90,10 @@ jobs:
                   report = json.loads(prefix.with_suffix(".json").read_text())
                   tests = [t for s in report["testResults"] for t in s["assertionResults"]]
                   radial = [t for t in tests if "radialGradient background spans" in t["title"]]
-                  assert len(tests) == 7 and len(radial) == 1
-                  assert all(t["status"] in ("passed", "failed") for t in tests)
+                  active = [t for t in tests if t["status"] in ("passed", "failed")]
+                  excluded = [t for t in tests if t["status"] in ("skipped", "pending")]
+                  assert len(tests) == 10 and len(active) == 7 and len(excluded) == 3 and len(radial) == 1
+                  assert radial[0]["status"] in ("passed", "failed")
                   assert trial["exit"] in ("0", "1")
                   assert int(trial["exit"]) == int(any(t["status"] == "failed" for t in tests))
                   trial.update({"radial": radial[0]["status"], "passed": report["numPassedTests"], "failed": report["numFailedTests"]})
