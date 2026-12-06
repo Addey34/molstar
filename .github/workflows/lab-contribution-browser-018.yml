@@ -11,7 +11,7 @@ concurrency:
 jobs:
   compare:
     if: github.repository == 'Addey34/molstar'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v7
