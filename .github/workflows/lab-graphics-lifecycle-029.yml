@@ -1,0 +1,52 @@
+name: Lab graphics lifecycle 029
+on:
+  push:
+    branches:
+      - lab/graphics-lifecycle-029
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-lifecycle-029
+  cancel-in-progress: false
+jobs:
+  lifecycle:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - name: Cache native backends
+        uses: actions/cache@v6
+        with:
+          path: .cache/native
+          key: native-webgpu-${{ runner.os }}-node22-${{ hashFiles('scripts/native.mjs') }}
+      - name: Install Dawn
+        run: pnpm native:install -- --webgpu
+      - name: Run existing and new lifecycle controls
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/graphics-029"
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$RUNNER_TEMP/graphics-029/environment.txt"
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-marking-lifecycle-029.test.ts packages/plugin/headless/src/_test/webgpu-release-targets.test.ts packages/plugin/headless/src/_test/webgpu-marking-dim.test.ts --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/graphics-029/run.log"
+      - name: Preserve lifecycle traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-lifecycle-029
+          path: ${{ runner.temp }}/graphics-029/
+          retention-days: 14
