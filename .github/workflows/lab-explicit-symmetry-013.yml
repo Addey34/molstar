@@ -1,0 +1,63 @@
+name: Lab explicit symmetry 013
+on:
+  push:
+    branches:
+      - lab/explicit-symmetry-013
+    paths:
+      - .github/workflows/lab-explicit-symmetry-013.yml
+      - research-lab/oracle/cell-aware.py
+      - packages/model/src/formats/structure/_test/cif-core-cell-aware-lab.test.ts
+      - packages/model/src/formats/structure/cif-core.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-explicit-symmetry-013
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - name: Generate exact-setting references
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hall" "$RUNNER_TEMP/wheels"
+          python -m pip download --only-binary=:all: --no-deps gemmi==0.7.5 -d "$RUNNER_TEMP/wheels"
+          sha256sum "$RUNNER_TEMP"/wheels/* > "$RUNNER_TEMP/hall/wheels.sha256"
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          python research-lab/oracle/cell-aware.py "$RUNNER_TEMP/hall/reference.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/hall/commit.txt"
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Compare exact affine sets
+        run: |
+          set -euo pipefail
+          MOL_CELL_REFERENCE="$RUNNER_TEMP/hall/reference.json" MOL_CELL_REPORT="$RUNNER_TEMP/hall/report.json" pnpm test:unit packages/model/src/formats/structure/_test/cif-core-cell-aware-lab.test.ts --maxWorkers=1 --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/hall/results.log"
+      - name: Check existing CIF Core regression tests
+        if: always()
+        run: pnpm test:unit packages/model/src/formats/structure/_test/cif-core-spacegroup.test.ts packages/model/src/formats/structure/_test/cif-core.test.ts --maxWorkers=1 --reporter=verbose
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: explicit-symmetry-013
+          path: ${{ runner.temp }}/hall/
+          if-no-files-found: warn
+          retention-days: 14

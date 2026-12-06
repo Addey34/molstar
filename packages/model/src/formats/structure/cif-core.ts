@@ -17,8 +17,10 @@ import type { ModelFormat } from '../format.js';
 import type { CifCore_Database } from '@molstar/io/reader/cif/schema/cif-core';
 import { type CifFrame, CIF } from '@molstar/io/reader/cif';
 import { Spacegroup, SpacegroupCell } from '@molstar/core/math/geometry';
-import { findSpacegroupEntry, SpacegroupData, type SpacegroupEntry } from '@molstar/core/math/geometry/spacegroup/tables';
-import { Vec3 } from '@molstar/core/math/linear-algebra';
+import { findSpacegroupEntry, SpacegroupData, operatorsForEntry, type SpacegroupEntry } from '@molstar/core/math/geometry/spacegroup/tables';
+import { Vec3, type Mat4 } from '@molstar/core/math/linear-algebra';
+import { Cell } from '@molstar/core/math/geometry/spacegroup/cell';
+import { coordinateExpressionToOperator } from '@molstar/core/math/geometry/spacegroup/common';
 import { ModelSymmetry } from './property/symmetry.js';
 import { IndexPairBonds } from './property/bonds/index-pair.js';
 import { AtomSiteAnisotrop } from './property/anisotropic.js';
@@ -61,18 +63,92 @@ function getSpacegroupNameOrNumber(space_group: CifCore_Database['space_group'])
   return groupNumber;
 }
 
+// Experimental only. Resolve known exact table settings, not arbitrary CIF groups.
+const RhombohedralGroups = new Set([146, 148, 155, 160, 161, 166, 167]);
+const geometryTolerance = 1e-5;
+function compatibleMetric(cell: Cell, operators: readonly Mat4[]): boolean {
+  const a = cell.fromFractional;
+  if (!Number.isFinite(cell.volume) || cell.volume <= 0) return false;
+  const g = Array.from({ length: 3 }, (_, i) =>
+    Array.from({ length: 3 }, (_, j) => a[4*i]*a[4*j]+a[4*i+1]*a[4*j+1]+a[4*i+2]*a[4*j+2]));
+  const scale = Math.max(...g.flat().map(Math.abs));
+  if (!Number.isFinite(scale) || scale <= 0) return false;
+  for (const m of operators) for (let i=0;i<3;i++) for (let j=0;j<3;j++) {
+    let v=0;
+    for(let k=0;k<3;k++) for(let l=0;l<3;l++) v+=m[4*i+k]*g[k][l]*m[4*j+l];
+    if (!Number.isFinite(v) || Math.abs(v-g[i][j]) > geometryTolerance*scale) return false;
+  }
+  return true;
+}
+function operationKey(m: Mat4): string {
+  const indices = [0,1,2,4,5,6,8,9,10,12,13,14];
+  return indices.map((index,i)=>{
+    const value=m[index]*(i<9?1:24);
+    if(!Number.isFinite(value)||Math.abs(value-Math.round(value))>1e-8) throw new Error('Unsupported symmetry coefficient');
+    const n=Math.round(value);
+    return i<9?n:((n%24)+24)%24;
+  }).join(',');
+}
+function operationSet(operators: readonly Mat4[]): string {
+  const keys=operators.map(operationKey);
+  if(new Set(keys).size!==keys.length) throw new Error('Duplicate CIF symmetry operations');
+  return keys.sort().join(';');
+}
+function parseOperation(text: string): Mat4 {
+  // Existing parser is designed for trusted table expressions and uses parseFloat.
+  // Validate complete tokens before passing external input to it.
+  const parts=text.replace(/\s/g,'').split(',');
+  if(parts.length!==3||!parts.every(p=>/^[+-]?(?:[xyz]|\d{1,4}(?:\/[1-9]\d{0,3})?)(?:[+-](?:[xyz]|\d{1,4}(?:\/[1-9]\d{0,3})?))*$/i.test(p))) {
+    throw new Error('Malformed CIF symmetry operation');
+  }
+  return coordinateExpressionToOperator(parts.join(','));
+}
+function resolveExplicitSetting(db: CifCore_Database, size: Vec3, angles: Vec3): SpacegroupEntry | undefined {
+  const { space_group: sg, space_group_symop: symop }=db;
+  const hall=sg.name_hall.value(0).trim().replace(/_/g,' ').replace(/\s+/g,' ');
+  const operations=symop.operation_xyz;
+  const hasHall=sg.name_hall.isDefined && sg.name_hall.valueKind(0)===Column.ValueKind.Present;
+  const hasOperations=operations.isDefined && operations.rowCount>0;
+  const hasNumber=sg.it_number.isDefined && sg.it_number.valueKind(0)===Column.ValueKind.Present;
+  const number=sg.it_number.value(0);
+  const nameColumn=sg['name_h-m_full'].isDefined?sg['name_h-m_full']:sg['name_h-m_alt'];
+  const hasName=nameColumn.isDefined && nameColumn.valueKind(0)===Column.ValueKind.Present;
+  const rawName=hasName?nameColumn.value(0).replace('_',' '):'';
+  const named=rawName?findSpacegroupEntry(resolveCompactSpacegroup(rawName)):undefined;
+  const geometry=Cell.create(size,angles);
+  let entries: SpacegroupEntry[];
+  if(hasHall||hasOperations) {
+    if(hasOperations && operations.rowCount>192) throw new Error('Unsupported CIF symmetry operation count');
+    const provided=hasOperations?operationSet(Array.from({length:operations.rowCount},(_,i)=>{
+      if(operations.valueKind(i)!==Column.ValueKind.Present) throw new Error('Missing CIF symmetry operation');
+      return parseOperation(operations.value(i));
+    })):undefined;
+    entries=SpacegroupData.filter(e=>
+      (!hasHall||e.hall===hall) &&
+      (!hasNumber||e.itaNumber===number) &&
+      (!hasName||(named!==undefined && e.itaNumber===named.itaNumber)) &&
+      (!provided||operationSet(operatorsForEntry(e))===provided));
+    entries=entries.filter(e=>compatibleMetric(geometry,operatorsForEntry(e)));
+    // Keep only settings whose canonical name can reconstruct the exact entry.
+    entries=entries.filter(e=>findSpacegroupEntry(e.names[0])===e);
+    if(entries.length!==1) throw new Error('Unresolved or conflicting explicit CIF symmetry');
+    return entries[0];
+  }
+  // Restrict inference to number-only and previously unsupported compact R names.
+  // Existing exact-name behavior is not changed by this experiment.
+  const ita=hasNumber&&!hasName?number:!hasNumber&&rawName.startsWith('R')&&!rawName.includes(' ')?named?.itaNumber:undefined;
+  if(ita===undefined||!RhombohedralGroups.has(ita)) return undefined;
+  entries=SpacegroupData.filter(e=>e.itaNumber===ita && compatibleMetric(geometry,operatorsForEntry(e)));
+  if(entries.length!==1) throw new Error('Ambiguous or incompatible H/R cell');
+  return entries[0];
+}
+
 function getSymmetry(db: CifCore_Database): Symmetry {
   const { cell, space_group } = db;
-  const nameOrNumber = getSpacegroupNameOrNumber(space_group);
-  const spaceCell = SpacegroupCell.create(
-    nameOrNumber,
-    Vec3.create(cell.length_a.value(0), cell.length_b.value(0), cell.length_c.value(0)),
-    Vec3.scale(
-      Vec3(),
-      Vec3.create(cell.angle_alpha.value(0), cell.angle_beta.value(0), cell.angle_gamma.value(0)),
-      Math.PI / 180,
-    ),
-  );
+  const size=Vec3.create(cell.length_a.value(0),cell.length_b.value(0),cell.length_c.value(0));
+  const angles=Vec3.scale(Vec3(),Vec3.create(cell.angle_alpha.value(0),cell.angle_beta.value(0),cell.angle_gamma.value(0)),Math.PI/180);
+  const explicit=resolveExplicitSetting(db,size,angles);
+  const spaceCell=SpacegroupCell.create(explicit?.names[0]??getSpacegroupNameOrNumber(space_group),size,angles);
 
   return {
     spacegroup: Spacegroup.create(spaceCell),

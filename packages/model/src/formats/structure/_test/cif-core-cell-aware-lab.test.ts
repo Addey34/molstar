@@ -39,7 +39,7 @@ function metricError(cell: Mat4, operators: readonly Mat4[]) {
 }
 
 describe('H/R setting and explicit CIF metadata',()=>{
-  it('audits valid cells and records mismatches without changing the engine',async()=>{
+  it('qualifies experimental explicit and geometry-aware setting resolution',async()=>{
     const input=process.env.MOL_CELL_REFERENCE, output=process.env.MOL_CELL_REPORT;
     if(!input||!output) throw new Error('Missing reference paths');
     const refs=JSON.parse(readFileSync(input,'utf8')) as Reference[];
@@ -82,5 +82,21 @@ describe('H/R setting and explicit CIF metadata',()=>{
     expect(summary.control).toEqual({total:14,passed:14,failed:0});
     // A red gate is intentional if proposed behavior is unsupported.
     expect(results.filter(r=>!r.ok).map(r=>r.id)).toEqual([]);
+    const reference=refs.find(r=>r.id==='146-H-hall-and-number');
+    if(!reference)throw new Error('Missing control fixture');
+    const base=reference.cif;
+    const malformed=base.replace(/_space_group_name_Hall[^\n]*\n/,'_space_group_name_Hall \'not a Hall symbol\'\n');
+    const wrongNumber=base.replace('_space_group_IT_number 146','_space_group_IT_number 1');
+    const badOps=base.replace(/_space_group_name_Hall[^\n]*\n/,'loop_\n_space_group_symop_operation_xyz\n\'x+1junk,y,z\'\n');
+    const incomplete=base.replace(/_space_group_name_Hall[^\n]*\n/,'loop_\n_space_group_symop_operation_xyz\n\'x,y,z\'\n');
+    const duplicate=base.replace(/_space_group_name_Hall[^\n]*\n/,'loop_\n_space_group_symop_operation_xyz\n\'x,y,z\'\n\'x,y,z\'\n');
+    for(const [label,cif] of Object.entries({malformed,wrongNumber,badOps,incomplete,duplicate})) {
+      expect(cif,label).not.toBe(base);
+      const parsed=await CIF.parseText(cif).run();
+      if(parsed.isError)throw new Error(parsed.message);
+      await expect(trajectoryFromCifCore(parsed.result.blocks[0]).run(),label).rejects.toThrow();
+    }
+    console.log('Five explicit metadata negative controls rejected');
+
   },120_000);
 });
