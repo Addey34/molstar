@@ -1,6 +1,6 @@
 # MOL-GRAPHICS-COMPOSITION-022 — 2026-12-06
 
-Status: 021 artifact quantitatively analysed; stronger contrast-reversal experiment launched, no engine change. See graphics-coverage-021.md for exact pixel statistics and equation derivation.
+Status: contrast-reversal and strength-sweep experiment passed on both software backends; restricted causal model supported. See graphics-coverage-021.md for exact pixel statistics and equation derivation.
 
 ## Root-cause evidence
 
@@ -13,3 +13,7 @@ Source inspection: multi-sample.ts draws each jittered sample with skipMarking=t
 Branch lab/graphics-composition-022 commit 10c79231df9ff389547d8c2184039ccb4a3216dc from 51f15a7583d2a905e87523f168e029918dd535e4. Three lab-only changed files, no production engine change. Reuse 021 geometry, unlit opaque flat colors, marking fill/edge strengths zero, sampleLevel 2, AA off (manual jittered multisampling enabled), fog/SSAO/outline off. Two contrast directions (white B=1,F=.2; black B=0,F=.8; D=B), two dim strengths .4/.8, three variants (control, overlay, material), two backends = 24 renders. Predict sign reversal and strength scaling. Python derives coverage from grayscale control (not independently sampled GPU coverage), selects .05<c<.95, checks reference and overlay residuals and observed-minus-predicted bias. Diagnostic bounds mean overlay/material <=2 8-bit levels, maximum bias residual <=6 levels, correct sign; predeclared hypothesis test tolerances, not image acceptance thresholds. All eight groups need nonempty >100 edge pixels, report all before final assert. Standard runner, frozen dependencies, pinned Pillow/Numpy, read-only permissions, 18min cap.
 
 Run https://github.com/Addey34/molstar/actions/runs/47629555794 job 146018688557 in progress at inspection (dependency setup complete, browser install running). Next inspect actual result and errors, no claim pass yet. First contribution unchanged. No external post/PR, no local user PC computation, no extra paid service intentionally engaged.
+
+## Executed result
+
+Run 47629555794 job 146018688557 success. 12/12 renders per backend, 24 total; all eight analytic groups passed predeclared diagnostic bounds. Edge counts 723 GL/731 GPU per group. Signed observed bias (reference minus overlay) in 8-bit levels: white s=.4/.8 GL +17.065/+33.347; GPU +16.850/+33.289; black exactly reversed signs in each backend. Predicted GL +16.722/+33.444, GPU +16.691/+33.382. Max absolute observed bias 21/42 at s=.4/.8. Maximum group mean absolute overlay residual .630 levels; max pixel residual 1.585 levels; maximum group mean material residual .267; maximum bias residual 1.765. No model failure within this scene. Artifact 15979098304 (647769 bytes) uploaded; metadata and numeric logs inspected, archive not independently opened in this turn. No broader scene or SMAA causal claim. Upstream master fa0d0974 and PR #2092 unchanged at observation. Next 023: controlled intervention in non-temporal multi-sample accumulation, not a production fix.
