@@ -1,0 +1,48 @@
+name: Lab scientific Gaussian density 040-A
+on:
+  push:
+    branches:
+      - lab/scientific-gaussian-040-a
+permissions:
+  contents: read
+concurrency:
+  group: lab-scientific-gaussian-040-a
+  cancel-in-progress: false
+jobs:
+  density:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Native exactness and paired density computation
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/gaussian-040-a"
+          mkdir -p "$root"
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          src=packages/core/src/math/geometry/gaussian-density/cpu.ts
+          test "$(git hash-object "$src")" = a904ff0e00c232a92294856bdfb3782d5cabb03e
+          trap 'rm -f packages/core/src/math/geometry/gaussian-density/cpu-040-{rows,planes}.ts packages/core/src/math/geometry/_test/gaussian-density-040.test.ts' EXIT
+          python3 research-lab/gaussian-generate-040-a.py . | tee "$root/variants.txt"
+          pnpm test:unit packages/core/src/math/geometry/_test/gaussian-density.test.ts packages/core/src/math/geometry/_test/gaussian-density-040.test.ts --mode pr --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/correctness.log"
+          pnpm test:unit packages/core/src/math/geometry/_test/gaussian-density-040.test.ts --mode heavy --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/timing.log"
+          python3 research-lab/gaussian-audit-040-a.py "$root"
+          git diff --exit-code -- "$src"
+      - name: Preserve measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaussian-density-040-a
+          path: ${{ runner.temp }}/gaussian-040-a/
+          retention-days: 14

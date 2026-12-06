@@ -1,0 +1,145 @@
+/**
+ * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
+ *
+ * @author Adrian G.
+ */
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { OrderedSet } from '@molstar/core/data/int/ordered-set';
+import type { RuntimeContext } from '@molstar/core/task';
+import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
+import { getBoundary } from '../boundary.js';
+import { GaussianDensityCPU as original } from '../gaussian-density/cpu.js';
+import { GaussianDensityCPU as rows } from '../gaussian-density/cpu-040-rows.js';
+import { GaussianDensityCPU as planes } from '../gaussian-density/cpu-040-planes.js';
+
+const Methods = { original, rows, planes };
+type Method = keyof typeof Methods;
+const Names: Method[] = ['original','rows','planes'];
+type Fixture = {
+  name: string; side: number; spacing: number; resolution: number; radius: number;
+  radiusOffset: number; smoothness: number; subset?: boolean; coincident?: boolean;
+  varying?: boolean; ids?: boolean;
+};
+const Fixtures: Fixture[] = [
+  {name:'fine-dense',side:12,spacing:1.6,resolution:0.35,radius:1.7,radiusOffset:0,smoothness:1.5,varying:true,ids:true},
+  {name:'standard-dense',side:16,spacing:1.9,resolution:0.7,radius:1.6,radiusOffset:0.2,smoothness:1.5,varying:true},
+  {name:'coarse',side:20,spacing:2.4,resolution:1.5,radius:1.5,radiusOffset:0,smoothness:2},
+  {name:'small-radius',side:20,spacing:1.8,resolution:0.5,radius:0.3,radiusOffset:0,smoothness:1.5},
+  {name:'sparse-index',side:18,spacing:1.7,resolution:0.5,radius:1.2,radiusOffset:0.4,smoothness:0.8,subset:true,varying:true,ids:true},
+  {name:'coincident',side:12,spacing:1.5,resolution:0.5,radius:1.5,radiusOffset:0,smoothness:1.5,coincident:true,ids:true},
+];
+function make(f: Fixture) {
+  const count=f.side**3;
+  const x=new Float32Array(count), y=new Float32Array(count), z=new Float32Array(count);
+  const selected: number[]=[];
+  for(let i=0;i<count;i++){
+    const q=f.coincident?i-(i%2):i;
+    // Deterministic off-grid positions, negative coordinates, anisotropic extent.
+    x[i]=(q%f.side)*f.spacing-7.25+((q*17)%11)/41;
+    y[i]=(Math.floor(q/f.side)%f.side)*f.spacing*0.8-3.5+((q*13)%7)/37;
+    z[i]=Math.floor(q/(f.side*f.side))*f.spacing*1.1+((q*7)%13)/43;
+    if(!f.subset||i%3!==1)selected.push(i);
+  }
+  const indices=f.subset?OrderedSet.ofSortedArray(Int32Array.from(selected)):OrderedSet.ofBounds(0,count);
+  // PositionData.id is indexed by ordinal in GaussianDensityCPU, not source index.
+  const id=f.ids?Int32Array.from(selected,(_,i)=>100000-i*3):undefined;
+  const position={x,y,z,indices,id};
+  const {box}=getBoundary(position);
+  const radius=(i:number)=>f.radius+(f.varying?(i%5)*0.13:0);
+  const props={resolution:f.resolution,radiusOffset:f.radiusOffset,smoothness:f.smoothness};
+  return {position,box,radius,props};
+}
+type Density=Awaited<ReturnType<typeof original>>;
+function bytes(a: ArrayBufferView) {
+  return Buffer.from(a.buffer,a.byteOffset,a.byteLength);
+}
+function digest(a: ArrayBufferView) {
+  return createHash('sha256').update(bytes(a)).digest('hex');
+}
+function metadata(r:Density) {
+  return {dims:Array.from(r.field.space.dimensions),idDims:Array.from(r.idField.space.dimensions),
+    transform:Array.from(r.transform),radiusFactor:r.radiusFactor,resolution:r.resolution,maxRadius:r.maxRadius};
+}
+function verify(actual:Density, ref:Density) {
+  expect(metadata(actual)).toEqual(metadata(ref));
+  expect(bytes(actual.field.data as Float32Array).equals(bytes(ref.field.data as Float32Array))).toBe(true);
+  expect(bytes(actual.idField.data as Float32Array).equals(bytes(ref.idField.data as Float32Array))).toBe(true);
+}
+function signature(r:Density) {
+  return { ...metadata(r),field:digest(r.field.data as Float32Array),ids:digest(r.idField.data as Float32Array) };
+}
+describe('lab 040-A exact pruning',()=>{
+  for(const f of [
+    {...Fixtures[0],name:'small-off-grid',side:4},
+    {...Fixtures[4],name:'subset-small',side:5},
+    {...Fixtures[5],name:'ties-small',side:4},
+    {...Fixtures[3],name:'single-zero-radius',side:1,radius:0},
+    {...Fixtures[2],name:'single-positive',side:1},
+  ]) it(f.name,async()=>{
+    const args=make(f);
+    const run=async(name:Method)=>{
+      const progress: unknown[]=[];
+      const ctx:RuntimeContext={shouldUpdate:true,isSynchronous:false,update:async p=>{progress.push(p);}};
+      const result=await Methods[name](ctx,args.position,args.box,args.radius,args.props);
+      return {result,progress};
+    };
+    const a=await run('original');
+    for(const name of ['rows','planes'] as const){
+      const b=await run(name);
+      verify(b.result,a.result);
+      expect(b.progress).toEqual(a.progress);
+    }
+  });
+  it('preserves multiple progress updates',async()=>{
+    const f={...Fixtures[3],side:30};
+    const args=make(f);
+    const run=async(name:Method)=>{
+      const progress:unknown[]=[];
+      const ctx:RuntimeContext={shouldUpdate:true,isSynchronous:false,update:async p=>{progress.push(p);}};
+      const result=await Methods[name](ctx,args.position,args.box,args.radius,args.props);
+      return {result,progress};
+    };
+    const a=await run('original');
+    expect(a.progress.length).toBeGreaterThan(1);
+    for(const name of ['rows','planes'] as const){
+      const b=await run(name);verify(b.result,a.result);expect(b.progress).toEqual(a.progress);
+    }
+  },60_000);
+});
+function median(xs:number[]){
+  const s=xs.slice().sort((a,b)=>a-b);
+  return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;
+}
+function stats(xs:number[]){
+  const m=median(xs);return {n:xs.length,median:m,min:Math.min(...xs),max:Math.max(...xs),mad:median(xs.map(x=>Math.abs(x-m)))};
+}
+describe('lab 040-A paired whole density computation',{tags:['heavy']},()=>{
+  for(const f of Fixtures)it(f.name,{timeout:120_000},async()=>{
+    const args=make(f);
+    const run=(name:Method)=>Methods[name](SyncRuntimeContext,args.position,args.box,args.radius,args.props);
+    const ref=await run('original');
+    const expected=signature(ref);
+    for(let i=0;i<2;i++)for(const name of Names)verify(await run(name),ref);
+    const rounds:Record<Method,number>[]=[];
+    for(let round=0;round<6;round++){
+      const offset=round%3;
+      const order=[...Names.slice(offset),...Names.slice(0,offset)];
+      if(round>=3)order.reverse();
+      const timings={} as Record<Method,number>;
+      for(const name of order){
+        const start=performance.now();
+        const result=await run(name);
+        const elapsed=performance.now()-start;
+        verify(result,ref);
+        expect(Number.isFinite(elapsed)&&elapsed>0).toBe(true);
+        timings[name]=elapsed;
+      }
+      rounds.push(timings);
+    }
+    console.log('LAB gaussian040 summary',JSON.stringify({name:f.name,atoms:OrderedSet.size(args.position.indices),
+      voxels:ref.field.data.length,props:args.props,expected,rounds,
+      timings:Object.fromEntries(Names.map(n=>[n,stats(rounds.map(r=>r[n]))])),
+      ratios:Object.fromEntries((['rows','planes'] as const).map(n=>[n,stats(rounds.map(r=>r.original/r[n]))]))}));
+  });
+});
