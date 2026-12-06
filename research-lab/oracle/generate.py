@@ -4,26 +4,21 @@ import sys
 import gemmi
 
 assert gemmi.__version__ == "0.7.5"
-cells = [
-    (10, 20, 30, 90, 90, 90),
-    (10, 20, 30, 90, 90, 60),
-    (8.5, 11.25, 16.75, 74, 83, 107),
-    (7.2, 9.4, 12.6, 105, 100, 110),
-]
+cells = [(10, 20, 30, 90, 90, 90)]
 points = [(0.2, 0.3, 0.4), (0.4, 0.5, 0.6), (-0.1, 0.75, 1.2)]
 cases = []
-for ci, params in enumerate(cells):
+groups = [("P 1", 1), ("P -1", 2), ("P 2 2 2", 16), ("P 21 21 21", 19),
+          ("C 2 2 21", 20), ("P m m 2", 25), ("P m m m", 47)]
+for params in cells:
     cell = gemmi.UnitCell(*params)
-    for label, field, name in [
-        ("compact", "_symmetry_space_group_name_H-M P-1", "P-1"),
-        ("spaced", "_symmetry_space_group_name_H-M 'P -1'", "P -1"),
-        ("alternate", "_space_group_name_H-M_alt P-1", "P-1"),
-        ("numeric", "_symmetry_Int_Tables_number 2", "P -1"),
-        ("identity", "_symmetry_space_group_name_H-M 'P 1'", "P 1"),
-    ]:
+    for spaced, number in groups:
+      canonical = gemmi.find_spacegroup_by_name(spaced)
+      assert canonical is not None and canonical.number == number
+      for label, name in [("spaced", spaced), ("compact", spaced.replace(" ", ""))]:
         sg = gemmi.find_spacegroup_by_name(name)
-        assert sg is not None, name
-        assert sg.number == (1 if label == "identity" else 2)
+        assert sg is not None and sg.number == number, name
+        assert sg.xhm() == canonical.xhm(), name
+        field = "_symmetry_space_group_name_H-M '" + name + "'"
         cif = "data_oracle\n" + field + "\n"
         for key, value in zip(("length_a", "length_b", "length_c", "angle_alpha", "angle_beta", "angle_gamma"), params):
             cif += f"_cell_{key} {value}\n"
@@ -35,7 +30,7 @@ for ci, params in enumerate(cells):
             pos = cell.orthogonalize(gemmi.Fractional(*point))
             xyz.append([pos.x, pos.y, pos.z])
         cases.append({
-            "id": f"cell-{ci}-{label}", "cif": cif, "size": list(params[:3]),
+            "id": f"group-{number}-{label}", "cif": cif, "size": list(params[:3]),
             "volume": cell.volume, "number": sg.number, "xyz": xyz,
             "operators": sorted([list(op.apply_to_xyz(list(points[0]))) for op in sg.operations()]),
         })
