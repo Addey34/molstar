@@ -671,6 +671,10 @@ async function collectRows(page, profile, results, rows) {
         }
       }
     }
+    // LAB ONLY: persist the interactive diagnostic with the actual target profile.
+    for (const warning of row.warnings ?? []) {
+      if (warning.startsWith('LAB redraw027 ')) console.log(profile + ' ' + warning);
+    }
     rows.push(row);
   }
 }
