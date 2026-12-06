@@ -1,0 +1,61 @@
+name: Lab graphics redraw 027
+on:
+  push:
+    branches:
+      - lab/graphics-redraw-027
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-redraw-027
+  cancel-in-progress: false
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium and software Vulkan
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Compare original and experimental marking lifecycle
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/graphics-027"
+          source=packages/graphics/src/canvas3d/passes/multi-sample.ts
+          baseline=10c79231df9ff389547d8c2184039ccb4a3216dc
+          mkdir -p "$root"
+          git fetch --no-tags --depth=1 origin "$baseline"
+          git fetch --no-tags --depth=1 origin d1590a8b5c64633df3a6e04e34499247e3279592
+          git show d1590a8b5c64633df3a6e04e34499247e3279592:"$source" > "$RUNNER_TEMP/experiment.ts"
+          cp "$source" "$RUNNER_TEMP/original.ts"
+          trap 'cp "$RUNNER_TEMP/original.ts" "$source"' EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; pnpm exec playwright --version; uname -a; lscpu; } > "$root/environment.txt"
+          for variant in baseline experiment; do
+            mkdir -p "$root/$variant"
+            if [ "$variant" = baseline ]; then git show "$baseline:$source" > "$source"; else cp "$RUNNER_TEMP/experiment.ts" "$source"; fi
+            git hash-object "$source" > "$root/$variant/source.txt"
+            pnpm test:visual --filter 'renderer/marking/redraw027-*' --profiles webgl2,webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --save "$root/$variant/results" --images "$root/$variant/images" --budget 420 --timing 2>&1 | tee "$root/$variant/run.log"
+          done
+          cp "$RUNNER_TEMP/original.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Preserve diagnostic images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-redraw-027
+          path: ${{ runner.temp }}/graphics-027/
+          retention-days: 14

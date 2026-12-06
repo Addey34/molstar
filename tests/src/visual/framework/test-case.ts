@@ -59,6 +59,8 @@ export interface VisualTestCase {
   readonly isolate?: boolean;
   /** Canvas3D frames drawn before the capture, for passes that only run interactively (e.g. hi-z) */
   readonly frames?: number;
+  /** LAB ONLY: compare marking-only redraw against full redraw after interactive marker changes. */
+  readonly labMarkingRedraw?: boolean;
   /**
    * The captured frame follows one drawn with the camera turned about its target by `turn` radians (about its up),
    * 16 ms earlier on the canvas's clock: what follows the camera's motion (motion blur); needs `capture: 'canvas'`

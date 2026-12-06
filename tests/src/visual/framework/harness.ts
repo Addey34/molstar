@@ -17,6 +17,8 @@ import { Representation } from '@molstar/graphics/repr/representation';
 import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
 import { Color } from '@molstar/core/util/color';
 import { now } from '@molstar/core/util/now';
+import { MarkerAction } from '@molstar/core/util/marker-action';
+import { EveryLoci } from '@molstar/model/model/loci';
 import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
 import { Camera } from '@molstar/graphics/canvas3d/camera';
 import type { CameraHelperProps } from '@molstar/graphics/canvas3d/helper/camera-helper';
@@ -340,6 +342,87 @@ export async function renderTest(
     const releaseErrors = test.releaseContext ? await releaseAndRestore(instance) : [];
     // capturing would read from the released context: its error instead of the read's
     if (releaseErrors.includes(NotRestored)) throw new Error(releaseErrors.join('; '));
+
+    if (test.labMarkingRedraw) {
+      const outside = createOutsideTarget(context.graphics, canvas.width, canvas.height);
+      const events: { kind: string; frameId: number }[] = [];
+      const sub = canvas3d.frameDrawn.subscribe((f) => events.push({ kind: f.kind, frameId: f.frameId }));
+      const errors: string[] = [];
+      const report: object[] = [];
+      const settle = async (label: string, force: boolean) => {
+        events.length = 0;
+        if (force) canvas3d.requestDraw();
+        let settled = false;
+        for (let i = 0; i < 64; i++) {
+          canvas3d.tick(now(), { isSynchronous: true });
+          context.graphics.flush();
+          await context.graphics.waitForGpuCommandsComplete();
+          await context.graphics.resources.pending.whenReady();
+          if (!canvas3d.wantsFrames && !canvas3d.accumulation) {
+            settled = true;
+            break;
+          }
+        }
+        if (!settled) errors.push('Did not settle: ' + label);
+        if (!events.length) errors.push('No frame recorded: ' + label);
+        const bytes = await context.graphics.readRenderTarget(outside.target, 0, 0, canvas.width, canvas.height);
+        return { image: new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height), events: events.slice() };
+      };
+      const difference = (a: ImageData, b: ImageData) => {
+        let max = 0, sum = 0, changed = 0, gt2 = 0;
+        for (let i = 0; i < a.data.length; i += 4) {
+          let d = 0;
+          for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(a.data[i + k] - b.data[i + k]));
+          max = Math.max(max, d);
+          sum += d;
+          if (d) changed++;
+          if (d > 2) gt2++;
+        }
+        return { max, mean: sum / (a.data.length / 4), changed, gt2 };
+      };
+      try {
+        if (reprs.length !== 2) throw new Error('Expected selected box and unmarked spheres');
+        canvas3d.setOutput(outside.target);
+        await canvas3d.prepare();
+        await context.graphics.resources.pending.whenReady();
+        const initial = await settle('initial', true);
+        let last = initial.image;
+        const steps = [
+          { name: 'highlight-spheres', repr: reprs[1], action: MarkerAction.Highlight },
+          { name: 'remove-highlight', repr: reprs[1], action: MarkerAction.RemoveHighlight },
+          { name: 'deselect-box', repr: reprs[0], action: MarkerAction.Deselect },
+          { name: 'reselect-box', repr: reprs[0], action: MarkerAction.Select },
+        ];
+        for (const step of steps) {
+          canvas3d.mark({ loci: EveryLoci, repr: step.repr }, step.action);
+          const live = await settle(step.name, false);
+          const changed = difference(last, live.image);
+          const full = await settle(step.name + '-full', true);
+          const delta = difference(live.image, full.image);
+          if (!changed.changed) errors.push('Marker action did not change image: ' + step.name);
+          if (!full.events.some((e) => e.kind === 'scene')) errors.push('Full render absent: ' + step.name);
+          report.push({
+            step: step.name, live: live.events, full: full.events,
+            changed, delta,
+          });
+          last = full.image;
+        }
+        const roundtrip = difference(initial.image, last);
+        console.log('LAB redraw027', test.id, JSON.stringify({ initial: initial.events, steps: report, roundtrip }));
+        log.warnings.push('LAB redraw027 ' + test.id + ' ' + JSON.stringify({ initial: initial.events, steps: report, roundtrip }));
+        // Diagnostic comparisons are reported, not blessed as identical or gated as a proposed fix.
+        return {
+          image: last,
+          errors: [...errors, ...interactErrors, ...releaseErrors, ...instance.takeErrors(), ...log.errors, ...(test.checkImage?.(last) ?? [])],
+          warnings: log.warnings,
+          timeMs: performance.now() - start,
+        };
+      } finally {
+        sub.unsubscribe();
+        canvas3d.setOutput('drawing-buffer');
+        outside.destroy();
+      }
+    }
 
     if (test.capture === 'canvas' || test.capture === 'output') {
       // each frame drawn after one with the camera turned (`cameraMotion`), 16 ms before it: every repeat (draw

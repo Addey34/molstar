@@ -1187,3 +1187,30 @@ RendererCases.push(
     ),
   ),
 );
+
+// Fork-only redraw lifecycle checks with the normal public Canvas3D marking API.
+RendererCases.push(
+  ...(['off', 'on', 'temporal'] as const).flatMap((mode) =>
+    [false, true].map((smaa): VisualTestCase => {
+      const source = RendererCases.find((c) => c.id === 'renderer/marking/composition022-white-80-overlay');
+      if (!source) throw new Error('Missing redraw source case');
+      return {
+        ...source,
+        id: `renderer/marking/redraw027-${mode}-${smaa ? 'smaa' : 'no-aa'}`,
+        tags: [],
+        capture: 'output',
+        labMarkingRedraw: true,
+        canvasProps: {
+          ...source.canvasProps,
+          multiSample: { mode, sampleLevel: 2 },
+          renderer: { ...source.canvasProps?.renderer, selectStrength: 0.6, highlightStrength: 0.4 },
+          marking: { ...PD.getDefaultValues(MarkingParams), enabled: true },
+          postprocessing: {
+            ...source.canvasProps?.postprocessing,
+            antialiasing: smaa ? { name: 'smaa', params: PD.getDefaultValues(SmaaParams) } : { name: 'off', params: {} },
+          },
+        },
+      };
+    }),
+  ),
+);
