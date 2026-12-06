@@ -1,6 +1,6 @@
 # MOL-CONTRIBUTION-MASTERY-018 — 2026-12-06
 
-Status: v5 targeted backport qualified, historical version assertions passed; browser comparison not yet completed. No upstream submission.
+Status: v5 targeted backport, published-version assertions and browser reproduction qualified. Owner review and maintainer expectations remain pending. No upstream submission.
 
 ## Narrow v5 backport
 
@@ -21,3 +21,7 @@ CIF fractional coordinates are coefficients in the cell basis. For 10/20/30 Å o
 ## Browser setup correction and verified historical logs
 
 Run 47624895169 completed failure only at browser installation: Playwright 1.56.1 does not support Chromium on ubuntu26.04-x64. Browser comparison skipped, no PNG proof. Historical step passed: v5.6.1 P 1, 1 operator, size [10,20,30], xyz [2,6,12]; v5.7.0 and v5.13.0 P 1, 1 operator, size [1,1,1], xyz approximately [0.2,0.3,0.4]. Artifact 15976953929 (90985 bytes) uploaded. Workflow-only fix c996be673151c1b1bfed6da2ca9e83b8ff709379 pins ubuntu-24.04; no contribution-source changes. Rerun 47625058023 in_progress at inspection. Next inspect browser logs and PNG if available; do not claim visual proof until verified. No upstream submission.
+
+## Final browser evidence and direct image inspection
+
+Run 47625058023 job 146004533967 completed success at c996be673151c1b1bfed6da2ca9e83b8ff709379. Historical comparison repeated successfully. Browser baseline: P 1, group 1, size [1,1,1], one operator, xyz approximately [0.2,0.3,0.4], unitcell=false, renderObjects=1. Fixed: P -1, group 2, size [10,20,30], two operators, xyz [2,6,12], unitcell=true, renderObjects=2. Both canvas 880x680. Archive 15976654822, 132135 bytes, downloaded and unpacked; inspected both JSON results and actual 900x700 PNGs. Baseline visibly shows overlapping atoms as one green sphere and no cell; fixed shows distinct red/green spheres and orange cell cage. Camera reset fits each scene independently, so screenshots are qualitative, not a same-scale atom-radius measurement. Baseline PNG SHA256 8d0619c0746360b89300e1dc4bdda747a562aebd06f99ed982358fb05ee817e3; fixed PNG SHA256 293d1eea4a7ae10f80aa24d7c950f04ba82d97990d37bdfa2deb3f3b4c6a7682. No pixel equivalence claim or real GPU qualification. Synthetic fixture, not original #2090 reproduction. Both official branch heads remain exact prior bases at inspection; v6 fork draft unchanged. No external post. Recommendation: stop expanding evidence for this tiny fix; owner reviews patch and outreach text, then explicitly approves a single transparent contact through appropriate project channel. No approval or AI policy confirmation inferred.
