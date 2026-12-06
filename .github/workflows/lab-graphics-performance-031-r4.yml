@@ -1,0 +1,55 @@
+name: Lab graphics performance 031-R4
+on:
+  push:
+    branches:
+      - lab/graphics-performance-031-r4
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-performance-031-r4
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - name: Cache native backends
+        uses: actions/cache@v6
+        with:
+          path: .cache/native
+          key: native-webgpu-${{ runner.os }}-node22-${{ hashFiles('scripts/native.mjs') }}
+      - name: Install Dawn
+        run: pnpm native:install -- --webgpu
+      - name: Run paced paired benchmark
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/graphics-031-r4"
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$RUNNER_TEMP/graphics-031-r4/environment.txt"
+          source=packages/graphics/src/canvas3d/passes/multi-sample.ts
+          git hash-object "$source" | tee "$RUNNER_TEMP/graphics-031-r4/source.txt"
+          test "$(cat "$RUNNER_TEMP/graphics-031-r4/source.txt")" = 57e075e04f42d1d641e2b204ac1b6ed32ffc9045
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-marking-performance-031.test.ts --mode pr --maxWorkers=1 --reporter=verbose --testTimeout=180000 --hookTimeout=180000 2>&1 | tee "$RUNNER_TEMP/graphics-031-r4/run.log"
+      - name: Preserve benchmark traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-performance-031-r4
+          path: ${{ runner.temp }}/graphics-031-r4/
+          retention-days: 14
