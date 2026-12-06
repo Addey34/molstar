@@ -1,0 +1,66 @@
+name: Lab graphics memory 039-B
+on:
+  push:
+    branches:
+      - lab/graphics-memory-039-b
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-memory-039-b
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - name: Cache native backends
+        uses: actions/cache@v6
+        with:
+          path: .cache/native
+          key: native-webgpu-${{ runner.os }}-node22-${{ hashFiles('scripts/native.mjs') }}
+      - name: Install Dawn
+        run: pnpm native:install -- --webgpu
+      - name: Compare original and compatible mipmap storage reuse
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/graphics-039-b"
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$RUNNER_TEMP/graphics-039-b/environment.txt"
+          root="$RUNNER_TEMP/graphics-039-b"
+          source=packages/graphics/src/gl/webgpu/texture.ts
+          test "$(git hash-object "$source")" = 866bdcf6b50d6b1fe89a4dcac2458b3f2becbd02
+          cp "$source" "$RUNNER_TEMP/texture-039b-original.ts"
+          trap 'cp "$RUNNER_TEMP/texture-039b-original.ts" "$source"' EXIT
+          for variant in baseline reuse; do
+            cp "$RUNNER_TEMP/texture-039b-original.ts" "$source"
+            if [ "$variant" = reuse ]; then python3 research-lab/memory-reuse-039-b.py "$source"; fi
+            git diff -- "$source" > "$root/$variant.patch"
+            git hash-object "$source" > "$root/$variant.source.txt"
+            MOLSTAR_LAB_MIP_VARIANT="$variant" xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-mip-reuse-039.test.ts packages/plugin/headless/src/_test/webgpu-lazy-storage.test.ts --mode pr --maxWorkers=1 --reporter=verbose --testTimeout=180000 --hookTimeout=180000 2>&1 | tee "$root/$variant.log"
+          done
+          cp "$RUNNER_TEMP/texture-039b-original.ts" "$source"
+          git diff --exit-code -- "$source"
+          python3 research-lab/memory-audit-039-b.py "$root"
+      - name: Preserve mipmap reuse evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-memory-039-b
+          path: ${{ runner.temp }}/graphics-039-b/
+          retention-days: 14
