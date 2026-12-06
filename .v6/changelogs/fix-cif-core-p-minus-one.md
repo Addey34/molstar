@@ -1,4 +1,3 @@
 ## Model
 
-- Fix CIF Core files using the compact Hermann–Mauguin name `P-1` losing their unit cell and inversion symmetry
-  when no space-group number is supplied.
+- Fix CIF Core `P-1` losing unit cell dimensions and inversion symmetry when no space-group number is supplied.

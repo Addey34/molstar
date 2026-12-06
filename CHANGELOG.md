@@ -10,8 +10,7 @@ here.
 
 ## [Unreleased]
 
-- Fix CIF Core files using the compact Hermann–Mauguin name `P-1` losing their unit cell and inversion symmetry
-  when no space-group number is supplied.
+- Fix CIF Core `P-1` losing unit cell dimensions and inversion symmetry when no space-group number is supplied.
 - ModelServer and VolumeServer: add `idNormalization` config prop (`pdb-extended`, `pdb-legacy`) to serve requests by
   legacy (`1abc`) and extended (`pdb_00001abc`) PDB ids from the same storage (#2085)
 - Fix `SimpleBuffer.fromUint8Array` and `FileHandle.fromBuffer` ignoring the `byteOffset` of a `Uint8Array` view (e.g.,
