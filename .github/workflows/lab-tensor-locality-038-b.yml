@@ -1,0 +1,43 @@
+name: Lab tensor locality 038-B
+on:
+  push:
+    branches:
+      - lab/tensor-locality-038-b
+permissions:
+  contents: read
+concurrency:
+  group: lab-tensor-locality-038-b
+  cancel-in-progress: false
+jobs:
+  tensor:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Native Tensor correctness and exploratory timings
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/tensor-038-b"
+          mkdir -p "$root"
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          pnpm test:unit packages/core/src/math/linear-algebra/_test/tensor.test.ts packages/model/src/model/volume/_test/grid.test.ts packages/core/src/math/linear-algebra/_test/tensor-locality-038-b.test.ts --mode pr --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/correctness.log"
+          pnpm test:unit packages/core/src/math/linear-algebra/_test/tensor-locality-038-b.test.ts --mode heavy --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/timing.log"
+          python3 research-lab/tensor-audit-038-b.py "$root"
+      - name: Preserve measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensor-locality-038-b
+          path: ${{ runner.temp }}/tensor-038-b/
+          retention-days: 14
