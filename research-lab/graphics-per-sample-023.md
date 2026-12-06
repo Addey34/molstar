@@ -1,0 +1,13 @@
+# MOL-GRAPHICS-COMPOSITION-023 — 2026-12-06
+
+Status: causal intervention committed, comparison queued; no qualified correction yet.
+
+022 completed 24/24 renders and eight diagnostic groups on software WebGL2 and WebGPU; contrast and strength predictions confirmed. See graphics-composition-022.md.
+
+## Intervention
+
+Branch lab/graphics-per-sample-023, HEAD d1590a8b5c64633df3a6e04e34499247e3279592, parent 10c79231df9ff389547d8c2184039ccb4a3216dc. Modify only non-temporal planMultiSample in packages/graphics/src/canvas3d/passes/multi-sample.ts: enable existing DrawPass marking for each jittered sample, then use final marking.present copy path with marking disabled and invalidate remembered marking base. Reuses all current shaders, sample weights and targets. No modification of temporal-specific function or SMAA. This is deliberately an isolated experimental intervention, not an accepted production policy: it can change output effect ordering, HDR/linear encoding, host layers and selection semantics, and loses cheap marking-only redraw on this path. MultiSample mode on and forceOn call this function. Do not merge or publish. Source inspection established that DrawPass presents SingleSample marking using existing jittered camera (does not add jitter for one offset), and in-place composition invalidates base. Need confirm actual result.
+
+Workflow https://github.com/Addey34/molstar/actions/runs/47629993642 queued at inspection. Same runner and exact same 24 fixtures from lot 022, baseline and experiment source swap, 48 planned renders, source restored and diff checked. Python compares 8 groups with baseline-derived grayscale edge mask, interior/background and full image max-channel RGBA error. Predeclared gates: reproduce edge mean >10 levels, experiment edge mean <=2 and max <=6, interior/background max <=2, unchanged control/material max <=2. These bounds are specific to the flat unlit opaque display-space scene, not global visual acceptance thresholds. All metrics and unresolved IDs saved before final assertion; no weakened thresholds or hidden failures. Frozen pnpm dependencies, pinned Pillow/Numpy, mandatory backends software rendering, standard runner read-only, 20min cap.
+
+Next inspect actual results, preserve all failures. If causal intervention succeeds, assess architecture costs and design alternatives (e.g. retain per-sample color/opacity covariance or restricted rerender) before production candidate. Need temporal path, redraw invalidation/correctness, HDR, transparent layers, selection, stereo, host effects, SMAA and performance separately. No changes to either narrow CIF fix, no external post/PR, no local user PC computation, no extra paid service intentionally engaged.
