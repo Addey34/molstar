@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 4
+          fetch-depth: 1
           persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/regression"
+          git fetch --no-tags --depth=1 origin "$BASELINE" "$CANDIDATE"
           git cat-file -e "$BASELINE^{commit}"
           git cat-file -e "$CANDIDATE^{commit}"
           git diff --name-status "$BASELINE" "$CANDIDATE" | tee "$RUNNER_TEMP/regression/diff.txt"
