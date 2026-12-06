@@ -1,6 +1,6 @@
 # MOL-QUALIFICATION-002 — 2026-12-06
 
-Status: isolated baseline 6/6 passed; original combined lane launched, qualification pending. No claim of reproduction or fix.
+Status: isolated baseline 6/6 passed; combined lane failed with worker SIGABRT in a different file. No fix.
 
 ## Execution
 
@@ -47,3 +47,8 @@ Upstream logs show same Node patch (22.23.5) and runner image version (20261129.
 Workflow revision d3d812b11c2f9da196e616189225fc7eb1c73fba launches the original three-directory test selection, PR mode, two workers, 180000 ms test/hook timeouts and verbose reporter, on the same baseline. Node pinned to observed patch. The wrapper records memory every five seconds, exit code and full combined logs; outer timeout 1200s, job cap 30 minutes. Environment still may differ in runner hardware, dependencies installed by system package manager, caches and scheduling. No test source changed. One run only, not a statistical qualification.
 
 Run 47618011178: https://github.com/Addey34/molstar/actions/runs/47618011178 — in_progress at launch verification. Do not mark the baseline green or failures fixed until results are read. Master verified unchanged.
+
+
+## Evidence B — completed
+
+Run 47618011178, job 145982486876: failure. 305 files passed, 1 skipped; 2714 tests passed, 13 skipped, 1 unhandled error. Duration 257.87s. Both original named tests passed (update-hold 114ms; lazy-storage 42ms). Worker SIGABRT occurred instead during packages/graphics/src/gl/_test/webgl-data-pages.test.ts. Thus a worker-abort class of failure recurs under the combined lane, but not the same test and not necessarily the same root cause; original assertion did not reproduce. Do not mark baseline green or describe any test as repaired. Artifact 15974910030 (69381 bytes) uploaded: https://github.com/Addey34/molstar/actions/runs/47618011178/artifacts/15974910030. Logs and artifact metadata verified; archive memory.log not yet independently inspected. Next: isolate crash context and inspect native lifecycle and worker reuse before any patch. Candidate 003 is an independent CPU-only scientific probe.
