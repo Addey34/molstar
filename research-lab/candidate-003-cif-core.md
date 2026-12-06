@@ -1,6 +1,6 @@
 # MOL-CANDIDATE-003 — CIF Core / issue #2090
 
-Status: static hypothesis; independent synthetic test launched, no confirmed reproduction of reporter's case or fix.
+Status: synthetic cell-collapse defect reproduced on v6; reporter's exact case unconfirmed; no fix.
 
 ## Sources
 
@@ -28,3 +28,10 @@ Run https://github.com/Addey34/molstar/actions/runs/47618435417 queued at observ
 ## Next decision
 
 Read both job logs; verify controls passed and compact probe failed in expected assertion (rather than setup or parsing failure) before declaring reproduction. If controls fail, repair fixture, not engine. If compact probe passes, revisit static interpretation. If reproduced, seek exact naming convention and existing normalization helpers; inspect upstream work and check whether stable release vs v6 differs. Avoid globally removing minus signs or mapping unknown groups to plausible-looking symmetries; preserve scientific semantics and distinguish unknown inputs. No upstream submission without owner approval and policy confirmation.
+
+
+## Executed result
+
+Run 47618435417, job 145983788002: failure at test step; setup and frozen dependency install passed. Existing parser tests frame/schema passed; numeric group 2 and spaced P -1 passed all cell, operator and coordinate assertions. Compact P-1 emitted "Unknown spacegroup 'P-1', returning a 'P 1' with cellsize [1, 1, 1]" and failed at cell-size assertion: expected [10,20,30], got [1,1,1]. Total 4 passed, 1 failed, 2 files, no skips reported. Compact-case downstream coordinate assertions were not reached; do not claim those measured. This is a reproduced end-to-end parsing defect for the synthetic input, independent of graphics; attribution to #2090 remains unconfirmed. No source fix or upstream PR.
+
+Evidence: https://github.com/Addey34/molstar/actions/runs/47618435417/job/145983788002 . Next: verify naming conventions, assess exact-first alias resolution with no ambiguous matches, ensure no loss of inversion signs or alteration of numeric precedence, and qualify a minimal fix on an isolated branch before proposing upstream. Also test actual coordinates on compact input explicitly, nonorthogonal cells, alternate-name field, and genuine unknown names without conflating them with valid aliases.
