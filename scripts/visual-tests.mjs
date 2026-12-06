@@ -873,6 +873,10 @@ async function main() {
   for (const profile of ordered) {
     const parts = shardResults.filter((_, i) => jobs[i].profile === profile);
     const rows = parts.flatMap((p) => p.rows);
+    // Fork-only evidence: preserve the original status, metrics and errors per target profile.
+    if (filter === 'renderer/marking/architecture024-*') {
+      for (const row of rows) console.log('LAB architecture031 ' + JSON.stringify({ profile, ...row }));
+    }
     const counts = {};
     for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
     const bad = rows.filter((r) => r.status === 'fail' || r.status === 'error');
