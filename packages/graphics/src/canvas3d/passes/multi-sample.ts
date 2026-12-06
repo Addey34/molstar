@@ -280,7 +280,9 @@ export class MultiSamplePass {
       } else {
         drawPass.postprocessing.setOcclusionOffset(offset[0] / width, offset[1] / height);
       }
-      drawPass.plan(b, sampleCtx, props, true);
+      // LAB ONLY: compose the marking over this sample before accumulating.
+      // This is a causal intervention, not an accepted rendering policy.
+      drawPass.plan(b, sampleCtx, props, false);
 
       // compose rendered scene with compose target
       b.begin(composeTarget, { label: 'multi-sample compose' });
@@ -312,7 +314,9 @@ export class MultiSamplePass {
     const base = effects || !output || host ? this.colorTarget : composeTarget;
     if (b.drawing) this.setProducts(base, this.isLinear);
     drawPass.drawLayer(b, ctx, 'afterChain', base, 'read-only', this.products);
-    this.presentMarking(b, ctx, props, {
+    // LAB ONLY: samples already contain marking. Use the existing copy path
+    // without applying another layer, and do not retain a marked base for redraw.
+    this.presentMarking(b, ctx, { ...props, marking: { ...props.marking, enabled: false } }, {
       base,
       output,
       offsets: offsetList,
@@ -323,6 +327,7 @@ export class MultiSamplePass {
       opaqueDepth: drawPass.getMarkingOpaqueDepth(),
       opaqueDepthJitter: drawPass.getMarkingOpaqueDepthJitter(),
     });
+    if (b.drawing) drawPass.marking.invalidate();
     if (timing) graphics.timer.groupEnd('MultiSamplePass.renderMultiSample');
   }
 
