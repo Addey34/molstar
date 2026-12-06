@@ -1,0 +1,91 @@
+name: Lab qualification 002
+on:
+  push:
+    branches:
+      - lab/qualification-002
+    paths:
+      - .github/workflows/lab-qualification-002.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-qualification-002
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+      BASELINE: fa0d097489b12414edc2809e735a5d0ead2b3867
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fa0d097489b12414edc2809e735a5d0ead2b3867
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Record reference and environment
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mol-evidence"
+          test "$(git rev-parse HEAD)" = "$BASELINE"
+          {
+            git rev-parse HEAD
+            git status --porcelain
+            node --version
+            pnpm --version
+            uname -a
+            cat /etc/os-release
+            free -m
+            echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+          } | tee "$RUNNER_TEMP/mol-evidence/environment.txt"
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan and native WebGPU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers xvfb
+          pnpm native:install -- --webgpu
+      - name: Reproduce separately with one worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/mol-evidence"
+          printf 'case\tattempt\texit\n' > "$evidence/results.tsv"
+          failed=0
+          for case in webgpu-update-hold webgpu-lazy-storage; do
+            for attempt in 1 2 3; do
+              log="$evidence/$case-$attempt.log"
+              set +e
+              timeout --signal=TERM --kill-after=15s 180s xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit "packages/plugin/headless/src/_test/$case.test.ts" --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose 2>&1 | tee "$log"
+              code=${PIPESTATUS[0]}
+              set -e
+              printf '%s\t%s\t%s\n' "$case" "$attempt" "$code" >> "$evidence/results.tsv"
+              if [ "$code" -ne 0 ]; then failed=1; fi
+            done
+          done
+          {
+            echo '### Isolated Dawn reproduction (software Vulkan, not physical GPU)'
+            echo '~~~'
+            cat "$evidence/results.tsv"
+            echo '~~~'
+            echo 'Exit zero alone does not establish that the intended tests ran; inspect logs for skips and errors.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mol-qualification-002
+          path: ${{ runner.temp }}/mol-evidence/
+          if-no-files-found: warn
+          retention-days: 14
