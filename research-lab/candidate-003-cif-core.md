@@ -1,0 +1,30 @@
+# MOL-CANDIDATE-003 — CIF Core / issue #2090
+
+Status: static hypothesis; independent synthetic test launched, no confirmed reproduction of reporter's case or fix.
+
+## Sources
+
+- https://github.com/molstar/molstar/issues/2090 — open, no assignee/comments returned. Reports changed apparent atom size and missing unit cell after 5.6.1. The linked CodeSandbox and API could not be fetched via web; exact input and API calls unknown.
+- https://github.com/molstar/molstar/compare/v5.6.1...v5.7.0 — 72 commits, reviewed relevant diffs.
+- Compared unitcell.ts in eight tags v5.6.1 through v5.13.0 (file identical through v5.11.0, then getUnitcellData accepts Cell instead of Symmetry from v5.12.0). This later signature change does not explain an early v5.7.0 regression.
+- Between v5.6.1 and v5.7.0, hierarchy preset, structure builder, mmCIF model reader, symmetry property, spacegroup construction, physical size theme, and structure-representation-params helper had identical blob SHAs. CIF Core reader changed; vertex-size support also changed. These observations are not proof that all underlying dependencies or runtime behavior stayed identical.
+
+## Specific hypothesis
+
+src/mol-model-formats/structure/cif-core.ts changes H-M name normalization from replace('-', ' ') to replace('_', ' ') and adds alternate-name field support in v5.7.0. Numeric group takes precedence when defined. For legacy name P-1 with no numeric field:
+- v5.6.1 statically maps P-1 to P 1 (incorrect symmetry for inversion group 2, despite preserving the supplied cell dimensions).
+- v5.7.0 leaves P-1 intact; the old exact name map contains P -1, not compact P-1. SpacegroupCell.create returns Zero [1,1,1] if lookup fails, and CIF Core uses that cell's fractional-to-Cartesian transform for atom positions. tryCreateUnitcell skips Zero.
+- This could account for both symptoms in #2090 if the reporter uses CIF Core and that spelling without a numeric group; not confirmed. Do not treat legacy output as scientific truth.
+- v5.13.0 retains CIF Core normalization. On v6 baseline fa0d0974, packages/model/src/formats/structure/cif-core.ts still applies it. packages/core/src/math/geometry/spacegroup/tables.ts uses exact name Map lookup; generated syminfo entry for group 2 lists P -1, not P-1. Existing packages/model/src/formats/structure/_test/cif-core.test.ts fixture actually contains P-1, but only checks CIF frame/schema extraction, not trajectory geometry.
+
+## Synthetic probe
+
+Branch lab/cif-core-2090 starts from official baseline fa0d097489b12414edc2809e735a5d0ead2b3867. Test-only commit 1d719d133a8a3222789cd3491e70bb71a7aa9f20. Workflow commit 6145ccf6be314f1c1612d12b03f910825ec50dc0. No production source changed.
+
+Test file packages/model/src/formats/structure/_test/cif-core-lab-2090.test.ts checks independently constructed CIF inputs, differing only in group representation: numeric 2, spaced P -1, compact P-1 (observed spelling in upstream fixture). Orthogonal cell lengths 10,20,30 angstrom; two synthetic carbon atoms. Reference first fractional coordinate (0.2,0.3,0.4) maps to (2,6,12) angstrom. All three are expected to retain the cell dimensions and represent inversion group 2 with two operators. This is an exploratory test of intended alias equivalence; confirm CIF dictionary and maintainer naming expectations before upstream change.
+
+Run https://github.com/Addey34/molstar/actions/runs/47618435417 queued at observation. CPU-only, standard runner, 10-minute cap, frozen install, existing and new CIF Core tests, read-only permissions. Combined Dawn run 47618011178 still in_progress when checked; two independent remote jobs may overlap briefly, not on the user's PC. No deployment, no paid runner, no upstream action.
+
+## Next decision
+
+Read both job logs; verify controls passed and compact probe failed in expected assertion (rather than setup or parsing failure) before declaring reproduction. If controls fail, repair fixture, not engine. If compact probe passes, revisit static interpretation. If reproduced, seek exact naming convention and existing normalization helpers; inspect upstream work and check whether stable release vs v6 differs. Avoid globally removing minus signs or mapping unknown groups to plausible-looking symmetries; preserve scientific semantics and distinguish unknown inputs. No upstream submission without owner approval and policy confirmation.
