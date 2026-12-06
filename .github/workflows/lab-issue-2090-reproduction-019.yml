@@ -1,0 +1,72 @@
+name: Lab issue 2090 reproduction 019
+on:
+  push:
+    branches:
+      - lab/issue-2090-reproduction-019
+permissions:
+  contents: read
+concurrency:
+  group: lab-issue-2090-reproduction-019
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Install build tools
+        run: |
+          npm ci
+          npm install --prefix "$RUNNER_TEMP/playwright" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
+      - name: Test released packages and narrow patch
+        run: |
+          set -euo pipefail
+          export PW_ROOT="$RUNNER_TEMP/playwright"
+          mkdir -p "$RUNNER_TEMP/issue2090"
+          for version in 5.6.1 5.7.0 5.13.0; do
+            root="$RUNNER_TEMP/versions/$version"
+            npm install --prefix "$root" --ignore-scripts --no-audit --no-fund --save-exact "molstar@$version" react@18.2.0 react-dom@18.2.0
+            cp research-lab/issue-2090-browser.tsx "$root/probe.tsx"
+            for variant in original fixed; do
+              if [ "$variant" = fixed ]; then
+                if [ "$version" = 5.6.1 ]; then continue; fi
+                node - "$root/node_modules/molstar/lib/mol-model-formats/structure/cif-core.js" <<'JS'
+          const fs=require('node:fs'), file=process.argv[2], source=fs.readFileSync(file,'utf8');
+          const old="if (!space_group.it_number.isDefined)\n        return groupName;";
+          const compact="if (!space_group.it_number.isDefined) return groupName;";
+          const target=source.includes(old)?old:compact;
+          if(source.split(target).length!==2)throw Error('Patch anchor mismatch');
+          fs.writeFileSync(file,source.replace(target,"if (!space_group.it_number.isDefined) return groupName === 'P-1' ? 'P -1' : groupName;"));
+          console.log('Applied one conditional change to installed ESM package',file);
+          JS
+                label="$version-fixed"
+              else
+                label="$version"
+              fi
+              out="$RUNNER_TEMP/issue2090/$label"
+              mkdir -p "$out"
+              cp "$root/package-lock.json" "$out/package-lock.json"
+              cp research-lab/issue-2090-silver.cif "$out/fixture.cif"
+              printf '<!doctype html><meta charset="utf-8"><title>Issue 2090 probe</title><div id="root"></div><script src="/viewer.js"></script>' > "$out/index.html"
+              node_modules/.bin/esbuild "$root/probe.tsx" --bundle --platform=browser --outfile="$out/viewer.js" --loader:.html=text --loader:.scss=text --loader:.css=text --loader:.jpg=dataurl --loader:.png=dataurl --loader:.svg=dataurl
+              node research-lab/issue-2090-run.cjs "$out" "$label"
+              rm "$out/viewer.js"
+            done
+          done
+      - name: Preserve screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-2090-reproduction-019
+          path: |
+            ${{ runner.temp }}/issue2090/**/*.json
+            ${{ runner.temp }}/issue2090/**/*.png
+          retention-days: 14
