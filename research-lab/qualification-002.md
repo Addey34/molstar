@@ -1,6 +1,6 @@
 # MOL-QUALIFICATION-002 — 2026-12-06
 
-Status: remote execution launched; qualification pending. No claim of reproduction or fix.
+Status: isolated baseline 6/6 passed; original combined lane launched, qualification pending. No claim of reproduction or fix.
 
 ## Execution
 
@@ -27,3 +27,23 @@ Artifact retention 14 days. Collect baseline/environment, raw logs, per-attempt 
 - No changes to official tests or engine until evidence warrants them; no upstream write.
 
 Master was verified unchanged after workflow commit. No local machine work or additional agent. No additional paid service intentionally used; final resource consumption and results not yet available.
+
+
+## Evidence A — isolated run completed
+
+Run 47617791007, job 145981784489: success. Raw logs confirm one intended test executed and passed per invocation, no skips reported in the six test summaries. Node 22.23.5, pnpm 12.15.0, runner image ubuntu26 20261129.15.1.
+
+| Case | Attempt 1 | Attempt 2 | Attempt 3 |
+| --- | ---: | ---: | ---: |
+| webgpu-update-hold | 1922 ms | 565 ms | 585 ms |
+| webgpu-lazy-storage | 76 ms | 77 ms | 79 ms |
+
+These are reported individual test durations, not physical GPU benchmarks. Neither observed upstream failure reproduced in isolation. Artifact 15974162353 (4927 bytes): https://github.com/Addey34/molstar/actions/runs/47617791007/artifacts/15974162353. Logs and artifact metadata verified, artifact archive contents not independently unpacked.
+
+## Evidence B — original combined lane
+
+Upstream logs show same Node patch (22.23.5) and runner image version (20261129.15.1) as our isolated run. Upstream sampled system memory rose from 1716 MB to 10646 MB out of 15983 MB before dropping; this is total system usage, not proof of process leak or OOM. No causal link to either failure established.
+
+Workflow revision d3d812b11c2f9da196e616189225fc7eb1c73fba launches the original three-directory test selection, PR mode, two workers, 180000 ms test/hook timeouts and verbose reporter, on the same baseline. Node pinned to observed patch. The wrapper records memory every five seconds, exit code and full combined logs; outer timeout 1200s, job cap 30 minutes. Environment still may differ in runner hardware, dependencies installed by system package manager, caches and scheduling. No test source changed. One run only, not a statistical qualification.
+
+Run 47618011178: https://github.com/Addey34/molstar/actions/runs/47618011178 — in_progress at launch verification. Do not mark the baseline green or failures fixed until results are read. Master verified unchanged.
