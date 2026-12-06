@@ -1,0 +1,69 @@
+name: Lab contribution browser and history 018
+on:
+  push:
+    branches:
+      - lab/contribution-browser-018
+permissions:
+  contents: read
+concurrency:
+  group: lab-contribution-browser-018
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Published version comparison
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/visual/history"
+          for version in 5.6.1 5.7.0 5.13.0; do
+            root="$RUNNER_TEMP/history-$version"
+            npm install --prefix "$root" --ignore-scripts --no-audit --no-fund --save-exact "molstar@$version"
+            cp "$root/package-lock.json" "$RUNNER_TEMP/visual/history/$version-lock.json"
+            expected=lost
+            if [ "$version" = 5.6.1 ]; then expected=cell; fi
+            node research-lab/history-018.cjs "$root" "$expected" | tee "$RUNNER_TEMP/visual/history/$version.json"
+          done
+      - name: Install browser and build dependencies
+        run: |
+          npm ci
+          npm install --prefix "$RUNNER_TEMP/playwright" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
+      - name: Browser comparison on same synthetic CIF
+        run: |
+          set -euo pipefail
+          export PW_ROOT="$RUNNER_TEMP/playwright"
+          source=src/mol-model-formats/structure/cif-core.ts
+          git fetch --no-tags --depth=1 origin 68b179ab5c89998131bcc2f8d19ed6506a87e01e
+          cp "$source" "$RUNNER_TEMP/fixed.ts"
+          trap 'cp "$RUNNER_TEMP/fixed.ts" "$source"' EXIT
+          for label in baseline fixed; do
+            if [ "$label" = baseline ]; then git show "68b179ab5c89998131bcc2f8d19ed6506a87e01e:$source" > "$source"; else cp "$RUNNER_TEMP/fixed.ts" "$source"; fi
+            root="$RUNNER_TEMP/visual/$label"
+            mkdir -p "$root"
+            cp research-lab/p-minus-one.cif "$root/fixture.cif"
+            printf '<!doctype html><meta charset="utf-8"><title>Molstar CIF Core probe</title><div id="viewer" style="position:relative;width:880px;height:680px"></div><script src="/viewer.js"></script>' > "$root/index.html"
+            node_modules/.bin/esbuild research-lab/browser-018.ts --bundle --platform=browser --outfile="$root/viewer.js" --loader:.html=text --loader:.scss=text --loader:.css=text --loader:.jpg=dataurl --loader:.png=dataurl --loader:.svg=dataurl
+            node research-lab/browser-run-018.cjs "$root" "$label"
+            rm "$root/viewer.js"
+          done
+          cp "$RUNNER_TEMP/fixed.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contribution-browser-018
+          path: |
+            ${{ runner.temp }}/visual/**/*.json
+            ${{ runner.temp }}/visual/**/*.png
+          retention-days: 14

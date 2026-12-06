@@ -1,0 +1,22 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+(async()=>{
+  const root=process.argv[2], expected=process.argv[3], cif=fs.readFileSync('research-lab/p-minus-one.cif','utf8');
+  const lib=path.join(root,'node_modules/molstar/lib/commonjs');
+  const {CIF}=require(path.join(lib,'mol-io/reader/cif'));
+  const {trajectoryFromCifCore}=require(path.join(lib,'mol-model-formats/structure/cif-core'));
+  const {ModelSymmetry}=require(path.join(lib,'mol-model-formats/structure/property/symmetry'));
+  const parsed=await CIF.parseText(cif).run();
+  assert.equal(parsed.isError,false);
+  const model=(await trajectoryFromCifCore(parsed.result.blocks[0]).run()).representative;
+  const sg=ModelSymmetry.Provider.get(model).spacegroup;
+  const {x,y,z}=model.atomicConformation;
+  const result={version:require(path.join(root,'node_modules/molstar/package.json')).version,group:sg.name,number:sg.num,size:Array.from(sg.cell.size),operators:sg.operators.length,xyz:[x[0],y[0],z[0]]};
+  console.log(JSON.stringify(result));
+  assert.equal(result.number,1);
+  assert.equal(result.operators,1);
+  assert.deepEqual(result.size,expected==='cell'?[10,20,30]:[1,1,1]);
+  const pos=expected==='cell'?[2,6,12]:[.2,.3,.4];
+  assert(result.xyz.every((v,i)=>Math.abs(v-pos[i])<1e-5));
+})().catch(e=>{console.error(e);process.exitCode=1;});
