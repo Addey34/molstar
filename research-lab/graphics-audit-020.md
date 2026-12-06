@@ -1,0 +1,17 @@
+# MOL-GRAPHICS-AUDIT-020 — 2026-12-06
+
+Status: overlap audit completed, targeted diagnostic campaign started; no new rendering defect confirmed yet.
+
+## First contribution
+
+Issue #2090 owner comment published 2026-12-06 08:31:03 UTC, no external PR opened. Monitor created separately. Keep both qualified narrow correction branches unchanged; no automatic outreach.
+
+## Upstream overlap
+
+Master remains fa0d097489b12414edc2809e735a5d0ead2b3867. PR #2082 (522 files) merged Dec 5: modular effects, host output, marking changes, HDR/linear color, shader backgrounds, image lifecycle. PR #2092 open, head 96a55932df2aa396ae71c21f28dc85ba01bccc5b, 223 files, GPU molecular/volume/blob surfaces, sparse fields, memory reductions; do not duplicate. Full paginated file list inspected for selected graphics overlap. It changes canvas3d.ts and webgpu-update-hold.test.ts, explicitly switches frame-hold readiness to pending.whenSettled() and adds a test for later readbacks. Do not start a competing update-hold fix before comparing this work. Previous failure expected 6 to be 4 also appears in official historical run 47522894002 job 145682928220, at 93c36e30; current official run 47576214429 has same assertion plus worker abort. Distinguish frame event count from actual omitted draws; no cause proven. Worker SIGABRT locations varied in previous campaigns. Native GL radial-gradient anomaly isolated 84/84 checks passed previously; no root cause, no threshold relaxation.
+
+Issue #1952 open: dimmed-object silhouette outlines with SMAA and dotted artifacts under temporal multisampling. Current marking uses separate antialiased coverage masks, premultiplied overlay; double-weighting of coverage is a plausible hypothesis, not established defect. Existing renderer marking tests include multsample with SMAA and dim-occlusion, direct volume marking and transparent layers; headless WebGPU dim test asserts luminance of transparent unmarked chain but not silhouette pixels. Issue #1954 direct-volume marking already has cases in current harness; don't assume old report still applies. PR #2092 overlap includes marking snapshot and invisible marking test but not dim shader/overlay pass, or renderer case file in returned file list. No assertion no other work exists.
+
+## Diagnostic campaign
+
+Branch lab/graphics-audit-020 from exact master, commit d1ab8d6ca5426ea8a62f63bb1a022b8714aa2556. Only two files: append six diagnostic cases to existing tests/src/visual/cases/renderer.ts and add branch-specific workflow. No engine modifications. Fixed scene and camera per case: selected blue mesh box, unmarked dark spheres, opaque, white dim color; dim strength 0 vs 0.8; AA off, SMAA, multisampling; occlusion and outline disabled. Existing Molstar visual harness, WebGL2 and WebGPU, software Vulkan on Chromium, mandatory backends, serial pages, all images, 420s budget, 18min job cap. Run https://github.com/Addey34/molstar/actions/runs/47628906525 in progress at inspection. Expected 6 cases per backend, verify actual run counts and skips. Comparison with another backend alone cannot prove absence of shared coverage error. Need inspect images and design independent pixel/coverage oracle, compare edge/interior/background, include transparent background and controls before any fix. No hardware GPU claim, no performance claim, no paid service intentionally used, no user PC, no upstream action. Keep first PR isolated.
