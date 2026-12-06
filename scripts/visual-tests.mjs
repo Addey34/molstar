@@ -671,9 +671,10 @@ async function collectRows(page, profile, results, rows) {
         }
       }
     }
-    // LAB ONLY: persist the interactive diagnostic with the actual target profile.
-    for (const warning of row.warnings ?? []) {
-      if (warning.startsWith('LAB redraw027 ')) console.log(profile + ' ' + warning);
+    // LAB ONLY: the browser runner prefixes warnings with [target] / [reference].
+    // Preserve the actual target trace and full status even if no trace was produced.
+    if (r.id.startsWith('renderer/marking/redraw027-')) {
+      console.log('LAB redraw031 row ' + JSON.stringify({ profile, ...row }));
     }
     rows.push(row);
   }

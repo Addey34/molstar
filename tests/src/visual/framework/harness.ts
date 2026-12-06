@@ -353,20 +353,34 @@ export async function renderTest(
         events.length = 0;
         if (force) canvas3d.requestDraw();
         let settled = false;
-        for (let i = 0; i < 64; i++) {
+        let ticks = 0;
+        const phaseStart = performance.now();
+        const pending = context.graphics.resources.pending;
+        const trackedBefore = pending.trackedCount;
+        const idle = () => !canvas3d.wantsFrames && !canvas3d.accumulation && pending.isReady();
+        for (let i = 0; i < 128; i++) {
+          ticks++;
           canvas3d.tick(now(), { isSynchronous: true });
           context.graphics.flush();
           await context.graphics.waitForGpuCommandsComplete();
-          await context.graphics.resources.pending.whenReady();
-          if (!canvas3d.wantsFrames && !canvas3d.accumulation) {
+          await pending.whenReady();
+          if (idle()) {
             settled = true;
             break;
           }
+          if (performance.now() - phaseStart > 10000) break;
+          // Real event-loop time: Canvas3D uses a debounced interaction release (250ms by default).
+          // Never force another scene draw while waiting, or turn off the interaction condition.
+          await new Promise<void>((resolve) => setTimeout(resolve, 16));
         }
         if (!settled) errors.push('Did not settle: ' + label);
         if (!events.length) errors.push('No frame recorded: ' + label);
+        const phase = { label, settled, ticks, elapsedMs: performance.now() - phaseStart,
+          wantsFrames: canvas3d.wantsFrames, accumulation: canvas3d.accumulation ?? null,
+          ready: pending.isReady(), tracked: pending.trackedCount - trackedBefore,
+          events: events.slice() };
         const bytes = await context.graphics.readRenderTarget(outside.target, 0, 0, canvas.width, canvas.height);
-        return { image: new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height), events: events.slice() };
+        return { image: new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height), events: phase.events, phase };
       };
       const difference = (a: ImageData, b: ImageData) => {
         let max = 0, sum = 0, changed = 0, gt2 = 0;
@@ -399,17 +413,20 @@ export async function renderTest(
           const changed = difference(last, live.image);
           const full = await settle(step.name + '-full', true);
           const delta = difference(live.image, full.image);
+          const repeat = await settle(step.name + '-repeat-full', true);
+          const repeatDelta = difference(full.image, repeat.image);
           if (!changed.changed) errors.push('Marker action did not change image: ' + step.name);
           if (!full.events.some((e) => e.kind === 'scene')) errors.push('Full render absent: ' + step.name);
+          if (!repeat.events.some((e) => e.kind === 'scene')) errors.push('Repeated full render absent: ' + step.name);
           report.push({
-            step: step.name, live: live.events, full: full.events,
-            changed, delta,
+            step: step.name, live: live.phase, full: full.phase, repeat: repeat.phase,
+            changed, delta, repeatDelta,
           });
-          last = full.image;
+          last = repeat.image;
         }
         const roundtrip = difference(initial.image, last);
-        console.log('LAB redraw027', test.id, JSON.stringify({ initial: initial.events, steps: report, roundtrip }));
-        log.warnings.push('LAB redraw027 ' + test.id + ' ' + JSON.stringify({ initial: initial.events, steps: report, roundtrip }));
+        if (!initial.events.some((e) => e.kind === 'scene')) errors.push('Initial scene render absent');
+        log.warnings.push('LAB redraw031 ' + JSON.stringify({ initial: initial.phase, steps: report, roundtrip }));
         // Diagnostic comparisons are reported, not blessed as identical or gated as a proposed fix.
         return {
           image: last,
