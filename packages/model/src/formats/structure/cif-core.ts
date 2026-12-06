@@ -17,7 +17,7 @@ import type { ModelFormat } from '../format.js';
 import type { CifCore_Database } from '@molstar/io/reader/cif/schema/cif-core';
 import { type CifFrame, CIF } from '@molstar/io/reader/cif';
 import { Spacegroup, SpacegroupCell } from '@molstar/core/math/geometry';
-import { findSpacegroupEntry, SpacegroupData, operatorsForEntry, type SpacegroupEntry } from '@molstar/core/math/geometry/spacegroup/tables';
+import { findSpacegroupEntry, SpacegroupData, operatorsForEntry, orderForEntry, type SpacegroupEntry } from '@molstar/core/math/geometry/spacegroup/tables';
 import { Vec3, type Mat4 } from '@molstar/core/math/linear-algebra';
 import { Cell } from '@molstar/core/math/geometry/spacegroup/cell';
 import { coordinateExpressionToOperator } from '@molstar/core/math/geometry/spacegroup/common';
@@ -52,15 +52,18 @@ function resolveCompactSpacegroup(name: string): string {
   return compactSpacegroups.get(name) ?? name;
 }
 
-function getSpacegroupNameOrNumber(space_group: CifCore_Database['space_group']) {
-  const groupNumber = space_group.it_number.value(0);
-  const space_group_name = space_group['name_h-m_full'].isDefined
-    ? space_group['name_h-m_full']
-    : space_group['name_h-m_alt'];
-  const groupName = space_group_name.value(0).replace('_', ' ');
-  if (!space_group.it_number.isDefined) return resolveCompactSpacegroup(groupName);
-  if (!space_group_name.isDefined) return groupNumber;
-  return groupNumber;
+function present<T>(column: Column<T>): boolean {
+  return column.isDefined && column.rowCount > 0 && column.valueKind(0) === Column.ValueKind.Present;
+}
+
+function readSpacegroupName(sg: CifCore_Database['space_group']): string {
+  const full = sg['name_h-m_full'];
+  const alt = sg['name_h-m_alt'];
+  return (present(full) ? full.value(0) : present(alt) ? alt.value(0) : '').replace('_', ' ');
+}
+
+function getSpacegroupNameOrNumber(sg: CifCore_Database['space_group']) {
+  return present(sg.it_number) ? sg.it_number.value(0) : resolveCompactSpacegroup(readSpacegroupName(sg));
 }
 
 // Experimental only. Resolve known exact table settings, not arbitrary CIF groups.
@@ -94,6 +97,18 @@ function operationSet(operators: readonly Mat4[]): string {
   if(new Set(keys).size!==keys.length) throw new Error('Duplicate CIF symmetry operations');
   return keys.sort().join(';');
 }
+// Index by operation count first; cache signatures of trusted immutable table entries.
+// This avoids rescanning and reserializing the whole table on every CIF import.
+const signatureCache = new Map<SpacegroupEntry, string>();
+function entrySignature(entry: SpacegroupEntry): string {
+  let signature = signatureCache.get(entry);
+  if (signature === undefined) {
+    signature = operationSet(operatorsForEntry(entry));
+    signatureCache.set(entry, signature);
+  }
+  return signature;
+}
+
 function parseOperation(text: string): Mat4 {
   // Existing parser is designed for trusted table expressions and uses parseFloat.
   // Validate complete tokens before passing external input to it.
@@ -107,13 +122,12 @@ function resolveExplicitSetting(db: CifCore_Database, size: Vec3, angles: Vec3):
   const { space_group: sg, space_group_symop: symop }=db;
   const hall=sg.name_hall.value(0).trim().replace(/_/g,' ').replace(/\s+/g,' ');
   const operations=symop.operation_xyz;
-  const hasHall=sg.name_hall.isDefined && sg.name_hall.valueKind(0)===Column.ValueKind.Present;
+  const hasHall=present(sg.name_hall);
   const hasOperations=operations.isDefined && operations.rowCount>0;
-  const hasNumber=sg.it_number.isDefined && sg.it_number.valueKind(0)===Column.ValueKind.Present;
+  const hasNumber=present(sg.it_number);
   const number=sg.it_number.value(0);
-  const nameColumn=sg['name_h-m_full'].isDefined?sg['name_h-m_full']:sg['name_h-m_alt'];
-  const hasName=nameColumn.isDefined && nameColumn.valueKind(0)===Column.ValueKind.Present;
-  const rawName=hasName?nameColumn.value(0).replace('_',' '):'';
+  const rawName=readSpacegroupName(sg);
+  const hasName=rawName.length>0;
   const named=rawName?findSpacegroupEntry(resolveCompactSpacegroup(rawName)):undefined;
   const geometry=Cell.create(size,angles);
   let entries: SpacegroupEntry[];
@@ -127,10 +141,8 @@ function resolveExplicitSetting(db: CifCore_Database, size: Vec3, angles: Vec3):
       (!hasHall||e.hall===hall) &&
       (!hasNumber||e.itaNumber===number) &&
       (!hasName||(named!==undefined && e.itaNumber===named.itaNumber)) &&
-      (!provided||operationSet(operatorsForEntry(e))===provided));
+      (!provided||(orderForEntry(e)===operations.rowCount && entrySignature(e)===provided)));
     entries=entries.filter(e=>compatibleMetric(geometry,operatorsForEntry(e)));
-    // Keep only settings whose canonical name can reconstruct the exact entry.
-    entries=entries.filter(e=>findSpacegroupEntry(e.names[0])===e);
     if(entries.length!==1) throw new Error('Unresolved or conflicting explicit CIF symmetry');
     return entries[0];
   }
@@ -148,10 +160,20 @@ function getSymmetry(db: CifCore_Database): Symmetry {
   const size=Vec3.create(cell.length_a.value(0),cell.length_b.value(0),cell.length_c.value(0));
   const angles=Vec3.scale(Vec3(),Vec3.create(cell.angle_alpha.value(0),cell.angle_beta.value(0),cell.angle_gamma.value(0)),Math.PI/180);
   const explicit=resolveExplicitSetting(db,size,angles);
-  const spaceCell=SpacegroupCell.create(explicit?.names[0]??getSpacegroupNameOrNumber(space_group),size,angles);
+  // A shared H-M name cannot round-trip every origin choice. Carry the exact
+  // selected entry through construction rather than resolving its name again.
+  const spacegroup: Spacegroup = explicit
+    ? {
+        name: explicit.names[0],
+        num: explicit.ccp4Number || explicit.itaNumber,
+        basisop: explicit.basisop,
+        operators: operatorsForEntry(explicit),
+        cell: { ...Cell.create(size, angles, orderForEntry(explicit)), name: explicit.names[0] },
+      }
+    : Spacegroup.create(SpacegroupCell.create(getSpacegroupNameOrNumber(space_group), size, angles));
 
   return {
-    spacegroup: Spacegroup.create(spaceCell),
+    spacegroup,
     assemblies: [],
     isNonStandardCrystalFrame: false,
     ncsOperators: [],

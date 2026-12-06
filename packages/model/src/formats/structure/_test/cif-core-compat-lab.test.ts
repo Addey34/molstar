@@ -52,6 +52,7 @@ describe('CIF differential compatibility and costs',()=>{
           rows.push({id:ref.id,classification:ref.classification,accepted:true,checks,ok:Object.values(checks).every(Boolean),warnings:warn.mock.calls.map(a=>String(a[0]))});
         }catch(e){rows.push({id:ref.id,classification:ref.classification,accepted:false,error:String(e),ok:false});}
       }
+      const memoryBefore=process.memoryUsage();
       const timing=[];
       for(const id of ['legacy-p1','hall-p-minus-one','ops-reversed']){
         const ref=refs.find(r=>r.id===id)!;
@@ -68,7 +69,7 @@ describe('CIF differential compatibility and costs',()=>{
           timing.push({id,medianMs:samples[3],minMs:samples[0],maxMs:samples[6],samples});
         }catch(e){timing.push({id,error:String(e)});}
       }
-      const report={rows,timing};
+      const report={rows,timing,memoryBefore,memoryAfter:process.memoryUsage()};
       writeFileSync(output,JSON.stringify(report,null,2));
       console.log(JSON.stringify(report));
       expect(rows.length).toBe(refs.length+1);
