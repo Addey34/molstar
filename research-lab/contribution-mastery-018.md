@@ -1,0 +1,19 @@
+# MOL-CONTRIBUTION-MASTERY-018 — 2026-12-06
+
+Status: v5 targeted backport qualified, historical version assertions passed; browser comparison not yet completed. No upstream submission.
+
+## Narrow v5 backport
+
+Branch fix/v5-cif-core-p-minus-one, commit 2bf220ccddb51dfa6f1d8202cd4d613990adc798, tree 13290574ca7338dd85abbb6ea9467fc7e494b3d5, exact official v5 parent 68b179ab5c89998131bcc2f8d19ed6506a87e01e. Compare ahead 1 behind 0, four files: CIF Core source, nine-case Jest spec, contributor entry, changelog. Production one conditional change plus author header/comment. No lab, workflow or dependency added to fix branch. Qualification branch lab/contribution-mastery-018 adds only workflow at bb0927df9658947f50da4d97dd3fcdbddcad1151. Run https://github.com/Addey34/molstar/actions/runs/47624734850 job 146003530071 success. Frozen npm dependencies, Node 22.23.5. Exact source differential baseline 6/9, three expected failures compact, alternate, nonorthogonal; fixed 9/9. Broader 115/115 tests in 18 suites (includes targeted cases), ESLint and ESM/CommonJS library compilation passed. Artifact 15977341609, 2662 bytes, upload verified. No full v5 suite or app build claim. Official v5 workflow targets master only, so custom bounded qualification is separate from official CI.
+
+## Historical attribution
+
+Upstream commit 2ce126a8f5a727af795e977a39b63a223fda6fd3, author date 2026-02-28T21:19:05Z, parent 01e95dada0c3336c23cd0840709ac62244e7cefb, title update cif-core schema. Exact patch and parent/child source read confirm replacement of first minus removal with underscore replacement, alternate name support. Old P-1 maps to P 1 (wrong inversion but cell preserved), newer compact P-1 unrecognized, fallback P 1 unit cube. Published releases probe in run 47624895169: step succeeded for 5.6.1, 5.7.0, 5.13.0 with exact package version assertions, size, number/operator count and Cartesian coordinates. Transitive dependency lockfiles recorded after install; not original release build environment. Raw historical logs pending final availability. This establishes behavior for our independent fixture, not reporter sandbox #2090. Do not claim this is the first historical occurrence of any symmetry error.
+
+## Browser proof
+
+Branch lab/contribution-browser-018, commit 8997481be45cd504fcf86b1d88778ad0f60a96e1 based on clean v5 fix. Added only synthetic fixture, historical Node script, browser entry, Playwright runner, bounded workflow. Run https://github.com/Addey34/molstar/actions/runs/47624895169 job 146004025666: historical step succeeded; browser setup in progress at inspection. Same source-isolated v5 baseline and corrected parser, actual PluginContext / CIF builder / spacefill / tryCreateUnitcell, pinned Playwright 1.56.1 Chromium software WebGL. Check model and unit-cell state, capture PNG. No real GPU or original sandbox claim. Browser proof not yet qualified. Inspect exact logs and images before claiming rendering success. No production modification, no user PC, no additional paid service intentionally engaged.
+
+## Owner-facing explanation and outreach gate
+
+CIF fractional coordinates are coefficients in the cell basis. For 10/20/30 Å orthogonal cell, fraction (0.2,0.3,0.4) means (2,6,12) Å. Unknown-spacegroup fallback changes the basis to a unit cube and loses the second inversion operator. P -1 is group 2; P 1 is group 1. Narrow fix only recognizes one legacy compact spelling when no numeric field is defined. Numeric precedence unchanged; broad missing-value and explicit-setting issues kept separate. Owner must review actual patch, tests and provenance; no promise of scientific certification. Contact maintainers with short factual reproduction, disclose ChatGPT-generated implementation/tests under owner direction, ask preferred branch and AI-assisted contribution expectations. No automatic upstream issue, comment or PR. V6 PR #1 unchanged. No claim maintainers have agreed.
