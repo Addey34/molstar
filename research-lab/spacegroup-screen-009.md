@@ -1,0 +1,15 @@
+# MOL-REGRESSION-INTELLIGENCE-009 — 2026-12-06
+
+## Graphics experiment
+
+See regression-008.md, ledger c216e203c0abaa6a76266edeaf50ea2d8bffa9b4. Six isolated runs passed all 42 medium test executions; the verifier falsely failed on three intentional heavy exclusions per run. Fixed lane counting in fa25013cafbd39c3542cabf2731b4c2d476626c5; rerun 47620442284 failed before testing because fetch-depth 4 no longer included exact baseline. Fixed by explicit shallow fetch of the two immutable comparison SHAs in 433c15bf26b750b2a2112f7488b9988191ad6345; new run https://github.com/Addey34/molstar/actions/runs/47620558110 queued at observation. Do not waive original PR medium failure or claim complete graphics qualification. No production changes.
+
+## Scientific screening
+
+Static scan of upstream 540 generated syminfo entries: selected seven canonical names whose whitespace-stripped forms uniquely identify one table entry but are not directly accepted exact aliases. No inference that all other compact names are unambiguous. Reuse Gemmi 0.7.5 oracle, on lab/spacegroup-screen-009 based on qualified corrected candidate via parent 90f2b2b. Commit a319dcffc01a4b492af33af7b48a9282a64858d4; run https://github.com/Addey34/molstar/actions/runs/47620525466 job 145990359445. Generated 14 synthetic CIF cases (7 group pairs, orthogonal 10/20/30 cell, three atoms each), with Gemmi confirming matching group number and exact xhm setting for spaced/compact names. Comparison of size, volume, number, coordinates and sampled symmetry operations modulo integer translations. No additional production code changes.
+
+Executed result: 8 passed, 6 failed, no skips reported. All seven spaced controls and already-corrected compact P-1 pass. P1 (1), P222 (16), P212121 (19), C2221 (20), Pmm2 (25), Pmmm (47) each emit unknown-spacegroup warning and fail dimension assertions, receiving [1,1,1] rather than [10,20,30]. This demonstrates six additional affected compact spellings, one shared failure mechanism, not six unrelated bugs. Artifact 15975875124, 4030 bytes, successful upload verified. Synthetic input only; not evidence of prevalence in real files or formal requirement that every compact spelling be accepted. IUCr legacy H-M definition requires appropriate spacing; robustness/compatibility rationale rather than claim of universal standards violation. Gemmi agreement for selected names is not independent human review.
+
+## Decisions and gates
+
+Keep PR #1 narrow at 9124fc0bc241bcc76dfb6071b18362e3e0bdcf38; do not broaden or submit upstream silently. Next evaluate exact-first lookup with explicitly unambiguous fallback, collisions, setting/origin ambiguity, existing numeric precedence and warning for unknown names; screen all generated table aliases before proposing broader design, avoid globally stripping whitespace or minus signs. Confirm intended compatibility scope with maintainers and owner before any upstream proposal. No assumption that #2090 exact repro is confirmed. No new dependency on production, no master change, no additional paid service intentionally used, no local PC use.
