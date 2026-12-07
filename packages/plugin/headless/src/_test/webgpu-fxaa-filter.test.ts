@@ -53,7 +53,13 @@ describe.skipIf(!WebGPU.module)('FXAA texture filter contract on WebGPU', () => 
         graphics.flush();
         await graphics.resources.pending.whenReady();
       }
-      const rgba = await graphics.readTextureAsync(target.texture, viewport.x, viewport.y, viewport.width, viewport.height);
+      const rgba = await graphics.readTextureAsync(
+        target.texture,
+        viewport.x,
+        viewport.y,
+        viewport.width,
+        viewport.height,
+      );
       expect(graphics.takeErrors()).toEqual([]);
       const red = Array.from(rgba).filter((_, i) => i % 4 === 0);
       expect(red).toContain(0);
