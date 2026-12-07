@@ -1,0 +1,74 @@
+name: Bloom Build differential 044-L
+on:
+  push:
+    branches:
+      - lab/bloom-build-diagnostic-044-l
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Compare exact failed tests with unchanged assertions
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/bloom-build-diagnostic"
+          mkdir -p "$root"
+          files=(packages/graphics/src/canvas3d/passes/bloom.ts packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts)
+          restore() { git restore --source=HEAD -- "${files[@]}"; }
+          trap restore EXIT
+          for variant in original-a candidate-a candidate-b original-b; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original-* ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "${files[@]}"
+            fi
+            sha256sum "${files[@]}" > "$root/$variant/source.txt"
+            set +e
+            timeout 240 xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-update-hold.test.ts packages/struct/plugin/src/features/export/_test/image-gl.test.ts --mode pr -t 'wait for the work pending once prepared|a radialGradient background spans the frame' --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/$variant/report.json" 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            echo "BLOOM044L $variant exit=${statuses[0]}"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","candidate-a","candidate-b","original-b"):
+              path=root/variant/"report.json"
+              if not path.exists():
+                  print("BLOOM044L incomplete",variant)
+                  continue
+              r=json.loads(path.read_text())
+              cases=[a for f in r["testResults"] for a in f["assertionResults"] if "wait for the work pending once prepared" in a["title"] or "a radialGradient background spans the frame" in a["title"]]
+              print("BLOOM044L results",variant,json.dumps([(a["title"],a["status"]) for a in cases]))
+          PY
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloom-build-diagnostic-044-l
+          path: ${{ runner.temp }}/bloom-build-diagnostic/
+          retention-days: 14
