@@ -479,6 +479,43 @@ export async function renderTest(
           const wide = await imagePass.getPixels(SyncRuntimeContext, imageWidth,imageHeight,{...test.tiled,overlap:Math.floor(test.tiled.maxTargetSize*3/8)});
           await context.graphics.waitForGpuCommandsComplete();
           log.warnings.push('LAB tiles045g spatial '+JSON.stringify({mode:'max',...spatial(wide),wholeHash:await digest(whole.data),tiledHash:await digest(wide.data)}));
+          // Diagnostic proxy: exported RGBA with CAS off, holding the actual tile grid fixed.
+          // Not the internal floating-point texture; sub-byte differences can be lost.
+          try {
+            imagePass.setProps({postprocessing:{...p.postprocessing,sharpening:{name:'off',params:{}}}});
+            const beforeWholeData=await imagePass.getPixels(SyncRuntimeContext,imageWidth,imageHeight);
+            const beforeWhole=new Uint8Array(beforeWholeData.data);
+            for(const [mode,after] of [['default',target],['max',wide]] as const) {
+              const before=await imagePass.getPixels(SyncRuntimeContext,imageWidth,imageHeight,{...test.tiled,overlap:after.grid.overlap});
+              const sameGrid=JSON.stringify(before.grid)===JSON.stringify(after.grid);
+              const pre=new Uint8Array(imageWidth*imageHeight), post=new Uint8Array(pre.length);
+              let preAny=0, preLarge=0, postAny=0, postLarge=0, preMax=0, postMax=0;
+              for(let j=0;j<pre.length;++j) {
+                for(let c=0;c<4;++c) {
+                  pre[j]=Math.max(pre[j],Math.abs(beforeWhole[j*4+c]-before.data[j*4+c]));
+                  post[j]=Math.max(post[j],Math.abs(whole.data[j*4+c]-after.data[j*4+c]));
+                }
+                preAny+=Number(pre[j]>0);preLarge+=Number(pre[j]>1);
+                postAny+=Number(post[j]>0);postLarge+=Number(post[j]>1);
+                preMax=Math.max(preMax,pre[j]);postMax=Math.max(postMax,post[j]);
+              }
+              let centerAny=0, crossAny=0, crossLarge=0, squareAny=0, noVisibleInputDifference=0;
+              for(let y=0;y<imageHeight;++y) for(let x=0;x<imageWidth;++x) {
+                const j=y*imageWidth+x;if(post[j]<=1)continue;
+                let cross=0,square=0;
+                for(let dy=-1;dy<=1;++dy) for(let dx=-1;dx<=1;++dx) {
+                  const yy=Math.max(0,Math.min(imageHeight-1,y+dy)),xx=Math.max(0,Math.min(imageWidth-1,x+dx));
+                  const v=pre[yy*imageWidth+xx];
+                  square=Math.max(square,v);if(dx===0||dy===0)cross=Math.max(cross,v);
+                }
+                centerAny+=Number(pre[j]>0);crossAny+=Number(cross>0);crossLarge+=Number(cross>1);
+                squareAny+=Number(square>0);noVisibleInputDifference+=Number(square===0);
+              }
+              log.warnings.push('LAB tiles045h amplification '+JSON.stringify({mode,sameGrid,preAny,preLarge,postAny,postLarge,preMax,postMax,centerAny,crossAny,crossLarge,squareAny,noVisibleInputDifference,overlap:after.grid.overlap}));
+            }
+          } finally {
+            imagePass.setProps({postprocessing:p.postprocessing});
+          }
         }
       }
       await context.graphics.waitForGpuCommandsComplete();
