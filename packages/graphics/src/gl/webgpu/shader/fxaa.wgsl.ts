@@ -37,12 +37,12 @@ fn rgb2luma(rgb: vec3<f32>) -> f32 {
     return sqrt(dot(rgb, vec3<f32>(0.299, 0.587, 0.114)));
 }
 
+#if defined(dLinear_tColor)
 // Evaluate bilinear filtering on integer texels, with weights in pixel coordinates.
 fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
     let size = vec2<f32>(textureDimensions(tColor));
     let lo = vec2<i32>(round(uObject.uBounds.xy * size));
     let hi = vec2<i32>(round(uObject.uBounds.zw * size)) - vec2<i32>(1);
-    #if defined(dLinear_tColor)
     let q = clamp(p - vec2<f32>(0.5), vec2<f32>(lo), vec2<f32>(hi));
     let a = vec2<i32>(floor(q));
     let b = min(a + vec2<i32>(1), hi);
@@ -62,9 +62,6 @@ fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
     let c01 = textureLoad(tColor, vec2<i32>(a.x, b.y), 0);
     let c11 = textureLoad(tColor, b, 0);
     return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
-    #else
-        return textureLoad(tColor, clamp(vec2<i32>(floor(p)), lo, hi), 0);
-    #endif
 }
 
 fn sampleLuma(uv: vec2<f32>) -> f32 {
@@ -74,13 +71,27 @@ fn sampleLuma(uv: vec2<f32>) -> f32 {
 fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
     return sampleLuma(uv + vec2<f32>(offsetX, offsetY));
 }
+#else
+fn sampleLuma(uv: vec2<f32>) -> f32 {
+    return rgb2luma(read_tColor(uv).rgb);
+}
+
+fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
+    return sampleLuma(uv + uObject.uTexSizeInv * vec2<f32>(offsetX, offsetY));
+}
+#endif
 
 @fragment
 fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
+    #if defined(dLinear_tColor)
     // Keep edge-search positions and distances in pixel space to avoid target-size-dependent rounding.
     let coords = in.position.xy;
-
     let colorCenter = readPixelColor(coords);
+    #else
+    let inverseScreenSize = uObject.uTexSizeInv;
+    let coords = fragmentUv(in.position, 1.0 / inverseScreenSize);
+    let colorCenter = read_tColor(coords);
+    #endif
 
     // luma at the current fragment and its four direct neighbours
     let lumaCenter = rgb2luma(colorCenter.rgb);
@@ -119,7 +130,11 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     let isHorizontal = edgeHorizontal >= edgeVertical;
 
     // one pixel step across the edge
+    #if defined(dLinear_tColor)
     var stepLength = 1.0;
+    #else
+    var stepLength = select(inverseScreenSize.x, inverseScreenSize.y, isHorizontal);
+    #endif
 
     let luma1 = select(lumaLeft, lumaDown, isHorizontal);
     let luma2 = select(lumaRight, lumaUp, isHorizontal);
@@ -146,7 +161,11 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     // explore along the edge on both sides
+    #if defined(dLinear_tColor)
     let offset = select(vec2<f32>(0.0, 1.0), vec2<f32>(1.0, 0.0), isHorizontal);
+    #else
+    let offset = select(vec2<f32>(0.0, inverseScreenSize.y), vec2<f32>(inverseScreenSize.x, 0.0), isHorizontal);
+    #endif
     var uv1 = currentUv - offset * quality(0);
     var uv2 = currentUv + offset * quality(0);
 
@@ -228,6 +247,10 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     } else {
         finalUv.x += finalOffset * stepLength;
     }
+    #if defined(dLinear_tColor)
     return readPixelColor(finalUv);
+    #else
+    return read_tColor(finalUv);
+    #endif
 }
 `;
