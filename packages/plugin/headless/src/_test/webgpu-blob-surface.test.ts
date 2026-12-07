@@ -665,6 +665,7 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
           const blobSize = fixture === 'pair-60' ? 60 : fixture === 'pair-30' ? 30 : 8;
           const resolution = blobSize === 60 ? 3 : blobSize === 30 ? 1.5 : 0.5;
           let previous: Mesh | undefined;
+          let gpuPrevious: TextureMesh | undefined;
           const digests: string[] = [];
           for (const radiusOffset of [0,1,0]) {
             const props = { ...PD.getDefaultValues(BlobSurfaceMeshParams), blobSize, radiusOffset, resolution, adjustResolution: false, tryUseGpu: false };
@@ -733,6 +734,52 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
               }
             }
             if (!baseline) expect(transformedOutside).toBe(0);
+            if (!baseline) {
+              // Diagnostic readback only: the candidate uses just the extraction's existing grid box.
+              const gpuProps = { ...props, tryUseGpu: true };
+              const gpuMesh = kind === 'unit'
+                ? await createBlobSurfaceTextureMesh(ctx, unit, structure, theme, gpuProps, gpuPrevious)
+                : await createStructureBlobSurfaceTextureMesh(ctx, structure, theme, gpuProps, gpuPrevious);
+              if (gpuPrevious) expect(gpuMesh).toBe(gpuPrevious);
+              gpuPrevious = gpuMesh;
+              await gpuMesh.arena.extracted;
+              const gpu = (await gpuMesh.arena.read(graphics.compute!, gpuMesh.vertexCount))!;
+              expect(gpu.vertexCount).toBeGreaterThan(0);
+              expect(gpu.foreignSlots).toBe(0);
+              const box = gpuMesh.meta.vertexBox!;
+              expect(box).toBeDefined();
+              const center = Vec3.create((box.min[0]+box.max[0])/2, (box.min[1]+box.max[1])/2, (box.min[2]+box.max[2])/2);
+              const radius = Math.hypot(box.max[0]-center[0], box.max[1]-center[1], box.max[2]-center[2]) + 1e-4;
+              const conservative = Sphere3D.create(center, radius);
+              const variants = [['heuristic',gpuMesh.boundingSphere], ['grid-box',conservative]] as const;
+              for (const count of [1,4,16]) {
+                const matrices = new Float32Array(count*16);
+                for (let j = 0; j < count; ++j) {
+                  const m = Mat4.identity(), a = j*Math.PI/3;
+                  m[0]=Math.cos(a); m[1]=Math.sin(a); m[4]=-Math.sin(a); m[5]=Math.cos(a);
+                  m[12]=j*7; m[13]=-j*3; m[14]=j*2;
+                  Mat4.toArray(m, matrices, j*16);
+                }
+                for (const [strategy, bounds] of variants) {
+                  const b = calculateTransformBoundingSphere(bounds, matrices, count, 0);
+                  let maxDistance = 0, outside = 0, boxOutside = 0;
+                  for (let j = 0; j < count; ++j) {
+                    const o = 16*j;
+                    for (let i = 0; i < gpu.vertexCount; ++i) {
+                      const x=gpu.vertices[4*i], y=gpu.vertices[4*i+1], z=gpu.vertices[4*i+2];
+                      if (j === 0 && (x<box.min[0]-1e-4 || x>box.max[0]+1e-4 || y<box.min[1]-1e-4 || y>box.max[1]+1e-4 || z<box.min[2]-1e-4 || z>box.max[2]+1e-4)) ++boxOutside;
+                      const d=Math.hypot(matrices[o]*x+matrices[o+4]*y+matrices[o+12]-b.center[0],
+                        matrices[o+1]*x+matrices[o+5]*y+matrices[o+13]-b.center[1], z+matrices[o+14]-b.center[2]);
+                      maxDistance=Math.max(maxDistance,d);
+                      if (d>b.radius+1e-3) ++outside;
+                    }
+                  }
+                  expect(boxOutside).toBe(0);
+                  if (strategy === 'grid-box') expect(outside).toBe(0);
+                  console.log('LAB blob043h bounds',JSON.stringify({fixture,kind,radiusOffset,count,strategy,vertices:gpu.vertexCount,radius:b.radius,maxDistance,outside,boxOutside}));
+                }
+              }
+            }
             console.log('LAB blob043f row',JSON.stringify({fixture,kind,radiusOffset,vertices:mesh.vertexCount,triangles:mesh.triangleCount,oldRadius:old.radius,radius:sphere.radius,max,oldOutside,digest,transformedOutside,transformedMax,transformedRadius:multi.radius}));
           }
           expect(digests[2]).toBe(digests[0]);
