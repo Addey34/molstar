@@ -1,0 +1,3 @@
+# 045-K clean candidate differential
+
+Use exact shader from clean candidate ec28f966946d97ae4c1f6e9d80718ee3eb4b3dac and exact original from a1748dced5c8643b5d4f22285d1543de0ba35408 in three fresh visual invocations of the existing 12-case harness. Compare actual whole-frame target PNG bytes, original repeat noise, original vs candidate and native tiled metrics. Explicitly keep cross-backend CLI failures in exit.txt and status; the audit gate only qualifies native tiled consistency and complete evidence. No performance inference from software rendering. No upstream writes.
