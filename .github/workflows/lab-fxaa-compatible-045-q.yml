@@ -1,0 +1,48 @@
+name: FXAA compatible regression 045-Q
+on:
+  push:
+    branches:
+      - lab/fxaa-compatible-045-q
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Native filter contract and odd-frame regressions
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+          MOLSTAR_TILES_MEASURE: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa-compatible"
+          mkdir -p "$root"
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-fxaa-filter.test.ts packages/plugin/headless/src/_test/webgpu-image-tiles.test.ts --mode pr -t 'respects nearest|fxaa and sharpening, odd frame' --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/report.json" 2>&1 | tee "$root/run.log"
+          python3 - "$root/report.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          a=[x for f in r["testResults"] for x in f["assertionResults"] if "respects nearest" in x["title"] or "fxaa and sharpening, odd frame" in x["title"]]
+          assert len(a)==4 and all(x["status"]=="passed" for x in a),a
+          PY
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxaa-compatible-045-q
+          path: ${{ runner.temp }}/fxaa-compatible/
+          retention-days: 14
