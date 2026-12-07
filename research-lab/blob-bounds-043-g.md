@@ -1,0 +1,3 @@
+# MOL-BLOB-BOUNDS-043-G
+
+Parent 9665adbcb638b677097ae2436893d28de3a13eb0. 043-F passed all 18 original/candidate digest checks and eliminated six transformed violations; 1CBS four-instance radius increased up to 23%. Compare existing expanded sphere to two mesh-derived extrema-free alternatives: box midpoint plus exact vertex radius, and native full invariant sphere with extrema cleared. 18 mesh updates × 3 strategies × 3 instance counts (1,4,16) = 162 containment checks. Baseline differential test retained. No actual visual code changed. These candidates may discard intentional radius floor/padding, and no render visibility, instance-grid culling or timing claim is made. Do not select solely on radius without investigating these contracts. No upstream writes.

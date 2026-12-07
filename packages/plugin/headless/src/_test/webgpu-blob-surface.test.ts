@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { calculateTransformBoundingSphere } from '@molstar/graphics/gl/renderable/util';
+import { calculateInvariantBoundingSphere, calculateTransformBoundingSphere } from '@molstar/graphics/gl/renderable/util';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { Box3D } from '@molstar/core/math/geometry/primitives/box3d';
@@ -733,6 +733,50 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
               }
             }
             if (!baseline) expect(transformedOutside).toBe(0);
+            if (!baseline) {
+              // Candidate strategies only, not a change to the actual visual geometry.
+              const lo = Vec3.create(Infinity, Infinity, Infinity), hi = Vec3.create(-Infinity, -Infinity, -Infinity);
+              for (let i = 0; i < mesh.vertexCount; ++i) {
+                for (let k = 0; k < 3; ++k) {
+                  lo[k] = Math.min(lo[k], v[3*i+k]);
+                  hi[k] = Math.max(hi[k], v[3*i+k]);
+                }
+              }
+              const mid = Vec3.create((lo[0]+hi[0])/2, (lo[1]+hi[1])/2, (lo[2]+hi[2])/2);
+              let r = 0;
+              for (let i = 0; i < mesh.vertexCount; ++i) {
+                r = Math.max(r, Math.hypot(v[3*i]-mid[0], v[3*i+1]-mid[1], v[3*i+2]-mid[2]));
+              }
+              const native = calculateInvariantBoundingSphere(v, mesh.vertexCount, 1);
+              native.extrema = undefined;
+              native.extremaRadius = undefined;
+              const variants = [['expanded', sphere], ['box-center', Sphere3D.create(mid, r)], ['native', native]] as const;
+              for (const count of [1,4,16]) {
+                const matrices = new Float32Array(count*16);
+                for (let j = 0; j < count; ++j) {
+                  const m = Mat4.identity(), a = j*Math.PI/3;
+                  m[0]=Math.cos(a); m[1]=Math.sin(a); m[4]=-Math.sin(a); m[5]=Math.cos(a);
+                  m[12]=j*7; m[13]=-j*3; m[14]=j*2;
+                  Mat4.toArray(m, matrices, j*16);
+                }
+                for (const [strategy, bounds] of variants) {
+                  const b = calculateTransformBoundingSphere(bounds, matrices, count, 0);
+                  let maxDistance = 0, outside = 0;
+                  for (let j = 0; j < count; ++j) {
+                    const o = 16*j;
+                    for (let i = 0; i < mesh.vertexCount; ++i) {
+                      const x=v[3*i], y=v[3*i+1], z=v[3*i+2];
+                      const d=Math.hypot(matrices[o]*x+matrices[o+4]*y+matrices[o+12]-b.center[0],
+                        matrices[o+1]*x+matrices[o+5]*y+matrices[o+13]-b.center[1], z+matrices[o+14]-b.center[2]);
+                      maxDistance=Math.max(maxDistance,d);
+                      if (d>b.radius+1e-4) ++outside;
+                    }
+                  }
+                  expect(outside).toBe(0);
+                  console.log('LAB blob043g strategy',JSON.stringify({fixture,kind,radiusOffset,count,strategy,radius:b.radius,maxDistance,outside,localRadius:bounds.radius}));
+                }
+              }
+            }
             console.log('LAB blob043f row',JSON.stringify({fixture,kind,radiusOffset,vertices:mesh.vertexCount,triangles:mesh.triangleCount,oldRadius:old.radius,radius:sphere.radius,max,oldOutside,digest,transformedOutside,transformedMax,transformedRadius:multi.radius}));
           }
           expect(digests[2]).toBe(digests[0]);
