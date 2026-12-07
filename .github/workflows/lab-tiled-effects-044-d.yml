@@ -1,0 +1,57 @@
+name: Lab tiled effects 044-D fixed local lattice
+on:
+  push:
+    branches:
+      - lab/tiled-effects-044-d
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: webgl2
+            group: lattice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Isolate effects without changing tolerances
+        env:
+          PROFILE: ${{ matrix.profile }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/tiles-044-d"
+          mkdir -p "$root"
+          set +e
+          pnpm test:visual --filter "tiles/lab044-isolate-$GROUP-*" --profiles "$PROFILE" --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/images" --stall 180 --budget 1080 --timing 2>&1 | tee "$root/run.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[@]}" > "$root/exit.txt"
+          python3 research-lab/tiles-audit-044-c.py "$root" "$PROFILE" "$GROUP"
+          test "${statuses[0]}" = 0
+          test "${statuses[1]}" = 0
+      - name: Preserve images and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiles-044-d-${{ matrix.profile }}
+          path: ${{ runner.temp }}/tiles-044-d/
+          retention-days: 14

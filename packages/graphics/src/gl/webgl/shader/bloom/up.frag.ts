@@ -42,7 +42,13 @@ vec2 bounded(vec2 uv, vec2 texSizeInv) {
 
 void main(void) {
     vec2 uv = gl_FragCoord.xy * uTexSizeInv;
-    vec2 p = inputUv(uv);
+    // Lab 044-D: local upsample uses a fixed half-texel lattice.
+    // Leave the frame-context path unchanged to isolate its contribution.
+    #ifdef dContextInput
+        vec2 p = inputUv(uv);
+    #else
+        vec2 p = gl_FragCoord.xy * (0.5 * uInputTexSizeInv);
+    #endif
     vec2 d = uInputTexSizeInv * uSpread;
     vec2 h = 0.5 * d;
     vec4 sum = readInput(p + vec2(-d.x, 0.0)) + readInput(p + vec2(d.x, 0.0))
