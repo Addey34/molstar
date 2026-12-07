@@ -24,7 +24,7 @@ import { asWebGPUStorageBuffer } from '@molstar/graphics/gl/webgpu/compute';
 import type { TextureMesh } from '@molstar/graphics/geo/geometry/texture-mesh/texture-mesh';
 import { openComputeBatch } from '@molstar/graphics/gl/compute/batch';
 import { getBlobShMaxDegree } from '@molstar/graphics/gl/compute/blob-surface';
-import { releaseScratchBuffers, ScratchIdleMs } from '@molstar/graphics/gl/compute/scratch';
+import { getScratchBuffer, releaseScratchBuffers, ScratchIdleMs } from '@molstar/graphics/gl/compute/scratch';
 import { UnitsRepresentation } from '@molstar/graphics/repr/structure/units-representation';
 import {
   BlobSurfaceMeshParams,
@@ -582,6 +582,57 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
     } finally {
       plugin.dispose();
     }
+  });
+
+  it('lab043m does not publish an older radius after a newer extraction or destruction', async () => {
+    const {plugin,graphics,structure}=await loadChains([120]);
+    let release=()=>{};
+    try {
+      const props=defaults({blobMethod:{name:'grid',params:{}}});
+      const theme={size:physicalSize(structure)} as Theme;
+      const ctx={runtime:SyncRuntimeContext,graphics};
+      const make=(offset:number,mesh?:TextureMesh)=>createStructureBlobSurfaceTextureMesh(ctx,structure,theme,{...props,radiusOffset:offset},mesh);
+      const mesh=await make(0);
+      await mesh.arena.extracted;
+      const original=mesh.meta.labRadiusSquared as number;
+      expect(Number.isFinite(original)).toBe(true);
+      const delay=()=>{
+        // Force delayed completion of one real count read, not the GPU work itself.
+        const scratch=getScratchBuffer(graphics.compute!,'mc arena counts',1024);
+        const read=scratch.readAsync.bind(scratch);
+        const gate=new Promise<void>(resolve=>{release=resolve;});
+        const spy=vi.spyOn(scratch,'readAsync').mockImplementationOnce(async (...args)=>{
+          const data=await read(...args);
+          await gate;
+          return data;
+        });
+        return spy;
+      };
+      const spy=delay();
+      await make(0,mesh);
+      expect(spy).toHaveBeenCalled();
+      const old=mesh.arena.extracted!;
+      expect(mesh.meta.labRadiusSquared).toBeUndefined();
+      spy.mockRestore();
+      await make(1,mesh);
+      await mesh.arena.extracted;
+      const latest=mesh.meta.labRadiusSquared as number;
+      expect(Number.isFinite(latest)).toBe(true);
+      expect(latest).not.toBe(original);
+      release();
+      await old;
+      expect(mesh.meta.labRadiusSquared).toBe(latest);
+      const spy2=delay();
+      await make(0,mesh);
+      expect(spy2).toHaveBeenCalled();
+      const disposed=mesh.arena.extracted!;
+      spy2.mockRestore();
+      mesh.arena.destroy();
+      release();
+      await disposed;
+      expect(mesh.meta.labRadiusSquared).toBeUndefined();
+      console.log('LAB blob043m lifecycle',JSON.stringify({superseded:true,destroyed:true,original,latest}));
+    } finally {release();plugin.dispose();}
   });
 
   // a change of `blobSize` from the grid its last field reached (grown by the blobs' reach), not the first, padded one:

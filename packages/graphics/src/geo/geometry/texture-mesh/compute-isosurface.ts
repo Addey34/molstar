@@ -9,6 +9,7 @@ import type { Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
 import type { ComputeContext, StorageBuffer } from '@molstar/graphics/gl/compute';
 import {
   type ArenaExtractionResult,
+  type ArenaExtractionCount,
   type ArenaAllocation,
   extractArenaIsosurface,
   extractArenaIsosurfaces,
@@ -299,8 +300,9 @@ export function computeTextureMeshIsosurface(
   boundingSphere: Sphere3D | (() => Sphere3D),
   textureMesh?: TextureMesh,
   estimate?: number | (() => number),
+  onFinalCount?: (mesh: TextureMesh, state: ArenaExtractionCount) => void,
 ): Promise<TextureMesh> {
-  return computeArenaIsosurface(TextureMeshArena, graphics, extract, groupCount, boundingSphere, textureMesh, estimate);
+  return computeArenaIsosurface(TextureMeshArena, graphics, extract, groupCount, boundingSphere, textureMesh, estimate, onFinalCount);
 }
 
 /**
@@ -341,6 +343,7 @@ async function computeArenaIsosurface<G extends { readonly arena: ArenaSurface }
   boundingSphere: Sphere3D | (() => Sphere3D),
   geometry?: G,
   estimate?: number | (() => number),
+  onFinalCount?: (mesh: G, state: ArenaExtractionCount) => void,
 ): Promise<G> {
   const { compute } = graphics;
   const { primitive } = arena;
@@ -439,6 +442,8 @@ async function computeArenaIsosurface<G extends { readonly arena: ArenaSurface }
     if (state.missingPages > 0 || state.inputIncomplete) {
       reportIncompleteSurface(graphics, state.missingPages * state.pageBytes, tooLarge, state.inputIncomplete);
     }
+    // Only the final current extraction can publish its reduction.
+    if (isCurrent()) onFinalCount?.(mesh,state);
     const { count, drawn, pages } = state;
     lastCounts.set(mesh, { count, vertices: state.vertices, estimate: given });
     // the upper bound, for draws without the GPU count and the samples of data derived from the vertices (e.g.

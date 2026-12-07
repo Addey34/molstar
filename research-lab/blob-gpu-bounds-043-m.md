@@ -1,0 +1,3 @@
+# MOL-BLOB-GPU-BOUNDS-043-M
+
+Parent 6aba0c7dd30d32b9c88808d7cce435c5b4eef969. 043-L 18 integrated reductions match standalone; max error 9.893e-6 Å. Move radius publication out of each extraction's readback into the generic final-count path, after re-extractions and the existing isCurrent check. Clear old radius when starting a reused blob mesh. Incomplete results publish no radius. Deterministic lifecycle test delays a genuine count promise (not the GPU command), supersedes it and then tests destruction before another readback completes. No rendering sphere change; concurrent initial extraction ordering and other holder metadata remain outside the scope. Test does not certify performance or all lifecycle paths. No upstream writes.
