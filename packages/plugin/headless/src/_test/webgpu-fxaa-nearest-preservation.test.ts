@@ -73,7 +73,15 @@ describe.skipIf(!WebGPU.module)('FXAA nearest compatibility on WebGPU', () => {
       }
       const rgba = await graphics.readTextureAsync(target.texture, p.x, p.y, width, height);
       expect(graphics.takeErrors()).toEqual([]);
-      expect(new Set(rgba).size).toBeGreaterThan(2);
+      expect(rgba.length).toBe(width * height * 4);
+      // A binary nearest-filtered edge legitimately contains only 0 and 255.
+      // Check the actual color channel is nonconstant instead of requiring intermediate values.
+      const red = new Set<number>();
+      for (let i = 0; i < rgba.length; i += 4) {
+        red.add(rgba[i]);
+        expect(rgba[i + 3]).toBe(255);
+      }
+      expect(red.size).toBeGreaterThan(1);
       return rgba.slice();
     };
     try {
