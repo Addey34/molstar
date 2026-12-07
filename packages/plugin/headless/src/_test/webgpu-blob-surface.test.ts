@@ -751,7 +751,11 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
               const center = Vec3.create((box.min[0]+box.max[0])/2, (box.min[1]+box.max[1])/2, (box.min[2]+box.max[2])/2);
               const radius = Math.hypot(box.max[0]-center[0], box.max[1]-center[1], box.max[2]-center[2]) + 1e-4;
               const conservative = Sphere3D.create(center, radius);
-              const variants = [['heuristic',gpuMesh.boundingSphere], ['grid-box',conservative]] as const;
+              const field = gpuMesh.meta.labFieldBox as Box3D | undefined;
+              const tightBox = field ?? box;
+              const tightCenter = Vec3.create((tightBox.min[0]+tightBox.max[0])/2, (tightBox.min[1]+tightBox.max[1])/2, (tightBox.min[2]+tightBox.max[2])/2);
+              const tightRadius = Math.hypot(tightBox.max[0]-tightCenter[0], tightBox.max[1]-tightCenter[1], tightBox.max[2]-tightCenter[2]) + 1e-4;
+              const variants = [['heuristic',gpuMesh.boundingSphere], ['grid-box',conservative], ['field-box',Sphere3D.create(tightCenter,tightRadius)]] as const;
               for (const count of [1,4,16]) {
                 const matrices = new Float32Array(count*16);
                 for (let j = 0; j < count; ++j) {
@@ -762,12 +766,13 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
                 }
                 for (const [strategy, bounds] of variants) {
                   const b = calculateTransformBoundingSphere(bounds, matrices, count, 0);
-                  let maxDistance = 0, outside = 0, boxOutside = 0;
+                  let maxDistance = 0, outside = 0, boxOutside = 0, fieldOutside = 0;
                   for (let j = 0; j < count; ++j) {
                     const o = 16*j;
                     for (let i = 0; i < gpu.vertexCount; ++i) {
                       const x=gpu.vertices[4*i], y=gpu.vertices[4*i+1], z=gpu.vertices[4*i+2];
                       if (j === 0 && (x<box.min[0]-1e-4 || x>box.max[0]+1e-4 || y<box.min[1]-1e-4 || y>box.max[1]+1e-4 || z<box.min[2]-1e-4 || z>box.max[2]+1e-4)) ++boxOutside;
+                      if (j === 0 && (x<tightBox.min[0]-1e-4 || x>tightBox.max[0]+1e-4 || y<tightBox.min[1]-1e-4 || y>tightBox.max[1]+1e-4 || z<tightBox.min[2]-1e-4 || z>tightBox.max[2]+1e-4)) ++fieldOutside;
                       const d=Math.hypot(matrices[o]*x+matrices[o+4]*y+matrices[o+12]-b.center[0],
                         matrices[o+1]*x+matrices[o+5]*y+matrices[o+13]-b.center[1], z+matrices[o+14]-b.center[2]);
                       maxDistance=Math.max(maxDistance,d);
@@ -775,8 +780,9 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
                     }
                   }
                   expect(boxOutside).toBe(0);
-                  if (strategy === 'grid-box') expect(outside).toBe(0);
-                  console.log('LAB blob043h bounds',JSON.stringify({fixture,kind,radiusOffset,count,strategy,vertices:gpu.vertexCount,radius:b.radius,maxDistance,outside,boxOutside}));
+                  expect(fieldOutside).toBe(0);
+                  if (strategy !== 'heuristic') expect(outside).toBe(0);
+                  console.log('LAB blob043i bounds',JSON.stringify({fixture,kind,radiusOffset,count,strategy,vertices:gpu.vertexCount,radius:b.radius,maxDistance,outside,boxOutside,fieldOutside,fallback:!field}));
                 }
               }
             }

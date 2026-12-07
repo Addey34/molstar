@@ -358,7 +358,7 @@ function isWithin(beg: Vec3, end: Vec3, dim: Vec3) {
 type Grid = ReturnType<typeof getGrid>;
 
 /** Where a surface's last extraction laid out its grid: its vertices' box */
-type Holder = { mesh?: TextureMesh; vertexBox?: Box3D };
+type Holder = { mesh?: TextureMesh; vertexBox?: Box3D; labFieldBox?: Box3D };
 
 /** A surface's extraction, alone or in a batch's stack (`extractStacked`) */
 interface BlobSurfaceRequest {
@@ -500,9 +500,18 @@ async function extractStacked(
   );
   return extracted.map((e, k) => {
     const { min, dim } = grids[k];
-    const { key } = requests[k];
+    const { key, holder } = requests[k];
     const complete = e.alsoRead!.then((read) => {
       const { kept, marked, beg, end } = readBlobFieldRecord(new Uint32Array(read, 0, BlobFieldRecordWords));
+      // Diagnostic only: a padded world-space box of the already-read field record.
+      // Keep the entire grid fallback for empty/invalid records or incomplete extraction.
+      holder.labFieldBox = undefined;
+      if (kept === marked && isWithin(beg, end, dim) && beg.every((v, i) => Number.isFinite(v) && v <= end[i])) {
+        const lo = Vec3.create(...[0, 1, 2].map(i => min[i] + Math.max(0, beg[i] - 2) * resolution) as [number, number, number]);
+        const hi = Vec3.create(...[0, 1, 2].map(i => min[i] + Math.min(dim[i] - 1, end[i] + 2) * resolution) as [number, number, number]);
+        holder.labFieldBox = Box3D.create(lo, hi);
+      }
+      if (holder.mesh) holder.mesh.meta.labFieldBox = holder.labFieldBox;
       // on the lattice, as its origin's cells
       const origin = Vec3.round(Vec3(), Vec3.scale(Vec3(), min, 1 / resolution));
       if (beg[0] <= end[0]) {
@@ -677,6 +686,7 @@ async function computeSurface(
   holder.mesh = mesh;
   (mesh.meta as BlobSurfaceMeta).blobKey = key;
   mesh.meta.vertexBox = holder.vertexBox;
+  mesh.meta.labFieldBox = holder.labFieldBox;
   return mesh;
 }
 
