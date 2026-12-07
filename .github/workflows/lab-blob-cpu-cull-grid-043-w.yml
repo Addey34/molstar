@@ -1,0 +1,68 @@
+name: CPU blob real culling lists 043-W
+on:
+  push:
+    branches:
+      - lab/blob-cpu-cull-grid-043-w
+permissions:
+  contents: read
+jobs:
+  cull:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require actual culling regression before and after grid refresh
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/cull043w"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in blob-only combined; do
+            restore
+            if [[ "$variant" == blob-only ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-cpu-grid-cull.test.ts --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "$code" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("blob-only","combined"):
+              rows=[json.loads(l.split("CPU043W ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "CPU043W {" in l]
+              assert len(rows)==1,(variant,len(rows))
+              data[variant]=rows[0]
+              print("CPU043W summary",variant,json.dumps(rows[0]))
+          assert data["blob-only"]["visible"]==data["combined"]["visible"]
+          assert any(v["id"]==0 for v in data["blob-only"]["missing"])
+          assert not data["combined"]["missing"]
+          assert (root/"blob-only.exit").read_text().strip()=="1"
+          assert (root/"combined.exit").read_text().strip()=="0"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cull-list-043-w
+          path: ${{ runner.temp }}/cull043w/
+          retention-days: 14
