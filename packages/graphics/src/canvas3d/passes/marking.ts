@@ -641,7 +641,7 @@ export class MarkingPass {
     dim: boolean,
     shifted: boolean,
   ): SceneDepth | null {
-    if (!opaqueDepth || scene.volumes.renderables.length > 0 || (dim && shifted)) return null;
+    if (!opaqueDepth || scene.volumes.renderables.length > 0 || (shifted && (dim || scene.markerAverage === 1))) return null;
     const transparent = scene.opacityAverage < 1;
     const transparentHides = transparent && scene.transparencyMin < props.marking.transparentThreshold;
     if ((transparentHides || (dim && transparent)) && !transparentDepth) return null;
