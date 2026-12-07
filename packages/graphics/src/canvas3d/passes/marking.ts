@@ -4,6 +4,7 @@
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
  * @author Gianluca Tomasello <giagitom@gmail.com>
  * @author David Sehnal <david.sehnal@gmail.com>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { type PassBuilder } from './pass-builder.js';
@@ -641,7 +642,9 @@ export class MarkingPass {
     dim: boolean,
     shifted: boolean,
   ): SceneDepth | null {
-    if (!opaqueDepth || scene.volumes.renderables.length > 0 || (shifted && (dim || scene.markerAverage === 1))) return null;
+    // With all objects marked, the shifted scene depth would occlude marking with the marked objects themselves.
+    if (!opaqueDepth || scene.volumes.renderables.length > 0 || (shifted && (dim || scene.markerAverage === 1)))
+      return null;
     const transparent = scene.opacityAverage < 1;
     const transparentHides = transparent && scene.transparencyMin < props.marking.transparentThreshold;
     if ((transparentHides || (dim && transparent)) && !transparentDepth) return null;
