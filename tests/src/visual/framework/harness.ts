@@ -512,6 +512,32 @@ export async function renderTest(
                 squareAny+=Number(square>0);noVisibleInputDifference+=Number(square===0);
               }
               log.warnings.push('LAB tiles045h amplification '+JSON.stringify({mode,sameGrid,preAny,preLarge,postAny,postLarge,preMax,postMax,centerAny,crossAny,crossLarge,squareAny,noVisibleInputDifference,overlap:after.grid.overlap}));
+              // Keep the identical grid; compare the exported image with both filters off.
+              try {
+                imagePass.setProps({postprocessing:{...p.postprocessing,sharpening:{name:'off',params:{}},antialiasing:{name:'off',params:{}}}});
+                const rawWhole=new Uint8Array((await imagePass.getPixels(SyncRuntimeContext,imageWidth,imageHeight)).data);
+                const rawTile=await imagePass.getPixels(SyncRuntimeContext,imageWidth,imageHeight,{...test.tiled,overlap:after.grid.overlap});
+                const rawSameGrid=JSON.stringify(rawTile.grid)===JSON.stringify(after.grid);
+                let rawAny=0,rawLarge=0,rawMax=0,rawCenterAtFxaaAny=0,rawNearAtFxaaAny=0,rawCenterAtPostLarge=0,rawNearAtPostLarge=0;
+                const raw=new Uint8Array(pre.length);
+                for(let j=0;j<raw.length;++j) {
+                  for(let c=0;c<4;++c)raw[j]=Math.max(raw[j],Math.abs(rawWhole[j*4+c]-rawTile.data[j*4+c]));
+                  rawAny+=Number(raw[j]>0);rawLarge+=Number(raw[j]>1);rawMax=Math.max(rawMax,raw[j]);
+                }
+                for(let y=0;y<imageHeight;++y)for(let x=0;x<imageWidth;++x){
+                  const j=y*imageWidth+x;if(pre[j]===0&&post[j]<=1)continue;
+                  let near=0;
+                  for(let dy=-1;dy<=1;++dy)for(let dx=-1;dx<=1;++dx){
+                    const yy=Math.max(0,Math.min(imageHeight-1,y+dy)),xx=Math.max(0,Math.min(imageWidth-1,x+dx));
+                    near=Math.max(near,raw[yy*imageWidth+xx]);
+                  }
+                  if(pre[j]>0){rawCenterAtFxaaAny+=Number(raw[j]>0);rawNearAtFxaaAny+=Number(near>0);}
+                  if(post[j]>1){rawCenterAtPostLarge+=Number(raw[j]>0);rawNearAtPostLarge+=Number(near>0);}
+                }
+                log.warnings.push('LAB tiles045i stages '+JSON.stringify({mode,rawSameGrid,rawAny,rawLarge,rawMax,preAny,preLarge,postAny,postLarge,rawCenterAtFxaaAny,rawNearAtFxaaAny,rawCenterAtPostLarge,rawNearAtPostLarge}));
+              }finally{
+                imagePass.setProps({postprocessing:{...p.postprocessing,sharpening:{name:'off',params:{}}}});
+              }
             }
           } finally {
             imagePass.setProps({postprocessing:p.postprocessing});

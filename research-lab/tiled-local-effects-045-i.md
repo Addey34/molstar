@@ -1,0 +1,3 @@
+# MOL-TILED-LOCAL-EFFECTS-045-I
+
+Parent a79df18579a669b25a5c26521f077f2faf1a7b44. 045-H shows every post-CAS >1 difference already has a visible difference at its center in the FXAA-only exported image. Add a third stage with both FXAA and CAS disabled, using the identical actual tile grid. Measure raw-image, FXAA-only and FXAA+CAS differences, and their spatial correlation. Retain all previous assertions. These are exported RGBA proxies, not direct floating-point intermediate textures, and a 3x3 correlation does not encompass the full FXAA search reach. No shader changes or relaxed tolerances. No upstream writes.
