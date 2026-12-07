@@ -209,6 +209,13 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
 
     finalOffset = max(finalOffset, subPixelOffsetFinal);
 
+    // The final displacement is on one axis, within a single pixel for valid FXAA parameters.
+    // Avoid adding a fractional weight to the absolute pixel coordinate and recovering it with fract:
+    // that rounding depends on the tile's coordinate origin.
+    if (finalOffset >= 0.0 && finalOffset <= 1.0) {
+        let neighbor = coords + select(vec2<f32>(stepLength, 0.0), vec2<f32>(0.0, stepLength), isHorizontal);
+        return mix(colorCenter, readPixelColor(neighbor), finalOffset);
+    }
     var finalUv = coords;
     if (isHorizontal) {
         finalUv.y += finalOffset * stepLength;
