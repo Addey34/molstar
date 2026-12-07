@@ -1,0 +1,33 @@
+name: Lab scientific Gaussian 042-A
+on:
+  push:
+    branches:
+      - lab/scientific-gaussian-042-a
+permissions:
+  contents: read
+jobs:
+  density:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run native qualification
+        run: python3 research-lab/gaussian-run-042-a.py --repo . --output "$RUNNER_TEMP/gaussian-042-a"
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaussian-042-a
+          path: ${{ runner.temp }}/gaussian-042-a/
+          retention-days: 14
