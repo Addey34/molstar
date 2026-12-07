@@ -42,6 +42,7 @@ fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
     let size = vec2<f32>(textureDimensions(tColor));
     let lo = vec2<i32>(round(uObject.uBounds.xy * size));
     let hi = vec2<i32>(round(uObject.uBounds.zw * size)) - vec2<i32>(1);
+    #if defined(dLinear_tColor)
     let q = clamp(p - vec2<f32>(0.5), vec2<f32>(lo), vec2<f32>(hi));
     let a = vec2<i32>(floor(q));
     let b = min(a + vec2<i32>(1), hi);
@@ -61,6 +62,9 @@ fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
     let c01 = textureLoad(tColor, vec2<i32>(a.x, b.y), 0);
     let c11 = textureLoad(tColor, b, 0);
     return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+    #else
+        return textureLoad(tColor, clamp(vec2<i32>(floor(p)), lo, hi), 0);
+    #endif
 }
 
 fn sampleLuma(uv: vec2<f32>) -> f32 {
@@ -212,10 +216,12 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     // The final displacement is on one axis, within a single pixel for valid FXAA parameters.
     // Avoid adding a fractional weight to the absolute pixel coordinate and recovering it with fract:
     // that rounding depends on the tile's coordinate origin.
+    #if defined(dLinear_tColor)
     if (finalOffset >= 0.0 && finalOffset <= 1.0) {
         let neighbor = coords + select(vec2<f32>(stepLength, 0.0), vec2<f32>(0.0, stepLength), isHorizontal);
         return mix(colorCenter, readPixelColor(neighbor), finalOffset);
     }
+    #endif
     var finalUv = coords;
     if (isHorizontal) {
         finalUv.y += finalOffset * stepLength;
