@@ -197,3 +197,33 @@ export const TileCases: VisualTestCase[] = [
   // the band (32: an eighth) in bloom's period no coarser than it: the same whole and tiled, its frame levels cover it
   banded('bloom', pp({ bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach: 0.25 } } })),
 ];
+
+
+// Lab 044-A: rectangular, odd-sized frames and combined effects.
+// Use the native whole-versus-tiled comparison and its existing tolerances.
+for (const [orientation, width, height, maxTargetSize] of [
+  ['landscape', 319, 223, 128],
+  ['portrait', 223, 319, 160],
+] as const) {
+  const size = { width, height };
+  const common = { size, tiled: { maxTargetSize } };
+  TileCases.push(
+    tiles(`lab044-${orientation}-plain`, {}, common),
+    tiles(`lab044-${orientation}-local`, pp({
+      occlusion: { name: 'on', params: { ...ssao, distance: 2, blurReach: 0.016, resolutionScale: 0.25 } },
+      outline: { name: 'on', params: PD.getDefaultValues(OutlineParams) },
+      antialiasing: { name: 'fxaa', params: PD.getDefaultValues(FxaaParams) },
+      sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) },
+    }), common),
+    tiles(`lab044-${orientation}-context`, pp({
+      occlusion: { name: 'on', params: { ...ssao, multiScale: { name: 'on', params: PD.getDefaultValues(SsaoMultiScaleParams) } } },
+      bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach: 0.25 } },
+      antialiasing: { name: 'smaa', params: PD.getDefaultValues(SmaaParams) },
+    }), common),
+    tiles(`lab044-${orientation}-context-band`, pp({
+      occlusion: { name: 'on', params: { ...ssao, multiScale: { name: 'on', params: PD.getDefaultValues(SsaoMultiScaleParams) } } },
+      bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach: 0.25 } },
+      antialiasing: { name: 'smaa', params: PD.getDefaultValues(SmaaParams) },
+    }), { ...common, guardBand: { name: 'auto', params: {} } }),
+  );
+}
