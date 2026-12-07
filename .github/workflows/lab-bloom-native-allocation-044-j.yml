@@ -1,0 +1,92 @@
+name: Bloom native allocation differential 044-J
+on:
+  push:
+    branches:
+      - lab/bloom-native-allocation-044-j
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [webgl2, webgpu]
+        group: [lattice, extended]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+      - name: Compare round and ceil with identical shaders
+        env:
+          PROFILE: ${{ matrix.profile }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/bloom-allocation"
+          mkdir -p "$root"
+          src=packages/graphics/src/canvas3d/passes/bloom.ts
+          cp "$src" "$root/round.ts"
+          restore() { cp "$root/round.ts" "$src"; }
+          trap restore EXIT
+          if [[ "$GROUP" == lattice ]]; then filter='tiles/lab044-isolate-lattice-*'; else filter='tiles/lab044-extended-*'; fi
+          for variant in round ceil; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == ceil ]]; then
+              python3 -c 'from pathlib import Path; p=Path("packages/graphics/src/canvas3d/passes/bloom.ts"); s=p.read_text(); a="Math.max(1, Math.round(width / f)), Math.max(1, Math.round(height / f))"; assert s.count(a)==1; p.write_text(s.replace(a,a.replace("Math.round","Math.ceil")))'
+            fi
+            git diff -- "$src" > "$root/$variant/source.patch"
+            set +e
+            pnpm test:visual --filter "$filter" --profiles "$PROFILE" --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --stall 180 --budget 1080 --timing 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            python3 research-lab/tiles-audit-044-f.py "$root/$variant" "$PROFILE" "$GROUP"
+          done
+          restore
+          git diff --exit-code
+          /usr/bin/python3 - "$root" "$PROFILE" <<'PY'
+          import json,sys,hashlib
+          from pathlib import Path
+          from PIL import Image
+          root=Path(sys.argv[1]); profile=sys.argv[2]
+          rows={v:{r["case"]:r for r in json.loads((root/v/"summary.json").read_text())} for v in ("round","ceil")}
+          assert set(rows["round"])==set(rows["ceil"]) and len(rows["round"])==8
+          def load(v,case):
+              with Image.open(root/v/"images"/profile/(case.replace("/","." )+".target.png")) as im:
+                  return im.convert("RGBA")
+          out=[]
+          for case in sorted(rows["round"]):
+              a,b=(load(v,case) for v in ("round","ceil"))
+              assert a.size==b.size
+              x,y=a.tobytes(),b.tobytes()
+              d=[max(abs(x[i+c]-y[i+c]) for c in range(4)) for i in range(0,len(x),4)]
+              row=dict(case=case,profile=profile,dimensions=a.size,changed=sum(v>0 for v in d),overOne=sum(v>1 for v in d),maximum=max(d),mean=sum(d)/len(d),hashRound=hashlib.sha256(x).hexdigest(),hashCeil=hashlib.sha256(y).hexdigest(),native={v:rows[v][case]["metrics"] for v in rows})
+              out.append(row)
+              print("LAB bloom044j",json.dumps(row))
+          (root/"allocation-differential.json").write_text(json.dumps(out,indent=2))
+          print("LAB bloom044j summary",json.dumps({v:sum(r["native"][v]["native_pass"] for r in out) for v in rows}))
+          PY
+      - name: Preserve images and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloom-allocation-${{ matrix.profile }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/bloom-allocation/
+          retention-days: 14
