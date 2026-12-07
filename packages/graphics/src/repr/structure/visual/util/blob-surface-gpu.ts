@@ -651,6 +651,10 @@ export function computeArenaBlobSurface(
   );
 }
 
+// Lab opt-in only: evaluate final bounds before the visual consumes the geometry.
+let labAwaitBounds = false;
+export function setLabAwaitBlobBounds(enabled: boolean) { labAwaitBounds=enabled; }
+
 async function computeSurface(
   batch: { ticket: ComputeBatchTicket | undefined },
   graphics: GraphicsContext & { compute: ComputeContext },
@@ -662,6 +666,7 @@ async function computeSurface(
   textureMesh: TextureMesh | undefined,
 ) {
   const { compute } = graphics;
+  const awaitBounds = labAwaitBounds;
   if(textureMesh) textureMesh.meta.labRadiusSquared=undefined;
   await compute.prepareKernels(BlobSurfaceGpuKernels);
   const s = getShared(compute);
@@ -694,6 +699,22 @@ async function computeSurface(
   (mesh.meta as BlobSurfaceMeta).blobKey = key;
   mesh.meta.vertexBox = holder.vertexBox;
   mesh.meta.labFieldBox = holder.labFieldBox;
+  if (awaitBounds) {
+    await mesh.arena.extracted;
+    const squared=mesh.meta.labRadiusSquared as number | undefined;
+    const box=mesh.meta.vertexBox as Box3D | undefined;
+    if (!box || mesh.arena.get(graphics)===undefined) throw new Error('lab: missing current extraction bounds');
+    const center=mesh.boundingSphere.center;
+    const scale=Math.max(...center.map(Math.abs),...box.min.map(Math.abs),...box.max.map(Math.abs));
+    const exact=squared!==undefined && Number.isFinite(squared) && squared>=0 ? Math.sqrt(squared) : undefined;
+    const conservative=Math.hypot(...[0,1,2].map(k=>Math.max(Math.abs(box.min[k]-center[k]),Math.abs(box.max[k]-center[k]))));
+    const r=exact??conservative;
+    mesh.meta.labOldRadius=mesh.boundingSphere.radius;
+    mesh.meta.labBoundsFallback=exact===undefined;
+    mesh.boundingSphere.radius=Math.max(mesh.boundingSphere.radius,r+1e-4+16*2**-23*(scale+r));
+    mesh.boundingSphere.extrema=undefined;
+    mesh.boundingSphere.extremaRadius=undefined;
+  }
   return mesh;
 }
 

@@ -41,7 +41,9 @@ import {
   computeUnitBlobSurface,
   getBlobSurfaceBoundingSphere,
 } from '@molstar/graphics/repr/structure/visual/util/blob-surface';
-import type { BlobSurfaceMeta } from '@molstar/graphics/repr/structure/visual/util/blob-surface-gpu';
+import { setLabAwaitBlobBounds, type BlobSurfaceMeta } from '@molstar/graphics/repr/structure/visual/util/blob-surface-gpu';
+import type { TextureMeshValues } from '@molstar/graphics/gl/renderable/texture-mesh';
+import { ArenaSurface } from '@molstar/graphics/geo/geometry/arena-surface';
 import { Theme } from '@molstar/graphics/theme/theme';
 import { PhysicalSizeThemeProvider } from '@molstar/graphics/theme/size/physical';
 import { Structure, type Unit } from '@molstar/model/model/structure';
@@ -633,6 +635,56 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
       expect(mesh.meta.labRadiusSquared).toBeUndefined();
       console.log('LAB blob043m lifecycle',JSON.stringify({superseded:true,destroyed:true,original,latest}));
     } finally {release();plugin.dispose();}
+  });
+
+  it('lab043n supplies safe finalized spheres to actual GPU representation values', {tags:['medium']}, async () => {
+    const {plugin,graphics,structure}=await loadChains([6000,6000]);
+    const registries={colorThemeRegistry:plugin.representation.structure.themes.colorThemeRegistry,sizeThemeRegistry:plugin.representation.structure.themes.sizeThemeRegistry};
+    const repr=UnitsRepresentation('lab bounds',{graphics,...registries},()=>BlobSurfaceMeshParams as any,BlobSurfaceVisual as any);
+    try {
+      setLabAwaitBlobBounds(true);
+      repr.setTheme(Theme.create(registries,{structure},{colorTheme:{name:'chain-id'},sizeTheme:{name:'physical'}}));
+      const props={...PD.getDefaultValues(BlobSurfaceMeshParams),blobSize:8,tryUseGpu:true};
+      for (const offset of [0,1,0]) {
+        const start=performance.now();
+        await repr.createOrUpdate({...props,radiusOffset:offset} as any,structure).run();
+        const elapsed=performance.now()-start;
+        await graphics.resources.pending.whenReady();
+        expect(repr.renderObjects.length).toBeGreaterThan(0);
+        for(const [object,o] of repr.renderObjects.entries()) {
+          expect(o.type).toBe('texture-mesh');
+          const v=o.values as TextureMeshValues;
+          const arena=ArenaSurface.fromValues(v)!;
+          const data=(await arena.read(graphics.compute!,v.drawCount.ref.value))!;
+          expect(data.vertexCount).toBeGreaterThan(0);
+          expect(data.foreignSlots).toBe(0);
+          const local=v.invariantBoundingSphere.ref.value, world=v.boundingSphere.ref.value;
+          const transforms=v.aTransform.ref.value, instances=v.instanceCount.ref.value;
+          expect(local.extrema).toBeUndefined();
+          expect(instances).toBeGreaterThan(0);
+          let outside=0,localOutside=0,maxLocal=0,maxWorld=0;
+          for(let j=0;j<data.vertexCount;++j){
+            const x=data.vertices[j*4],y=data.vertices[j*4+1],z=data.vertices[j*4+2];
+            const d=Math.hypot(x-local.center[0],y-local.center[1],z-local.center[2]);
+            maxLocal=Math.max(maxLocal,d);
+            localOutside+=Number(d>local.radius+1e-3);
+            for(let k=0;k<instances;++k){
+              const a=k*16;
+              const q=Math.hypot(transforms[a]*x+transforms[a+4]*y+transforms[a+8]*z+transforms[a+12]-world.center[0],
+                transforms[a+1]*x+transforms[a+5]*y+transforms[a+9]*z+transforms[a+13]-world.center[1],
+                transforms[a+2]*x+transforms[a+6]*y+transforms[a+10]*z+transforms[a+14]-world.center[2]);
+              maxWorld=Math.max(maxWorld,q);outside+=Number(q>world.radius+1e-3);
+            }
+          }
+          expect(localOutside).toBe(0);expect(outside).toBe(0);
+          const meta=v.meta.ref.value as {labOldRadius?:number;labBoundsFallback?:boolean};
+          expect(meta.labBoundsFallback).toBe(false);
+          expect(local.radius+1e-6).toBeGreaterThanOrEqual(meta.labOldRadius!);
+          console.log('LAB blob043n render',JSON.stringify({offset,object,instances,vertices:data.vertexCount,oldRadius:meta.labOldRadius,localRadius:local.radius,worldRadius:world.radius,maxLocal,maxWorld,localOutside,outside,elapsed}));
+        }
+      }
+      expect(graphics.takeErrors?.()??[]).toEqual([]);
+    } finally {setLabAwaitBlobBounds(false);repr.destroy();plugin.dispose();}
   });
 
   // a change of `blobSize` from the grid its last field reached (grown by the blobs' reach), not the first, padded one:
