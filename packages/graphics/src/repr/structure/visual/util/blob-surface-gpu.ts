@@ -358,7 +358,8 @@ function isWithin(beg: Vec3, end: Vec3, dim: Vec3) {
 type Grid = ReturnType<typeof getGrid>;
 
 /** Where a surface's last extraction laid out its grid: its vertices' box */
-type Holder = { mesh?: TextureMesh; vertexBox?: Box3D };
+type LabFieldRange = { beg: number[]; end: number[]; kept: number; marked: number; complete: boolean };
+type Holder = { mesh?: TextureMesh; vertexBox?: Box3D; labFieldRange?: LabFieldRange };
 
 /** A surface's extraction, alone or in a batch's stack (`extractStacked`) */
 interface BlobSurfaceRequest {
@@ -500,7 +501,7 @@ async function extractStacked(
   );
   return extracted.map((e, k) => {
     const { min, dim } = grids[k];
-    const { key } = requests[k];
+    const { key, holder } = requests[k];
     const complete = e.alsoRead!.then((read) => {
       const { kept, marked, beg, end } = readBlobFieldRecord(new Uint32Array(read, 0, BlobFieldRecordWords));
       // on the lattice, as its origin's cells
@@ -515,7 +516,15 @@ async function extractStacked(
           marked,
         });
       }
-      return kept === marked && isWithin(beg, end, dim);
+      const complete = kept === marked && isWithin(beg, end, dim);
+      // Lab only: preserve the already-read range of this extraction, including a cell for edge interpolation.
+      holder.labFieldRange = {
+        beg: Array.from(beg, (v, d) => min[d] + (v - 1) * resolution),
+        end: Array.from(end, (v, d) => min[d] + (v + 1) * resolution),
+        kept, marked, complete,
+      };
+      if (holder.mesh) holder.mesh.meta.labFieldRange = holder.labFieldRange;
+      return complete;
     });
     const count = Promise.all([e.count, complete]).then(([c, done]) => (done ? c : { ...c, inputIncomplete: true }));
     return { ...e, count };
@@ -677,6 +686,7 @@ async function computeSurface(
   holder.mesh = mesh;
   (mesh.meta as BlobSurfaceMeta).blobKey = key;
   mesh.meta.vertexBox = holder.vertexBox;
+  mesh.meta.labFieldRange = holder.labFieldRange;
   return mesh;
 }
 

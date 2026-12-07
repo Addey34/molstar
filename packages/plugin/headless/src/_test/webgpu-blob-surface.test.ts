@@ -699,7 +699,26 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
             }
             return { radius: Math.sqrt(maxSq), outside, boxOutside };
           }
+          const range = mesh.meta.labFieldRange as { beg: number[]; end: number[]; kept: number; marked: number; complete: boolean } | undefined;
+          expect(range).toBeDefined();
+          if (!range) throw new Error('Missing extraction range');
+          expect(range.complete).toBe(true);
+          expect(range.kept).toBe(range.marked);
+          const rangeRadius = Math.hypot(...range.beg.map((v, d) =>
+            Math.max(Math.abs(v - c[d]), Math.abs(range.end[d] - c[d]))));
+          let outsideRange = 0;
+          for (let i = 0; i < gpu.vertexCount; ++i) {
+            for (let d = 0; d < 3; ++d) {
+              const v = gpu.vertices[4 * i + d];
+              if (v < range.beg[d] - 1e-3 || v > range.end[d] + 1e-3) {
+                ++outsideRange;
+                break;
+              }
+            }
+          }
+          expect(outsideRange).toBe(0);
           const g = scan(gpu.vertices, gpu.vertexCount, 4);
+          expect(g.radius).toBeLessThanOrEqual(rangeRadius + 1e-3);
           const b = scan(cm.vertexBuffer.ref.value, cm.vertexCount, 3);
           expect(gpu.vertexCount).toBeGreaterThan(0);
           expect(cm.vertexCount).toBeGreaterThan(0);
@@ -711,7 +730,7 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
             label, method, resolution: props.resolution, atoms: structure.elementCount, heuristic: sphere.radius,
             gpuVertices: gpu.vertexCount, cpuVertices: cm.vertexCount,
             gpu: g, cpu: b, boxRadius, cpuExpanded: Math.max(sphere.radius, b.radius),
-            boxExpanded: Math.max(sphere.radius, boxRadius),
+            boxExpanded: Math.max(sphere.radius, boxRadius), rangeRadius, outsideRange, range,
           }));
         } finally {
           plugin.dispose();
