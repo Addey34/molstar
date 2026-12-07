@@ -25,7 +25,7 @@ async function fixture() {
   if (parsed.isError) throw new Error(parsed.message);
   const trajectory = await trajectoryFromPDB(parsed.result).run();
   const base = Structure.ofModel(trajectory.representative);
-  const copies = [0, 360, 120, 240].map(x => Mat4.fromTranslation(Mat4(), Vec3.create(x, x / 10, 0)));
+  const copies = [0, 360, 120, 240].map((x) => Mat4.fromTranslation(Mat4(), Vec3.create(x, x / 10, 0)));
   return Structure.instances(base, copies);
 }
 
@@ -33,8 +33,10 @@ function byId(values: MeshValues) {
   const n = values.instanceCount.ref.value;
   const ids = values.aInstance.ref.value;
   const m = values.aTransform.ref.value;
-  return Array.from({ length: n }, (_, j) => ({ id: ids[j], matrix: Array.from(m.subarray(j * 16, j * 16 + 16)) }))
-    .sort((a, b) => a.id - b.id);
+  return Array.from({ length: n }, (_, j) => ({
+    id: ids[j],
+    matrix: Array.from(m.subarray(j * 16, j * 16 + 16)),
+  })).sort((a, b) => a.id - b.id);
 }
 
 describe('Element sphere mesh grid state across natural geometry growth', () => {
@@ -48,25 +50,39 @@ describe('Element sphere mesh grid state across natural geometry growth', () => 
         size: PhysicalSizeThemeProvider.factory({ structure }, PhysicalSizeThemeProvider.defaultValues),
       };
       const visual = ElementSphereMeshVisual(-1);
-      const common = { ...PD.getDefaultValues(ElementSphereParams), detail: 1, tryUseImpostor: false, cellSize: 10, batchSize: 40 };
-      const update = (grown: number) => visual.createOrUpdate(
-        { runtime: SyncRuntimeContext }, theme, { ...common, sizeFactor: grown ? 8 : 1, stride: grown ? 2 : 1 }, { structure, group });
+      const common = {
+        ...PD.getDefaultValues(ElementSphereParams),
+        detail: 1,
+        tryUseImpostor: false,
+        cellSize: 10,
+        batchSize: 40,
+      };
+      const update = (grown: number) =>
+        visual.createOrUpdate(
+          { runtime: SyncRuntimeContext },
+          theme,
+          { ...common, sizeFactor: grown ? 8 : 1, stride: grown ? 2 : 1 },
+          { structure, group },
+        );
       try {
         await update(0);
         const object = visual.renderObject!;
         const values = object.values as MeshValues;
         if (moved) {
           const extra = new Float32Array(64);
-          for (let j = 0; j < 4; j++) Mat4.toArray(Mat4.fromTranslation(Mat4(), Vec3.create(0, j * 23, j * 7)), extra, j * 16);
+          for (let j = 0; j < 4; j++)
+            Mat4.toArray(Mat4.fromTranslation(Mat4(), Vec3.create(0, j * 23, j * 7)), extra, j * 16);
           visual.setTransform(Mat4.fromTranslation(Mat4(), Vec3.create(19, -31, 11)), extra);
         }
-        const loci = StructureElement.Loci(structure, [{ unit: group.units[2], indices: Interval.ofLength(group.units[2].elements.length) }]);
+        const loci = StructureElement.Loci(structure, [
+          { unit: group.units[2], indices: Interval.ofLength(group.units[2].elements.length) },
+        ]);
         expect(visual.mark(loci, MarkerAction.Select)).toBe(true);
         const markerCount = values.uGroupCount.ref.value * 4;
         const markers = Array.from(values.tMarker.ref.value.array.subarray(0, markerCount));
-        expect(markers.some(v => v !== 0)).toBe(true);
+        expect(markers.some((v) => v !== 0)).toBe(true);
         const transforms = byId(values);
-        expect(transforms.map(t => t.id)).toEqual([0,1,2,3]);
+        expect(transforms.map((t) => t.id)).toEqual([0, 1, 2, 3]);
         const startVersion = values.instanceGrid.ref.version;
         const initialRadius = values.invariantBoundingSphere.ref.value.radius;
         let refreshes = 0;
@@ -87,25 +103,40 @@ describe('Element sphere mesh grid state across natural geometry growth', () => 
           const changed = radius !== previousRadius;
           const grid = values.instanceGrid.ref.value;
           const minimum = Math.min(...Array.from({ length: grid.cellCount }, (_, j) => grid.cellSpheres[j * 4 + 3]));
-          let outside = 0, visited = 0;
+          let outside = 0,
+            visited = 0;
           const pos = values.aPosition.ref.value;
           const matrices = values.aTransform.ref.value;
-          for (let b = 0; b < grid.batchCount; b++) for (let c = grid.batchOffsets[b]; c < grid.batchOffsets[b+1]; c++) {
-            for (let j = grid.cellOffsets[c]; j < grid.cellOffsets[c+1]; j++) {
-              visited++;
-              const matrix = Mat4.fromArray(Mat4(), matrices, j * 16);
-              for (let i = 0; i < values.uVertexCount.ref.value; i++) {
-                const pt = Vec3.transformMat4(Vec3(), Vec3.fromArray(Vec3(), pos, i * 3), matrix);
-                const cs = Vec3.fromArray(Vec3(), grid.cellSpheres, c * 4);
-                const bs = Vec3.fromArray(Vec3(), grid.batchSpheres, b * 4);
-                if (Vec3.distance(pt, cs) > grid.cellSpheres[c*4+3]+1e-4 ||
-                    Vec3.distance(pt, bs) > grid.batchSpheres[b*4+3]+1e-4) outside++;
+          for (let b = 0; b < grid.batchCount; b++)
+            for (let c = grid.batchOffsets[b]; c < grid.batchOffsets[b + 1]; c++) {
+              for (let j = grid.cellOffsets[c]; j < grid.cellOffsets[c + 1]; j++) {
+                visited++;
+                const matrix = Mat4.fromArray(Mat4(), matrices, j * 16);
+                for (let i = 0; i < values.uVertexCount.ref.value; i++) {
+                  const pt = Vec3.transformMat4(Vec3(), Vec3.fromArray(Vec3(), pos, i * 3), matrix);
+                  const cs = Vec3.fromArray(Vec3(), grid.cellSpheres, c * 4);
+                  const bs = Vec3.fromArray(Vec3(), grid.batchSpheres, b * 4);
+                  if (
+                    Vec3.distance(pt, cs) > grid.cellSpheres[c * 4 + 3] + 1e-4 ||
+                    Vec3.distance(pt, bs) > grid.batchSpheres[b * 4 + 3] + 1e-4
+                  )
+                    outside++;
+                }
               }
             }
-          }
           expect(visited).toBe(4);
           if (offset) expect(radius).toBeGreaterThan(initialRadius + 1);
-          const row = { moved, offset, previous, version: values.instanceGrid.ref.version, changed, radius, minimum, outside, initialRadius };
+          const row = {
+            moved,
+            offset,
+            previous,
+            version: values.instanceGrid.ref.version,
+            changed,
+            radius,
+            minimum,
+            outside,
+            initialRadius,
+          };
           console.log('CPU043Z', JSON.stringify(row));
           expect(outside).toBe(0);
           if (changed) refreshes++;
