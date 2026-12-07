@@ -1,0 +1,78 @@
+name: FXAA full native GL differential 045-AA
+on:
+  push:
+    branches:
+      - lab/fxaa-native-gl-differential-045-aa
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm native:install
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+      - name: Compare complete native GL lane without modifying tests or tolerances
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa045aa"
+          mkdir -p "$root"
+          paths=(
+            packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+            packages/plugin/headless/src/_test/webgpu-fxaa-filter.test.ts
+            tests/src/visual/cases/tiles.ts
+            .v6/changelogs/fix-webgpu-fxaa-tile-sampling.md
+          )
+          restore() { git restore --source=HEAD -- "${paths[@]}"; }
+          trap restore EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          for variant in original-a candidate-a candidate-b original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "${paths[@]}"
+            fi
+            mkdir -p "$root/$variant"
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit --mode medium --reporter=default --reporter=json --outputFile.json="$root/$variant/report.json" 2>&1 | tee "$root/$variant/run.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            echo "${codes[0]}" > "$root/$variant/exit.txt"
+            test "${codes[1]}" = 0
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","candidate-a","candidate-b","original-b"):
+              p=root/variant
+              report=json.loads((p/"report.json").read_text())
+              code=int((p/"exit.txt").read_text().strip())
+              failed=[a.get("fullName",a.get("title")) for t in report["testResults"] for a in t.get("assertionResults",[]) if a.get("status")=="failed"]
+              target=[a.get("status") for t in report["testResults"] if t["name"].endswith("/image-gl.test.ts") for a in t.get("assertionResults",[]) if "radialGradient background spans the frame" in a.get("fullName","")]
+              assert len(target)==1,(variant,target)
+              assert report["numPassedTests"]>=1100,(variant,"incomplete lane")
+              assert (code==0)==(report["numFailedTests"]==0 and report["numFailedTestSuites"]==0),(variant,code)
+              print("FXAA045AA summary",variant,json.dumps({"exit":code,"passed":report["numPassedTests"],"failed":report["numFailedTests"],"radial":target[0],"failures":failed}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxaa-native-gl-differential-045-aa
+          path: ${{ runner.temp }}/fxaa045aa/
+          retention-days: 14
