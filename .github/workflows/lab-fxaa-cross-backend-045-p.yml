@@ -1,0 +1,103 @@
+name: FXAA cross-backend factorial 045-P
+on:
+  push:
+    branches:
+      - lab/fxaa-cross-backend-045-p
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+      - name: Run identical effect combinations with and without FXAA correction
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa-cross"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          cp "$src" "$root/candidate.ts"
+          restore() { cp "$root/candidate.ts" "$src"; }
+          trap restore EXIT
+          for variant in original candidate; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original ]]; then
+              cp research-lab/fxaa-original-045-k.txt "$src"
+            fi
+            sha256sum "$src" > "$root/$variant/source.txt"
+            set +e
+            pnpm test:visual --filter "tiles/lab044-isolate-local-*" --profiles webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --stall 180 --budget 1080 --timing 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+          done
+          restore
+          git diff --exit-code
+          /usr/bin/python3 - "$root" <<'PY'
+          import json,sys,hashlib
+          from pathlib import Path
+          from PIL import Image,ImageFilter
+          root=Path(sys.argv[1]); variants=("original","candidate")
+          rows={}
+          images={}
+          for v in variants:
+              rows[v]={}
+              for line in (root/v/"run.log").read_text().splitlines():
+                  if "LAB tiles044 row " not in line: continue
+                  r=json.loads(line.split("LAB tiles044 row ",1)[1])
+                  mask=int(r["id"].rsplit("-",1)[1])
+                  assert mask not in rows[v] and r["profile"]=="webgpu"
+                  rows[v][mask]=r
+              assert set(rows[v])==set(range(16)), sorted(rows[v])
+              for mask in range(16):
+                  for kind in ("reference","target"):
+                      p=root/v/"images"/"webgpu"/f"tiles.lab044-isolate-local-{mask}.{kind}.png"
+                      with Image.open(p) as im:
+                          assert im.size==(319,223)
+                          images[v,mask,kind]=im.convert("RGBA").tobytes()
+          def delta(a,b):
+              return bytes(max(abs(a[i+c]-b[i+c]) for c in range(4)) for i in range(0,len(a),4))
+          def stats(d):
+              return dict(any=sum(x>0 for x in d),overOne=sum(x>1 for x in d),overEight=sum(x>8 for x in d),max=max(d),mean=sum(d)/len(d))
+          def cross(v,m):
+              return delta(images[v,m,"reference"],images[v,m,"target"])
+          def neighborhood(d):
+              return Image.frombytes("L",(319,223),bytes(255*(x>1) for x in d)).filter(ImageFilter.MaxFilter(7)).tobytes()
+          out=[]
+          for m in range(16):
+              a,b=cross("original",m),cross("candidate",m)
+              ref=delta(images["original",m,"reference"],images["candidate",m,"reference"])
+              target=delta(images["original",m,"target"],images["candidate",m,"target"])
+              control=m&~4
+              near=neighborhood(cross("candidate",control))
+              row=dict(mask=m,fxaa=bool(m&4),control=control,original=stats(a),candidate=stats(b),referenceRepeat=stats(ref),targetChange=stats(target),newCross=sum(x<=1 and y>1 for x,y in zip(a,b)),resolvedCross=sum(x>1 and y<=1 for x,y in zip(a,b)),candidateNearNoFxaa=sum(x>1 and y>0 for x,y in zip(b,near)),metrics={v:rows[v][m].get("metrics") for v in variants},status={v:rows[v][m]["status"] for v in variants})
+              out.append(row)
+              print("FXAA045P",json.dumps(row))
+          (root/"factorial.json").write_text(json.dumps(out,indent=2))
+          print("FXAA045P controls",json.dumps(dict(referenceExact=sum(r["referenceRepeat"]["any"]==0 for r in out),noFxaaExact=sum(not r["fxaa"] and r["targetChange"]["any"]==0 for r in out))))
+          PY
+      - name: Preserve images and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxaa-cross-backend-045-p
+          path: ${{ runner.temp }}/fxaa-cross/
+          retention-days: 14
