@@ -2,6 +2,7 @@
  * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { toHalfFloat } from '@molstar/core/util/number-conversion';
@@ -227,7 +228,12 @@ export function createWebGPUTexture(
     (StorageFormats.has(gpuFormat) ? TextureUsage.STORAGE_BINDING : 0);
   let usage = getUsage();
   let bytesPerChannel = type === 'ubyte' ? 1 : type === 'fp16' ? 2 : 4;
-  const account = createByteAccount(env.byteCounts, 'texture');
+  const accountBytes = createByteAccount(env.byteCounts, 'texture');
+  let byteCount = 0;
+  function account(bytes: number) {
+    byteCount = bytes;
+    accountBytes(bytes);
+  }
   const uncount = countResource(env.stats, 'texture');
 
   let texture: GPUTexture | undefined;
@@ -436,7 +442,7 @@ export function createWebGPUTexture(
     getWidth: () => width,
     getHeight: () => height,
     getDepth: () => depth,
-    getByteCount: () => (texture ? width * height * depth * (channelsOf(format) * bytesPerChannel) : 0),
+    getByteCount: () => byteCount,
 
     define,
     load,
@@ -455,6 +461,13 @@ export function createWebGPUTexture(
         usage,
         mipLevelCount,
       });
+      // Count all allocated levels (not the source's mipmap flag, which load/define can clear).
+      let texels = 0;
+      for (let level = 0; level < mipLevelCount; ++level) {
+        const scale = 2 ** level;
+        texels += Math.max(1, Math.floor(texture.width / scale)) * Math.max(1, Math.floor(texture.height / scale));
+      }
+      account(texels * texture.depthOrArrayLayers * channelsOf(format) * bytesPerChannel);
       const target = texture;
       env.encode((encoder) => {
         encoder.copyTextureToTexture(
