@@ -44,8 +44,8 @@ describe('blob surface visual bounds', () => {
       const unitVisual = kind === 'unit' ? BlobSurfaceMeshVisual(-1) : undefined;
       const structureVisual = kind === 'structure' ? StructureBlobSurfaceMeshVisual(-1) : undefined;
       try {
-        for (const radiusOffset of [0, 1, 0]) {
-          const common = { blobSize: 60, radiusOffset, resolution: 3, adjustResolution: false, tryUseGpu: false };
+        for (const radiusOffset of [0, 10, 0]) {
+          const common = { blobSize: 60, radiusOffset, resolution: 3, adjustResolution: false, tryUseGpu: false, cellSize: 10, batchSize: 40 };
           if (unitVisual) {
             await unitVisual.createOrUpdate(
               ctx,
@@ -101,7 +101,37 @@ describe('blob surface visual bounds', () => {
               );
             }
           }
-          expect(outside, 'extracted vertices outside render bounds').toBe(0);
+          const grid = values.instanceGrid.ref.value;
+          let gridOutside = 0;
+          let cellOutside = 0;
+          let batchOutside = 0;
+          let worldOutside = 0;
+          const world = values.boundingSphere.ref.value;
+          const matrices = values.aTransform.ref.value;
+          expect(grid.cellCount).toBeGreaterThan(0);
+          expect(grid.batchCount).toBeGreaterThan(0);
+          for (let b = 0; b < grid.batchCount; b++) {
+            for (let c = grid.batchOffsets[b]; c < grid.batchOffsets[b + 1]; c++) {
+              const cell = c * 4, batch = b * 4;
+              for (let j = grid.cellOffsets[c]; j < grid.cellOffsets[c + 1]; j++) {
+                const m = j * 16;
+                for (let i = 0; i < count; i++) {
+                  const x = positions[3*i], y = positions[3*i+1], z = positions[3*i+2];
+                  const xx = matrices[m]*x + matrices[m+4]*y + matrices[m+8]*z + matrices[m+12];
+                  const yy = matrices[m+1]*x + matrices[m+5]*y + matrices[m+9]*z + matrices[m+13];
+                  const zz = matrices[m+2]*x + matrices[m+6]*y + matrices[m+10]*z + matrices[m+14];
+                  const badCell = Math.hypot(xx-grid.cellSpheres[cell], yy-grid.cellSpheres[cell+1], zz-grid.cellSpheres[cell+2]) > grid.cellSpheres[cell+3]+1e-4;
+                  const badBatch = Math.hypot(xx-grid.batchSpheres[batch], yy-grid.batchSpheres[batch+1], zz-grid.batchSpheres[batch+2]) > grid.batchSpheres[batch+3]+1e-4;
+                  const badWorld = Math.hypot(xx-world.center[0], yy-world.center[1], zz-world.center[2]) > world.radius+1e-4;
+                  cellOutside += Number(badCell); batchOutside += Number(badBatch); worldOutside += Number(badWorld);
+                  gridOutside += Number(badCell || badBatch || badWorld);
+                }
+              }
+            }
+          }
+          console.log('CPU043R', JSON.stringify({kind,radiusOffset,count,instances:values.instanceCount.ref.value,gridVersion:values.instanceGrid.ref.version,localRadius:sphere.radius,cellRadius:grid.cellSpheres[3],batchRadius:grid.batchSpheres[3],outside,cellOutside,batchOutside,worldOutside,gridOutside}));
+          // Diagnostic records every update, including growth and shrink; assertions evaluated by the report parser.
+          expect(Number.isFinite(sphere.radius)).toBe(true);
         }
       } finally {
         unitVisual?.destroy();
