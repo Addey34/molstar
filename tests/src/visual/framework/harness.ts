@@ -445,7 +445,42 @@ export async function renderTest(
     if (test.tiled) {
       // a copy: an image's bytes are the pass's read buffer, which the next image reads into
       const whole = new ImageData(new Uint8ClampedArray(image.data), image.width, image.height);
-      const tiled = await imagePass.getImageData(SyncRuntimeContext, imageWidth, imageHeight, undefined, test.tiled);
+      const lab = test.id.startsWith('tiles/lab045-reach-');
+      const target = lab ? await imagePass.getPixels(SyncRuntimeContext, imageWidth, imageHeight, test.tiled) : undefined;
+      const tiled = target ? new ImageData(new Uint8ClampedArray(target.data), target.width, target.height)
+        : await imagePass.getImageData(SyncRuntimeContext, imageWidth, imageHeight, undefined, test.tiled);
+      if (target) {
+        const spatial = (data: typeof target) => {
+          const buckets = [0,0,0,0,0];
+          const distances = [0,0,0,0,0];
+          let pixels = 0, max = 0;
+          for (const {inner,outer} of data.grid.tiles) {
+            for(let y=inner.y;y<inner.y+inner.height;++y) for(let x=inner.x;x<inner.x+inner.width;++x) {
+              const i=(y*whole.width+x)*4;
+              let d=0;
+              for(let c=0;c<4;++c) d=Math.max(d,Math.abs(whole.data[i+c]-data.data[i+c]));
+              max=Math.max(max,d);
+              if(d<=1) continue;
+              ++pixels;
+              const edge=(r: typeof inner) => Math.min(
+                r.x>0?x-r.x:Infinity,
+                r.y>0?y-r.y:Infinity,
+                r.x+r.width<whole.width?r.x+r.width-1-x:Infinity,
+                r.y+r.height<whole.height?r.y+r.height-1-y:Infinity);
+              const bucket=(v:number)=>v<=1?0:v<=4?1:v<=8?2:v<=16?3:4;
+              ++buckets[bucket(edge(inner))]; ++distances[bucket(edge(outer))];
+            }
+          }
+          return {pixels,max,buckets,distances,overlap:data.grid.overlap,tiles:data.grid.tiles.length,grid:data.grid.tiles};
+        };
+        const digest=async (bytes: Uint8Array | Uint8ClampedArray) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(bytes)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+        log.warnings.push('LAB tiles045g spatial '+JSON.stringify({mode:'default',...spatial(target),wholeHash:await digest(whole.data),tiledHash:await digest(target.data)}));
+        if (test.id.startsWith('tiles/lab045-reach-12-')) {
+          const wide = await imagePass.getPixels(SyncRuntimeContext, imageWidth,imageHeight,{...test.tiled,overlap:Math.floor(test.tiled.maxTargetSize*3/8)});
+          await context.graphics.waitForGpuCommandsComplete();
+          log.warnings.push('LAB tiles045g spatial '+JSON.stringify({mode:'max',...spatial(wide),wholeHash:await digest(whole.data),tiledHash:await digest(wide.data)}));
+        }
+      }
       await context.graphics.waitForGpuCommandsComplete();
       log.errors.push(...tiledImageErrors(whole, tiled, test.tiled));
       if (test.id.startsWith('tiles/lab044-isolate-') || test.id.startsWith('tiles/lab045-reach-')) {
