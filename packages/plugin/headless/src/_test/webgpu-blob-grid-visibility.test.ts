@@ -10,8 +10,7 @@ import { Frustum3D } from '@molstar/core/math/geometry/primitives/frustum3d';
 import { Sphere3D } from '@molstar/core/math/geometry/primitives/sphere3d';
 import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
 import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
-import { parsePDB } from '@molstar/io/reader/pdb/parser';
-import { trajectoryFromPDB } from '@molstar/model/formats/structure/pdb';
+import type { HeadlessPluginContext } from '@molstar/plugin-headless/context';
 import { Structure } from '@molstar/model/model/structure';
 import { UniformColorThemeProvider } from '@molstar/graphics/theme/color/uniform';
 import { PhysicalSizeThemeProvider } from '@molstar/graphics/theme/size/physical';
@@ -25,11 +24,13 @@ import { createFrame } from '@molstar/graphics/gl/renderable';
 import { createWebGPUPlugin, whenReadyWithin } from './webgpu-plugin.js';
 import { WebGPU } from './webgpu-module.js';
 
-async function fixture() {
+async function fixture(plugin: HeadlessPluginContext) {
   const atom=(i:number,x:number)=>`ATOM  ${String(i).padStart(5)}  CA  ALA A${String(i).padStart(4)}    ${x.toFixed(3).padStart(8)}   0.000   0.000  1.00  0.00           C`;
-  const parsed=await parsePDB(atom(1,0)+'\n'+atom(2,54)+'\nEND\n').run();
-  if(parsed.isError) throw new Error(parsed.message);
-  const model=(await trajectoryFromPDB(parsed.result).run()).representative;
+  await plugin.init();
+  const data = await plugin.builders.data.rawData({ data: atom(1,0)+'\n'+atom(2,54)+'\nEND\n', label: 'pair' });
+  const trajectory = await plugin.builders.structure.parseTrajectory(data, 'pdb');
+  const selected = await plugin.builders.structure.createModel(trajectory);
+  const model = selected.cell!.obj!.data;
   return Structure.instances(Structure.ofModel(model),[0,360,120,240].map(x=>Mat4.fromTranslation(Mat4(),Vec3.create(x,0,0))));
 }
 
@@ -47,7 +48,7 @@ describe.skipIf(!WebGPU.module)('CPU blob grid visibility on native WebGPU', () 
     const visual = BlobSurfaceMeshVisual(-1);
     const fresh = BlobSurfaceMeshVisual(-1);
     try {
-      const structure = await fixture(), group = structure.unitSymmetryGroups[0];
+      const structure = await fixture(plugin), group = structure.unitSymmetryGroups[0];
       expect(group.units.length).toBe(4);
       const theme = {
         color: UniformColorThemeProvider.factory({ structure }, UniformColorThemeProvider.defaultValues),
