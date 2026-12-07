@@ -1,5 +1,7 @@
 /**
- * Regression tests for blob surface render bounds.
+ * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
+ *
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { describe, expect, it } from 'vitest';
@@ -45,10 +47,19 @@ describe('blob surface visual bounds', () => {
         for (const radiusOffset of [0, 1, 0]) {
           const common = { blobSize: 60, radiusOffset, resolution: 3, adjustResolution: false, tryUseGpu: false };
           if (unitVisual) {
-            await unitVisual.createOrUpdate(ctx, theme, { ...PD.getDefaultValues(BlobSurfaceMeshParams), ...common },
-              { structure, group: structure.unitSymmetryGroups[0] });
+            await unitVisual.createOrUpdate(
+              ctx,
+              theme,
+              { ...PD.getDefaultValues(BlobSurfaceMeshParams), ...common },
+              { structure, group: structure.unitSymmetryGroups[0] },
+            );
           } else {
-            await structureVisual!.createOrUpdate(ctx, theme, { ...PD.getDefaultValues(StructureBlobSurfaceMeshParams), ...common }, structure);
+            await structureVisual!.createOrUpdate(
+              ctx,
+              theme,
+              { ...PD.getDefaultValues(StructureBlobSurfaceMeshParams), ...common },
+              structure,
+            );
           }
           const object = (unitVisual ?? structureVisual)!.renderObject!;
           expect(object.type).toBe('mesh');
@@ -61,22 +72,33 @@ describe('blob surface visual bounds', () => {
           for (let j = 0; j < 4; ++j) {
             const m = Mat4.identity();
             const angle = j * Math.PI / 3;
-            m[0] = Math.cos(angle); m[1] = Math.sin(angle);
-            m[4] = -Math.sin(angle); m[5] = Math.cos(angle);
-            m[12] = j * 7; m[13] = -j * 3; m[14] = j * 2;
+            m[0] = Math.cos(angle);
+            m[1] = Math.sin(angle);
+            m[4] = -Math.sin(angle);
+            m[5] = Math.cos(angle);
+            m[12] = j * 7;
+            m[13] = -j * 3;
+            m[14] = j * 2;
             Mat4.toArray(m, transforms, j * 16);
           }
           const combined = calculateTransformBoundingSphere(sphere, transforms, 4, 0);
           let outside = 0;
           for (let i = 0; i < count; ++i) {
-            const x = positions[3 * i], y = positions[3 * i + 1], z = positions[3 * i + 2];
-            outside += Number(Math.hypot(x - sphere.center[0], y - sphere.center[1], z - sphere.center[2]) > sphere.radius + 1e-4);
+            const x = positions[3 * i];
+            const y = positions[3 * i + 1];
+            const z = positions[3 * i + 2];
+            outside += Number(
+              Math.hypot(x - sphere.center[0], y - sphere.center[1], z - sphere.center[2]) > sphere.radius + 1e-4,
+            );
             for (let j = 0; j < 4; ++j) {
               const m = j * 16;
               const xx = transforms[m] * x + transforms[m + 4] * y + transforms[m + 12];
               const yy = transforms[m + 1] * x + transforms[m + 5] * y + transforms[m + 13];
               const zz = z + transforms[m + 14];
-              outside += Number(Math.hypot(xx - combined.center[0], yy - combined.center[1], zz - combined.center[2]) > combined.radius + 1e-4);
+              outside += Number(
+                Math.hypot(xx - combined.center[0], yy - combined.center[1], zz - combined.center[2]) >
+                  combined.radius + 1e-4,
+              );
             }
           }
           expect(outside, 'extracted vertices outside render bounds').toBe(0);
