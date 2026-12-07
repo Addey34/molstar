@@ -1,0 +1,3 @@
+# MOL-TILED-EFFECTS-044-F
+
+Parent 1f7755485ddfa35671c81205e9c7768696903f9c. 044-E WebGL2 8/8 pass; long 13299 pixels outside one level before vs 1 after. Extend fixed local down/up lattice to WGSL and use existing backend origin conversion in shared context UV transform. Retain all original eight scenarios, add eight portrait/size/guard controls. Four matrix jobs, 32 total backend cases. Preserve native diagnostics and cross-backend visual status independently. No tolerance changes. This is still experimental: odd whole-frame sampling, degenerate dimensions, multi-viewport bounds, actual device performance and native regression suite not yet qualified. No upstream writes.

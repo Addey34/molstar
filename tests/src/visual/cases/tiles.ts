@@ -260,3 +260,13 @@ for (const [w,h] of [[320,224],[319,224],[320,223],[319,223]] as const) {
     }), { size: { width: w, height: h }, tiled: { maxTargetSize: 128 } }));
   }
 }
+
+
+// Lab 044-F: independent orientation, tile limit and guard-band controls.
+for (const [w,h,limit,guard] of [[223,319,160,false],[224,320,160,false],[321,241,160,false],[319,223,160,true]] as const) {
+  for (const [name,reach] of [['short',0.02],['long',0.25]] as const) {
+    TileCases.push(tiles(`lab044-extended-${w}x${h}-${limit}-${guard?'guard':'plain'}-${name}`, pp({
+      bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach } },
+    }), { size: { width: w, height: h }, tiled: { maxTargetSize: limit }, ...(guard ? { guardBand: { name: 'auto' as const, params: {} } } : {}) }));
+  }
+}
