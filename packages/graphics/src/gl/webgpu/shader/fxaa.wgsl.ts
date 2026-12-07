@@ -2,6 +2,7 @@
  * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { quad_vert_wgsl, texture_read_bounded_wgsl } from './chunks/quad.wgsl.js';
@@ -37,6 +38,41 @@ fn rgb2luma(rgb: vec3<f32>) -> f32 {
     return sqrt(dot(rgb, vec3<f32>(0.299, 0.587, 0.114)));
 }
 
+#if defined(dLinear_tColor)
+// Evaluate bilinear filtering on integer texels, with weights in pixel coordinates.
+fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
+    let size = vec2<f32>(textureDimensions(tColor));
+    let lo = vec2<i32>(round(uObject.uBounds.xy * size));
+    let hi = vec2<i32>(round(uObject.uBounds.zw * size)) - vec2<i32>(1);
+    let q = clamp(p - vec2<f32>(0.5), vec2<f32>(lo), vec2<f32>(hi));
+    let a = vec2<i32>(floor(q));
+    let b = min(a + vec2<i32>(1), hi);
+    let f = fract(q);
+    let c00 = textureLoad(tColor, a, 0);
+    // Exact pixel centers need one load, one fractional axis needs two.
+    if (f.x == 0.0 && f.y == 0.0) {
+        return c00;
+    }
+    if (f.y == 0.0) {
+        return mix(c00, textureLoad(tColor, vec2<i32>(b.x, a.y), 0), f.x);
+    }
+    if (f.x == 0.0) {
+        return mix(c00, textureLoad(tColor, vec2<i32>(a.x, b.y), 0), f.y);
+    }
+    let c10 = textureLoad(tColor, vec2<i32>(b.x, a.y), 0);
+    let c01 = textureLoad(tColor, vec2<i32>(a.x, b.y), 0);
+    let c11 = textureLoad(tColor, b, 0);
+    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+}
+
+fn sampleLuma(uv: vec2<f32>) -> f32 {
+    return rgb2luma(readPixelColor(uv).rgb);
+}
+
+fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
+    return sampleLuma(uv + vec2<f32>(offsetX, offsetY));
+}
+#else
 fn sampleLuma(uv: vec2<f32>) -> f32 {
     return rgb2luma(read_tColor(uv).rgb);
 }
@@ -44,13 +80,19 @@ fn sampleLuma(uv: vec2<f32>) -> f32 {
 fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
     return sampleLuma(uv + uObject.uTexSizeInv * vec2<f32>(offsetX, offsetY));
 }
+#endif
 
 @fragment
 fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
+    #if defined(dLinear_tColor)
+    // Keep edge-search positions and distances in pixel space to avoid target-size-dependent rounding.
+    let coords = in.position.xy;
+    let colorCenter = readPixelColor(coords);
+    #else
     let inverseScreenSize = uObject.uTexSizeInv;
     let coords = fragmentUv(in.position, 1.0 / inverseScreenSize);
-
     let colorCenter = read_tColor(coords);
+    #endif
 
     // luma at the current fragment and its four direct neighbours
     let lumaCenter = rgb2luma(colorCenter.rgb);
@@ -89,7 +131,11 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     let isHorizontal = edgeHorizontal >= edgeVertical;
 
     // one pixel step across the edge
+    #if defined(dLinear_tColor)
+    var stepLength = 1.0;
+    #else
     var stepLength = select(inverseScreenSize.x, inverseScreenSize.y, isHorizontal);
+    #endif
 
     let luma1 = select(lumaLeft, lumaDown, isHorizontal);
     let luma2 = select(lumaRight, lumaUp, isHorizontal);
@@ -116,7 +162,11 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     // explore along the edge on both sides
+    #if defined(dLinear_tColor)
+    let offset = select(vec2<f32>(0.0, 1.0), vec2<f32>(1.0, 0.0), isHorizontal);
+    #else
     let offset = select(vec2<f32>(0.0, inverseScreenSize.y), vec2<f32>(inverseScreenSize.x, 0.0), isHorizontal);
+    #endif
     var uv1 = currentUv - offset * quality(0);
     var uv2 = currentUv + offset * quality(0);
 
@@ -183,12 +233,25 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
 
     finalOffset = max(finalOffset, subPixelOffsetFinal);
 
+    // The final displacement is on one axis, within a single pixel for valid FXAA parameters.
+    // Avoid adding a fractional weight to the absolute pixel coordinate and recovering it with fract:
+    // that rounding depends on the tile's coordinate origin.
+    #if defined(dLinear_tColor)
+    if (finalOffset >= 0.0 && finalOffset <= 1.0) {
+        let neighbor = coords + select(vec2<f32>(stepLength, 0.0), vec2<f32>(0.0, stepLength), isHorizontal);
+        return mix(colorCenter, readPixelColor(neighbor), finalOffset);
+    }
+    #endif
     var finalUv = coords;
     if (isHorizontal) {
         finalUv.y += finalOffset * stepLength;
     } else {
         finalUv.x += finalOffset * stepLength;
     }
+    #if defined(dLinear_tColor)
+    return readPixelColor(finalUv);
+    #else
     return read_tColor(finalUv);
+    #endif
 }
 `;
