@@ -1,0 +1,67 @@
+name: Candidate marking regression and source gates
+on:
+  push:
+    branches:
+      - lab/graphics-temporal-037-r6
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Differential regression
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/qualification-marking"
+          mkdir -p "$root"
+          source="packages/graphics/src/canvas3d/passes/marking.ts"
+          cp "$source" "$root/candidate.ts"
+          trap 'cp "$root/candidate.ts" "$source"' EXIT
+          for variant in original candidate; do
+            if [ "$variant" = original ]; then
+              cp research-lab/marking-original-qualification.txt "$source"
+            else
+              cp "$root/candidate.ts" "$source"
+            fi
+            set +e
+            pnpm test:unit "packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts" --mode pr --maxWorkers=1 --reporter=json --outputFile="$root/$variant.json" 2>&1 | tee "$root/$variant.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant.exit"
+            test "${statuses[1]}" = 0
+          done
+          cp "$root/candidate.ts" "$source"
+          git diff --exit-code -- "$source"
+          python3 research-lab/marking-audit-qualification.py "$root"
+      - name: Related unit tests
+        run: pnpm test:unit "packages/graphics/src/canvas3d/passes/_test" --mode pr --maxWorkers=2
+      - name: Formatting and lint on changed files
+        if: always()
+        run: |
+          set -euo pipefail
+          pnpm exec biome check "packages/graphics/src/canvas3d/passes/marking.ts" "packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts"
+          pnpm exec prettier --check ".v6/changelogs/fix-shifted-marking-depth.md"
+          node scripts/workspace/test-exports.mjs
+      - name: Graphics and dependencies typecheck
+        if: always()
+        run: pnpm exec tsc -b packages/graphics
+      - name: Preserve regression reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-marking
+          path: ${{ runner.temp }}/qualification-marking/
+          retention-days: 14
