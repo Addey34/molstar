@@ -246,7 +246,7 @@ const localEffects: PartialCanvas3DProps['postprocessing'][] = [
   { antialiasing: { name: 'fxaa', params: PD.getDefaultValues(FxaaParams) } },
   { sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) } },
 ];
-for (const mask of [0, 1, 2, 4, 8, 15]) {
+for (let mask = 0; mask < 16; ++mask) {
   const effects = Object.assign({}, ...localEffects.filter((_, i) => mask & (1 << i)));
   TileCases.push(tiles(`lab044-isolate-local-${mask}`, pp(effects), isolationFrame));
 }
