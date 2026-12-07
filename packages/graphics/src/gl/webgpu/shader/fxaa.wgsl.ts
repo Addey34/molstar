@@ -47,6 +47,16 @@ fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
     let b = min(a + vec2<i32>(1), hi);
     let f = fract(q);
     let c00 = textureLoad(tColor, a, 0);
+    // Exact pixel centers need one load, one fractional axis needs two.
+    if (f.x == 0.0 && f.y == 0.0) {
+        return c00;
+    }
+    if (f.y == 0.0) {
+        return mix(c00, textureLoad(tColor, vec2<i32>(b.x, a.y), 0), f.x);
+    }
+    if (f.x == 0.0) {
+        return mix(c00, textureLoad(tColor, vec2<i32>(a.x, b.y), 0), f.y);
+    }
     let c10 = textureLoad(tColor, vec2<i32>(b.x, a.y), 0);
     let c01 = textureLoad(tColor, vec2<i32>(a.x, b.y), 0);
     let c11 = textureLoad(tColor, b, 0);

@@ -1,0 +1,3 @@
+# MOL-TILED-LOCAL-EFFECTS-045-F
+
+Parent 5608c6eb3bbcc2d26d335f605a991c0e2cb414b0, independent of 045-E. 045-D explicit filtering reduced native failures from seven to three. Test selective loads in FXAA's explicit interpolation: one texel at exact pixel centers, two on one fractional axis, four otherwise. The 3x3 neighborhood uses integer pixel centers; the final subpixel displacement is on one axis. Retain all other arithmetic and native thresholds; compare all 12 target diagnostics against 045-D. This tests the static load-count opportunity, not actual GPU performance: divergent control flow and compiler lowering may change costs, and identical tile metrics do not prove pixel identity. No CAS modification here. No upstream writes.
