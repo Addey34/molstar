@@ -1,0 +1,80 @@
+name: Full medium lane failure differential
+on:
+  push:
+    branches:
+      - lab/full-gate-differential-medium-002
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [native-image]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.lane == 'native-image' && '22' || '24' }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.lane == 'native-image'
+        run: |
+          pnpm native:install
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+      - name: Compare original and candidates on the same runner
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/full-gate-differential"
+          mkdir -p "$root"
+          restore() { cp research-lab/full-gate-cpu-original.txt "packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts"; rm -f "packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts"; cp research-lab/full-gate-marking-original.txt "packages/graphics/src/canvas3d/passes/marking.ts"; rm -f "packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts"; }
+          trap restore EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          for label in original-a cpu marking original-b; do
+            variant="$label"
+            if [[ "$label" == original-* ]]; then variant=original; fi
+            cp research-lab/full-gate-cpu-original.txt "packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts"
+            rm -f "packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts"
+            if [ "$variant" = cpu ]; then
+              cp research-lab/full-gate-cpu-candidate.txt "packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts"
+              cp research-lab/full-gate-cpu-test.txt "packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts"
+            fi
+            cp research-lab/full-gate-marking-original.txt "packages/graphics/src/canvas3d/passes/marking.ts"
+            rm -f "packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts"
+            if [ "$variant" = marking ]; then
+              cp research-lab/full-gate-marking-candidate.txt "packages/graphics/src/canvas3d/passes/marking.ts"
+              cp research-lab/full-gate-marking-test.txt "packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts"
+            fi
+            mkdir -p "$root/$label"
+            set +e
+            if [ "$LANE" = preview-shard ]; then
+              pnpm test:unit --shard=2/4 --reporter=default --reporter=json --outputFile.json="$root/$label/report.json" 2>&1 | tee "$root/$label/run.log"
+              statuses=("${PIPESTATUS[@]}")
+            else
+              xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit --mode medium --reporter=default --reporter=json --outputFile.json="$root/$label/report.json" 2>&1 | tee "$root/$label/run.log"
+              statuses=("${PIPESTATUS[@]}")
+            fi
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$label/exit.txt"
+            test "${statuses[1]}" = 0
+          done
+          restore
+          git diff --exit-code
+          python3 research-lab/full-gate-audit-001.py "$root" "$LANE"
+      - name: Preserve differential evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-gate-${{ matrix.lane }}
+          path: ${{ runner.temp }}/full-gate-differential/
+          retention-days: 14
