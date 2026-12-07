@@ -1,0 +1,26 @@
+name: Merged mesh grid state audit 043-V
+on:
+  push:
+    branches:
+      - lab/blob-cpu-cull-grid-043-v
+permissions:
+  contents: read
+jobs:
+  state:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/mesh-grid-merged-state.test.ts --reporter=verbose
