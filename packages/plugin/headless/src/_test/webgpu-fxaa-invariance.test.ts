@@ -15,16 +15,14 @@ import { createWebGPUContext, requestWebGPUDevice } from '@molstar/graphics/gl/c
 import { WebGPU } from './webgpu-module.js';
 
 describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
-  it('draws identical pixels independently of the texture size and viewport origin', async () => {
+  for (const iterations of [6, 12, 16]) {
+  it(`draws identical pixels independently of the texture size and viewport origin (${iterations} steps)`, async () => {
     const gpu = WebGPU.module!.create([]);
     const device = await requestWebGPUDevice('default', gpu);
     if (!device) throw new Error('no WebGPU device');
     const width = 97, height = 79;
     const graphics = createWebGPUContext(device, { width: 319, height: 223 });
-    const target = graphics.createRenderTarget(width, height, 'none', 'uint8', 'nearest');
-    const input = graphics.resources.texture('image-uint8', 'rgba', 'ubyte', 'linear');
-    input.define(width, height);
-    const pass = new FxaaPass(graphics, input);
+
     const builder = new PassEffectBuilder(graphics).use(createRenderBuilder(graphics));
     const defaults = PD.getDefaultValues(FxaaParams);
     const placements = [
@@ -33,6 +31,12 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
       { w: 319, h: 223, x: 103, y: 83 },
       { w: 223, h: 319, x: 29, y: 137 },
     ];
+    const resources = placements.map(p => {
+      const input = graphics.resources.texture('image-uint8', 'rgba', 'ubyte', 'linear');
+      input.define(p.w, p.h);
+      const target = graphics.createRenderTarget(p.w, p.h, 'none', 'uint8', 'nearest');
+      return { input, target, pass: new FxaaPass(graphics, input) };
+    });
     const value = (pattern: number, x: number, y: number) => {
       switch (pattern) {
         case 0: return x > Math.floor(y * 0.8) + 2 ? 255 : 0;
@@ -50,8 +54,8 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
           array.set([v, v, v, 255], (y * p.w + x) * 4);
         }
       }
+      const { input, target, pass } = resources[placements.indexOf(p)];
       input.load({ array, width: p.w, height: p.h });
-      target.setSize(p.w, p.h);
       pass.setSize(p.w, p.h);
       pass.update(input, { ...defaults, iterations });
       for (let i = 0; i < 3; i++) {
@@ -66,8 +70,7 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
     };
     try {
       let failures = 0;
-      for (const iterations of [6, 12, 16]) {
-        for (let pattern = 0; pattern < 4; pattern++) {
+      for (let pattern = 0; pattern < 4; pattern++) {
           const a = await draw(placements[0], pattern, iterations);
           const repeat = await draw(placements[0], pattern, iterations);
           expect(repeat).toEqual(a);
@@ -84,14 +87,19 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
             console.log('FXAA045R', JSON.stringify({ pattern, iterations, placement: p, any, pixels, max }));
             failures += pixels;
           }
-        }
       }
       expect(failures).toBe(0);
     } finally {
-      pass.dispose();
-      input.destroy();
-      target.destroy();
+      await graphics.waitForGpuCommandsComplete();
+      for (const { pass, input, target } of resources) {
+        pass.dispose();
+        input.destroy();
+        target.destroy();
+      }
       graphics.destroy();
+      // Retain Dawn's GPU owner until all device work and resources are released.
+      void gpu;
     }
   }, 180_000);
+  }
 });
