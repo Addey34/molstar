@@ -21,7 +21,9 @@ import type { GraphicsContext } from '@molstar/graphics/gl/context';
 import type { TimerResult } from '@molstar/graphics/gl/timer';
 import type { WebGPUContext } from '@molstar/graphics/gl/webgpu/context';
 import { asWebGPUStorageBuffer } from '@molstar/graphics/gl/webgpu/compute';
-import type { TextureMesh } from '@molstar/graphics/geo/geometry/texture-mesh/texture-mesh';
+import { TextureMesh } from '@molstar/graphics/geo/geometry/texture-mesh/texture-mesh';
+import { createTransform } from '@molstar/graphics/geo/geometry/transform-data';
+import { Color } from '@molstar/core/util/color';
 import { openComputeBatch } from '@molstar/graphics/gl/compute/batch';
 import { getBlobShMaxDegree } from '@molstar/graphics/gl/compute/blob-surface';
 import { getScratchBuffer, releaseScratchBuffers, ScratchIdleMs } from '@molstar/graphics/gl/compute/scratch';
@@ -688,6 +690,75 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
       }
       expect(graphics.takeErrors?.()??[]).toEqual([]);
     } finally {setLabAwaitBlobBounds(false);repr.destroy();plugin.dispose();}
+  });
+
+  it('lab043o reproduces underbounds in actual texture mesh render values and instance grids', {tags:['medium']}, async () => {
+    const {plugin,graphics}=await load1cbs();
+    try {
+      const row=(i:number,x:number)=>`ATOM  ${String(i).padStart(5)}  CA  ALA A${String(i).padStart(4)}    ${x.toFixed(3).padStart(8)}   0.000   0.000  1.00  0.00           C`;
+      const input=await plugin.builders.data.rawData({data:row(1,0)+'\n'+row(2,54)+'\nEND\n',label:'pair-60'});
+      const traj=await plugin.builders.structure.parseTrajectory(input,'pdb');
+      const model=await plugin.builders.structure.createModel(traj);
+      const structure=(await plugin.builders.structure.createStructure(model)).data as Structure;
+      expect(structure.elementCount).toBe(2);
+      const unit=structure.units[0], theme={size:physicalSize(structure)} as Theme, ctx={runtime:SyncRuntimeContext,graphics};
+      let oldFailures=0;
+      for(const kind of ['unit','structure'] as const){
+        for(const offset of [0,1]){
+          const props={...PD.getDefaultValues(BlobSurfaceMeshParams),blobSize:60,radiusOffset:offset,resolution:3,adjustResolution:false,tryUseGpu:true};
+          for(const candidate of [false,true]){
+            setLabAwaitBlobBounds(candidate);
+            // Direct GPU constructors, since public visual selection intentionally uses CPU for tiny inputs.
+            const mesh=kind==='unit'?await createBlobSurfaceTextureMesh(ctx,unit,structure,theme,props):await createStructureBlobSurfaceTextureMesh(ctx,structure,theme,props);
+            try{
+              await mesh.arena.extracted;
+              const data=(await mesh.arena.read(graphics.compute!,mesh.vertexCount))!;
+              expect(data.vertexCount).toBeGreaterThan(0);
+              expect(data.foreignSlots).toBe(0);
+              if(candidate)expect(mesh.meta.labBoundsFallback).toBe(false);
+              for(const count of [1,4,16]){
+                const matrices=new Float32Array(count*16);
+                for(let j=0;j<count;++j){
+                  const m=Mat4.identity(),a=j*Math.PI/3;
+                  m[0]=Math.cos(a);m[1]=Math.sin(a);m[4]=-Math.sin(a);m[5]=Math.cos(a);
+                  m[12]=j*19;m[13]=-j*7;m[14]=j*3;
+                  Mat4.toArray(m,matrices,j*16);
+                }
+                const transform=createTransform(matrices,count,mesh.boundingSphere,32,96);
+                const values=TextureMesh.Utils.createValuesSimple(mesh,{},Color(0xdddddd),1,transform);
+                const local=values.invariantBoundingSphere.ref.value, world=values.boundingSphere.ref.value;
+                const grid=values.instanceGrid.ref.value;
+                expect(grid.cellCount).toBeGreaterThan(0);
+                expect(grid.batchCount).toBeGreaterThan(0);
+                expect(grid.cellOffsets[grid.cellCount]).toBe(count);
+                expect(grid.batchOffsets[grid.batchCount]).toBe(grid.cellCount);
+                const outside=(x:number,y:number,z:number,c:ArrayLike<number>,o:number,r:number)=>Number(Math.hypot(x-c[o],y-c[o+1],z-c[o+2])>r+1e-3);
+                let localOutside=0,worldOutside=0,cellOutside=0,batchOutside=0;
+                for(let i=0;i<data.vertexCount;++i){
+                  const x=data.vertices[4*i],y=data.vertices[4*i+1],z=data.vertices[4*i+2];
+                  localOutside+=outside(x,y,z,local.center,0,local.radius);
+                  for(let b=0;b<grid.batchCount;++b)for(let c=grid.batchOffsets[b];c<grid.batchOffsets[b+1];++c)
+                    for(let j=grid.cellOffsets[c];j<grid.cellOffsets[c+1];++j){
+                      const m=grid.cellInstance[j]*16;
+                      const xx=matrices[m]*x+matrices[m+4]*y+matrices[m+8]*z+matrices[m+12],
+                        yy=matrices[m+1]*x+matrices[m+5]*y+matrices[m+9]*z+matrices[m+13],
+                        zz=z+matrices[m+14];
+                      worldOutside+=outside(xx,yy,zz,world.center,0,world.radius);
+                      cellOutside+=outside(xx,yy,zz,grid.cellSpheres,4*c,grid.cellSpheres[4*c+3]);
+                      batchOutside+=outside(xx,yy,zz,grid.batchSpheres,4*b,grid.batchSpheres[4*b+3]);
+                    }
+                }
+                if(candidate)expect([localOutside,worldOutside,cellOutside,batchOutside]).toEqual([0,0,0,0]);
+                else oldFailures+=Number(localOutside+worldOutside+cellOutside+batchOutside>0);
+                console.log('LAB blob043o grid',JSON.stringify({kind,offset,candidate,count,vertices:data.vertexCount,cells:grid.cellCount,batches:grid.batchCount,localRadius:local.radius,worldRadius:world.radius,localOutside,worldOutside,cellOutside,batchOutside}));
+              }
+            }finally{TextureMesh.destroy(mesh);}
+          }
+        }
+      }
+      expect(oldFailures).toBeGreaterThan(0);
+      expect(graphics.takeErrors?.()??[]).toEqual([]);
+    }finally{setLabAwaitBlobBounds(false);plugin.dispose();}
   });
 
   // a change of `blobSize` from the grid its last field reached (grown by the blobs' reach), not the first, padded one:
