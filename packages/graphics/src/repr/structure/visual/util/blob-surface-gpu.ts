@@ -358,7 +358,7 @@ function isWithin(beg: Vec3, end: Vec3, dim: Vec3) {
 type Grid = ReturnType<typeof getGrid>;
 
 /** Where a surface's last extraction laid out its grid: its vertices' box */
-type Holder = { mesh?: TextureMesh; vertexBox?: Box3D; labFieldBox?: Box3D };
+type Holder = { mesh?: TextureMesh; vertexBox?: Box3D; labFieldBox?: Box3D; labRadiusCenter: Vec3; labRadiusSquared?: number };
 
 /** A surface's extraction, alone or in a batch's stack (`extractStacked`) */
 interface BlobSurfaceRequest {
@@ -478,7 +478,7 @@ async function extractStacked(
     holder.vertexBox = TextureMesh.getGridVertexBox(dim, transform);
     // extracted again: its vertices in this grid
     if (holder.mesh) holder.mesh.meta.vertexBox = holder.vertexBox;
-    return { segment: k, gridDim: dim, origin: Vec3.create(0, 0, fieldSegments[k].originZ), transform, target };
+    return { segment: k, gridDim: dim, origin: Vec3.create(0, 0, fieldSegments[k].originZ), transform, target, labRadiusCenter: holder.labRadiusCenter };
   });
   const input = {
     kind: 'bricks',
@@ -526,7 +526,11 @@ async function extractStacked(
       }
       return kept === marked && isWithin(beg, end, dim);
     });
-    const count = Promise.all([e.count, complete]).then(([c, done]) => (done ? c : { ...c, inputIncomplete: true }));
+    const count = Promise.all([e.count, complete]).then(([c, done]) => {
+      holder.labRadiusSquared=c.labRadiusSquared;
+      if(holder.mesh) holder.mesh.meta.labRadiusSquared=holder.labRadiusSquared;
+      return done ? c : {...c,inputIncomplete:true};
+    });
     return { ...e, count };
   });
 }
@@ -663,7 +667,7 @@ async function computeSurface(
   await compute.prepareKernels(BlobSurfaceGpuKernels);
   const s = getShared(compute);
   const key = (textureMesh?.meta as BlobSurfaceMeta | undefined)?.blobKey ?? {};
-  const holder: Holder = {};
+  const holder: Holder = {labRadiusCenter:Vec3.clone(boundingSphere.center)};
 
   const extract = async (target: IsosurfaceTarget): Promise<ArenaExtractionResult | undefined> => {
     const { ticket } = batch;
@@ -687,6 +691,7 @@ async function computeSurface(
   (mesh.meta as BlobSurfaceMeta).blobKey = key;
   mesh.meta.vertexBox = holder.vertexBox;
   mesh.meta.labFieldBox = holder.labFieldBox;
+  mesh.meta.labRadiusSquared = holder.labRadiusSquared;
   return mesh;
 }
 

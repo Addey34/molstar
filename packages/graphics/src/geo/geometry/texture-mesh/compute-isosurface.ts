@@ -100,6 +100,7 @@ export interface IsosurfaceSegmentTarget {
   readonly origin: Vec3;
   readonly transform: Mat4;
   readonly target: IsosurfaceTarget;
+  readonly labRadiusCenter?: Vec3;
 }
 
 /**
@@ -116,7 +117,8 @@ export function extractIsosurfaces(
   units: readonly IsosurfaceSegmentTarget[],
   records?: { readonly buffer: StorageBuffer; readonly stride: number },
 ): Promise<ArenaExtractionResult[]> {
-  const items = units.map(({ segment, gridDim, origin, transform, target }) => ({
+  const items = units.map(({ segment, gridDim, origin, transform, target, labRadiusCenter }) => ({
+    labRadiusCenter,
     segment,
     gridDim,
     origin,

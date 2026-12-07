@@ -7,7 +7,8 @@
 import { Box3D } from '@molstar/core/math/geometry';
 import { Mat3, Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
 import { ValueCell } from '@molstar/core/util';
-import type { ComputeContext, ComputeKernel, DrawIndirect, StorageBuffer } from '../../compute.js';
+import { KernelCode, StorageBufferSpec, type ComputeContext, type ComputeKernel, type DrawIndirect, type StorageBuffer } from '../../compute.js';
+import { UniformSpec } from '../../renderable/schema.js';
 import { KeptKernels } from '../kept-kernels.js';
 import { createRangeAllocator, type RangeAllocator } from '../../range-allocator.js';
 import { getScratchBuffer } from '../scratch.js';
@@ -68,6 +69,54 @@ import type { GraphicsTimer } from '../../timer.js';
  * the device's memory checked before any command uses it); a surface that did not get all its pages is extracted again
  * with its count.
  */
+
+
+// Lab-only optional reduction, recorded after emission and before the existing count readback.
+const LabRadiusCode = KernelCode('lab-arena-radius-043-l', [64], { wgsl: /* wgsl */ `
+var<workgroup> maxima: array<f32,64>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation_index) lane: u32,
+        @builtin(num_workgroups) groups: vec3<u32>) {
+  let base=u32(uParams.uTableBase);
+  let count=table[base+3u];
+  let minP=vec3<f32>(bitcast<f32>(table[base+4u]),bitcast<f32>(table[base+5u]),bitcast<f32>(table[base+6u]));
+  let step=vec3<f32>(bitcast<f32>(table[base+7u]),bitcast<f32>(table[base+8u]),bitcast<f32>(table[base+9u]));
+  let first=table[base+11u]*3u;
+  var m=0.0;
+  for(var j=id.x;j<count;j+=groups.x*64u) {
+    let v=triangles[first+j]*3u;
+    let a=vertices[v]; let b=vertices[v+1u];
+    let q=vec3<f32>(f32(a&65535u),f32(a>>16u),f32(b&65535u));
+    let delta=minP+q*step-uParams.uCenter;
+    m=max(m,dot(delta,delta));
+  }
+  maxima[lane]=m;
+  workgroupBarrier();
+  for(var stride=32u;stride>0u;stride>>=1u) {
+    if(lane<stride) { maxima[lane]=max(maxima[lane],maxima[lane+stride]); }
+    workgroupBarrier();
+  }
+  if(lane==0u) { atomicMax(&result[u32(uParams.uOutputIndex)],bitcast<u32>(maxima[0])); }
+}
+` });
+const LabRadiusSchema = {
+  uTableBase: UniformSpec('i'), uOutputIndex: UniformSpec('i'), uCenter: UniformSpec('v3'),
+  table: StorageBufferSpec('u32','read'), vertices: StorageBufferSpec('u32','read'),
+  triangles: StorageBufferSpec('u32','read'), result: StorageBufferSpec('atomic<u32>','read-write'),
+};
+function recordLabRadius(compute: ComputeContext, placed: PlacedSurface, center: Vec3, result: StorageBuffer, index: number) {
+  const { surface, arena, primitive } = placed;
+  if (primitive !== 'triangles') throw new Error('lab radius supports triangles only');
+  const k = compute.createKernel(LabRadiusCode, LabRadiusSchema, {
+    uTableBase: ValueCell.create(surface.tableBase), uOutputIndex: ValueCell.create(index), uCenter: ValueCell.create(center),
+    table: ValueCell.create(arena.tables.ref.value), vertices: ValueCell.create(arena.vertices.ref.value),
+    triangles: ValueCell.create(arena.triangles.ref.value), result: ValueCell.create(result),
+  });
+  compute.beginComputePass({label:'lab arena radius'});
+  k.dispatch(Math.max(1,Math.min(1024,Math.ceil(surface.triangleCapacity*3/64))));
+  compute.endComputePass();
+  k.destroy();
+}
 
 const TableHeader = IsosurfaceTableHeader;
 /** Most steps of a quantized position (16 bits per axis), see `iso_vertex_wgsl` */
@@ -974,6 +1023,7 @@ export interface ArenaExtractionCount {
   readonly arenaFull: boolean;
   /** the input was incomplete (e.g. a field short of its storage, which knows the size it needs now): extract again */
   readonly inputIncomplete?: boolean;
+  readonly labRadiusSquared?: number;
 }
 
 export interface ArenaExtractionResult {
@@ -1212,6 +1262,7 @@ function recordExtraction(
   invert: boolean,
   timer: GraphicsTimer | undefined,
   alsoRead: { readonly buffer: StorageBuffer; readonly byteLength: number; readonly byteOffset?: number } | undefined,
+  labRadiusCenter?: Vec3,
 ): ArenaExtractionResult {
   const { surface, arena, primitive } = placed;
   const { pageShift } = arena;
@@ -1327,16 +1378,24 @@ function recordExtraction(
 
   // the table's header, the arena's free count and `alsoRead` in one read (a staging buffer, a submission and a map
   // each: most of a small surface's cost beside its kernels, a structure of many units)
+  const radiusBytes = labRadiusCenter ? 4 : 0;
+  const radius = labRadiusCenter ? getScratchBuffer(compute,'lab arena radius single',4) : undefined;
+  if (radius && labRadiusCenter) {
+    radius.clear(0,4);
+    recordLabRadius(compute,placed,labRadiusCenter,radius,0);
+  }
   const countBytes = (TableHeader + 1) * 4;
   const alsoBytes = alsoRead ? Math.ceil(alsoRead.byteLength / 4) * 4 : 0;
-  const counts = getScratchBuffer(compute, 'mc arena counts', countBytes + alsoBytes);
+  const counts = getScratchBuffer(compute, 'mc arena counts', countBytes + alsoBytes + radiusBytes);
   table.copyTo(counts, tableBase * 4, 0, TableHeader * 4);
   arena.free.copyTo(counts, 0, TableHeader * 4, 4);
   if (alsoRead) alsoRead.buffer.copyTo(counts, alsoRead.byteOffset ?? 0, countBytes, alsoBytes);
-  const countsRead = counts.readAsync(0, countBytes + alsoBytes);
-  const count = countsRead.then((data) =>
-    readExtractionCount(placed, new Uint32Array(data, 0, TableHeader), new Uint32Array(data, TableHeader * 4, 1)[0]),
-  );
+  if (radius) radius.copyTo(counts,0,countBytes+alsoBytes,4);
+  const countsRead = counts.readAsync(0, countBytes + alsoBytes + radiusBytes);
+  const count = countsRead.then((data) => {
+    const c=readExtractionCount(placed, new Uint32Array(data, 0, TableHeader), new Uint32Array(data, TableHeader * 4, 1)[0]);
+    return radius ? {...c,labRadiusSquared:new Float32Array(data,countBytes+alsoBytes,1)[0]} : c;
+  });
   const also = alsoRead && countsRead.then((data) => data.slice(countBytes, countBytes + alsoRead.byteLength));
   return { surface, drawIndirect: { buffer: drawArgs, byteOffset: 0 }, count, alsoRead: also };
 }
@@ -1353,6 +1412,7 @@ export interface ArenaSegmentExtraction {
   readonly surface?: ArenaAllocation;
   readonly estimate?: IsosurfaceEstimate;
   readonly reservation?: VertexArenaReservation;
+  readonly labRadiusCenter?: Vec3;
 }
 
 type SegmentsInput = Extract<IsosurfaceInput, { kind: 'bricks' }> & {
@@ -1419,7 +1479,7 @@ export async function extractArenaIsosurfaces(
         byteLength: records.stride,
         byteOffset: records.stride * segment,
       };
-      results[i] = recordExtraction(compute, placed[i], alone, gridDim, isoValue, transform, invert, timer, alsoRead);
+      results[i] = recordExtraction(compute, placed[i], alone, gridDim, isoValue, transform, invert, timer, alsoRead, items[i].labRadiusCenter);
       continue;
     }
     const recorded = recordSegments(
@@ -1589,18 +1649,31 @@ function recordSegments(
   // the records, the arena's free count and `records` in one read
   const recordBytes = count * S.outWords * 4;
   const recordsBytes = records ? count * records.stride : 0;
-  const read = getScratchBuffer(compute, 'mc arena segment counts', recordBytes + 4 + recordsBytes);
+  const radiusBytes = items.some(item=>item.labRadiusCenter) ? items.length*4 : 0;
+  const radius = radiusBytes ? getScratchBuffer(compute,'lab arena radius batch',radiusBytes) : undefined;
+  if (radius) {
+    radius.clear(0,radiusBytes);
+    for(let k=0;k<items.length;++k) {
+      const center=items[k].labRadiusCenter;
+      if(center) recordLabRadius(compute,placed[k],center,radius,k);
+    }
+  }
+  const read = getScratchBuffer(compute, 'mc arena segment counts', recordBytes + 4 + recordsBytes + radiusBytes);
   table.copyTo(read, out * 4, 0, recordBytes);
   arena.free.copyTo(read, 0, recordBytes, 4);
   if (records) records.buffer.copyTo(read, 0, recordBytes + 4, recordsBytes);
-  const counts = read.readAsync(0, recordBytes + 4 + recordsBytes);
+  if(radius) radius.copyTo(read,0,recordBytes+4+recordsBytes,radiusBytes);
+  const counts = read.readAsync(0, recordBytes + 4 + recordsBytes + radiusBytes);
   // freed after the commands recorded with it: a later range there written in command order
   arena.tableRanges.free(base, words);
 
   return items.map(({ segment }, k) => {
     const header = counts.then((data) => new Uint32Array(data, segment * S.outWords * 4, TableHeader));
     const free = counts.then((data) => new Uint32Array(data, recordBytes, 1)[0]);
-    const count = Promise.all([header, free]).then(([h, f]) => readExtractionCount(placed[k], h, f));
+    const count = Promise.all([header, free, counts]).then(([h, f, data]) => {
+      const c=readExtractionCount(placed[k], h, f);
+      return items[k].labRadiusCenter ? {...c,labRadiusSquared:new Float32Array(data,recordBytes+4+recordsBytes+k*4,1)[0]} : c;
+    });
     const alsoRead =
       records &&
       counts.then((data) =>

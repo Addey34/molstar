@@ -273,6 +273,12 @@ async function measure(
   let ungrouped = 0;
   let outsideSphere = 0;
   const sphere = mesh.boundingSphere;
+  // Existing native cases include batched units; independently compare the integrated radius.
+  let labReference=0;
+  for(let j=0;j<gpu.vertexCount;++j) labReference=Math.max(labReference,Math.hypot(gpu.vertices[j*4]-sphere.center[0],gpu.vertices[j*4+1]-sphere.center[1],gpu.vertices[j*4+2]-sphere.center[2]));
+  const labIntegrated=Math.sqrt(mesh.meta.labRadiusSquared as number);
+  expect(Number.isFinite(labIntegrated)).toBe(true);
+  expect(Math.abs(labIntegrated-labReference)).toBeLessThanOrEqual(1e-3);
   const expected = getBlobSurfaceBoundingSphere(Sphere3D(), boundary, cpu.maxAtomRadius, props, cpu.resolution);
   const sphereOff = Math.max(
     Math.abs(sphere.radius - expected.radius),
@@ -825,6 +831,10 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
                 fixedRadius = Math.max(fixedRadius, Math.hypot(gpu.vertices[4*i]-fixedCenter[0],gpu.vertices[4*i+1]-fixedCenter[1],gpu.vertices[4*i+2]-fixedCenter[2]));
               }
               const gpuRadius = await labReduceRadius(graphics,gpuMesh,fixedCenter,gpu.vertexCount);
+              const integrated = Math.sqrt(gpuMesh.meta.labRadiusSquared as number);
+              expect(Number.isFinite(integrated)).toBe(true);
+              expect(Math.abs(integrated-fixedRadius)).toBeLessThanOrEqual(1e-3);
+              console.log('LAB blob043l integrated',JSON.stringify({fixture,kind,radiusOffset,vertices:gpu.vertexCount,integrated,standalone:gpuRadius,reference:fixedRadius,error:Math.abs(integrated-fixedRadius)}));
               expect(Number.isFinite(gpuRadius)).toBe(true);
               const error = Math.abs(gpuRadius-fixedRadius);
               expect(error).toBeLessThanOrEqual(1e-3);
