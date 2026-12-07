@@ -2,7 +2,7 @@ name: Lab blob bounds 043-D R2
 on:
   push:
     branches:
-      - lab/blob-bounds-043-d-r2-r2
+      - lab/blob-bounds-043-d-r2
 permissions:
   contents: read
 concurrency:
@@ -44,10 +44,10 @@ jobs:
           mkdir -p "$root"
           xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-blob-surface.test.ts --mode pr --maxWorkers=1 --reporter=verbose --testTimeout=180000 --hookTimeout=180000 2>&1 | tee "$root/run.log"
           python3 research-lab/blob-audit-043-d-r2.py "$root"
-      - name: Preserve texture accounting evidence
+      - name: Preserve bounds evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: blob-bounds-043-b
+          name: blob-bounds-043-d-r2
           path: ${{ runner.temp }}/blob-043-d-r2/
           retention-days: 14
