@@ -661,7 +661,7 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
             expect(structure.elementCount).toBe(2);
           }
           const props = defaults({
-            blobSize, adjustResolution: false, resolution: 0.5,
+            blobSize, adjustResolution: false, resolution: blobSize === 60 ? 3 : blobSize === 30 ? 1.5 : 0.5,
             blobMethod: method === 'grid' ? { name: 'grid', params: {} } : { name: 'clustering', params: { iterations: 1 } },
           });
           const size = physicalSize(structure);
@@ -708,7 +708,7 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
           expect(gpu.foreignSlots).toBe(0);
           expect(graphics.takeErrors?.() ?? []).toEqual([]);
           console.log('LAB blob043b row', JSON.stringify({
-            label, method, atoms: structure.elementCount, heuristic: sphere.radius,
+            label, method, resolution: props.resolution, atoms: structure.elementCount, heuristic: sphere.radius,
             gpuVertices: gpu.vertexCount, cpuVertices: cm.vertexCount,
             gpu: g, cpu: b, boxRadius, cpuExpanded: Math.max(sphere.radius, b.radius),
             boxExpanded: Math.max(sphere.radius, boxRadius),
