@@ -227,3 +227,26 @@ for (const [orientation, width, height, maxTargetSize] of [
     }), { ...common, guardBand: { name: 'auto', params: {} } }),
   );
 }
+
+
+// Lab 044-B: hold geometry, dimensions, tile size and camera fixed while varying effects.
+const isolationFrame = { size: { width: 319, height: 223 }, tiled: { maxTargetSize: 128 } };
+const contextEffects: PartialCanvas3DProps['postprocessing'][] = [
+  { occlusion: { name: 'on', params: { ...ssao, multiScale: { name: 'on', params: PD.getDefaultValues(SsaoMultiScaleParams) } } } },
+  { bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach: 0.25 } } },
+  { antialiasing: { name: 'smaa', params: PD.getDefaultValues(SmaaParams) } },
+];
+for (let mask = 0; mask < 8; ++mask) {
+  const effects = Object.assign({}, ...contextEffects.filter((_, i) => mask & (1 << i)));
+  TileCases.push(tiles(`lab044-isolate-context-${mask}`, pp(effects), isolationFrame));
+}
+const localEffects: PartialCanvas3DProps['postprocessing'][] = [
+  { occlusion: { name: 'on', params: { ...ssao, distance: 2, blurReach: 0.016, resolutionScale: 0.25 } } },
+  { outline: { name: 'on', params: PD.getDefaultValues(OutlineParams) } },
+  { antialiasing: { name: 'fxaa', params: PD.getDefaultValues(FxaaParams) } },
+  { sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) } },
+];
+for (const mask of [0, 1, 2, 4, 8, 15]) {
+  const effects = Object.assign({}, ...localEffects.filter((_, i) => mask & (1 << i)));
+  TileCases.push(tiles(`lab044-isolate-local-${mask}`, pp(effects), isolationFrame));
+}
