@@ -1,0 +1,65 @@
+name: Element sphere mesh grid audit 043-Z
+on:
+  push:
+    branches:
+      - lab/blob-cpu-cull-grid-043-z
+permissions:
+  contents: read
+jobs:
+  center:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/element043z"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in blob-only combined; do
+            restore
+            if [[ "$variant" == blob-only ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "$code" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("blob-only","combined"):
+              rows=[json.loads(l.split("CPU043Z ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "CPU043Z {" in l]
+              print("CPU043Z summary",variant,json.dumps(rows))
+              if variant=="blob-only":
+                  assert {(r["moved"],r["offset"]) for r in rows if r["outside"]>0 and r["radius"]>r["initialRadius"]+1}=={(False,10),(True,10)}
+                  assert (root/f"{variant}.exit").read_text().strip()=="1"
+              else:
+                  assert len(rows)==10 and all(r["outside"]==0 for r in rows) and {(r["moved"],r["offset"]) for r in rows if r["offset"]==10 and r["changed"]}=={(False,10),(True,10)}
+                  assert (root/f"{variant}.exit").read_text().strip()=="0"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: element-sphere-043-z
+          path: ${{ runner.temp }}/element043z/
+          retention-days: 14
