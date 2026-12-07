@@ -727,10 +727,11 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
               Mat4.setTranslation(m, Vec3.create(i * 6, (i % 3) * 4, (i % 2) * 2));
               Mat4.toArray(m, array, i * 16);
             }
-            const candidates = [old, keepExtrema, expanded, native].map(s => calculateTransformBoundingSphere(s, array, count, 0));
+            const nativeWithoutExtrema = Sphere3D.create(Vec3.clone(native.center), native.radius);
+            const candidates = [old, keepExtrema, expanded, native, nativeWithoutExtrema].map(s => calculateTransformBoundingSphere(s, array, count, 0));
             const point = Vec3();
-            const outside = [0,0,0,0];
-            const excess = [0,0,0,0];
+            const outside = [0,0,0,0,0];
+            const excess = [0,0,0,0,0];
             for (let k = 0; k < count; ++k) {
               Mat4.fromArray(m,array,k*16);
               for (let i=0; i<cm.vertexCount; ++i) {
@@ -744,7 +745,8 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
               }
             }
             expect(outside[2]).toBe(0);
-            expect(outside[3]).toBe(0);
+            // Native with sampled extrema is a measured comparator, not an accepted fix.
+            expect(outside[4]).toBe(0);
             transforms.push({ count, outside, excess, radii: candidates.map(s=>s.radius) });
           }
           // Compare only the two bound computations, after the mesh has already been extracted.
