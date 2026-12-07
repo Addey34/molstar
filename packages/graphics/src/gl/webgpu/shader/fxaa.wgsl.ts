@@ -38,19 +38,19 @@ fn rgb2luma(rgb: vec3<f32>) -> f32 {
 }
 
 fn sampleLuma(uv: vec2<f32>) -> f32 {
-    return rgb2luma(read_tColor(uv).rgb);
+    return rgb2luma(read_tColor(uv * uObject.uTexSizeInv).rgb);
 }
 
 fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
-    return sampleLuma(uv + uObject.uTexSizeInv * vec2<f32>(offsetX, offsetY));
+    return sampleLuma(uv + vec2<f32>(offsetX, offsetY));
 }
 
 @fragment
 fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
-    let inverseScreenSize = uObject.uTexSizeInv;
-    let coords = fragmentUv(in.position, 1.0 / inverseScreenSize);
+    // Lab: keep edge-search positions and distances in pixel space.
+    let coords = in.position.xy;
 
-    let colorCenter = read_tColor(coords);
+    let colorCenter = read_tColor(coords * uObject.uTexSizeInv);
 
     // luma at the current fragment and its four direct neighbours
     let lumaCenter = rgb2luma(colorCenter.rgb);
@@ -89,7 +89,7 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     let isHorizontal = edgeHorizontal >= edgeVertical;
 
     // one pixel step across the edge
-    var stepLength = select(inverseScreenSize.x, inverseScreenSize.y, isHorizontal);
+    var stepLength = 1.0;
 
     let luma1 = select(lumaLeft, lumaDown, isHorizontal);
     let luma2 = select(lumaRight, lumaUp, isHorizontal);
@@ -116,7 +116,7 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     // explore along the edge on both sides
-    let offset = select(vec2<f32>(0.0, inverseScreenSize.y), vec2<f32>(inverseScreenSize.x, 0.0), isHorizontal);
+    let offset = select(vec2<f32>(0.0, 1.0), vec2<f32>(1.0, 0.0), isHorizontal);
     var uv1 = currentUv - offset * quality(0);
     var uv2 = currentUv + offset * quality(0);
 
@@ -189,6 +189,6 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     } else {
         finalUv.x += finalOffset * stepLength;
     }
-    return read_tColor(finalUv);
+    return read_tColor(finalUv * uObject.uTexSizeInv);
 }
 `;
