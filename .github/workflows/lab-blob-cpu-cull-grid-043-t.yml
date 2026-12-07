@@ -1,0 +1,64 @@
+name: CPU blob culling grid audit 043-T
+on:
+  push:
+    branches:
+      - lab/blob-cpu-cull-grid-043-t
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Audit the actual render object's local, world, cell and batch bounds
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/cpu-bounds"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          grid=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src" "$grid"; }
+          trap restore EXIT
+          for variant in original blob-only grid-only combined; do
+            restore
+            if [[ "$variant" == original || "$variant" == grid-only ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            if [[ "$variant" == original || "$variant" == blob-only ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$grid"
+            fi
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts --mode pr --reporter=verbose 2>&1 | tee "$root/$variant.log"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","blob-only","grid-only","combined"):
+              rows=[json.loads(l.split("CPU043R ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "CPU043R {" in l]
+              assert len(rows)==6,(variant,len(rows))
+              assert {(r["kind"],r["radiusOffset"]) for r in rows}=={(k,o) for k in ("unit","structure") for o in (0,10)}
+              print("CPU043R summary",variant,json.dumps(rows))
+              if variant=="combined":
+                  assert all(r["outside"]==0 and r["gridOutside"]==0 and r["worldOutside"]==0 for r in rows), rows
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-cull-grid-043-t
+          path: ${{ runner.temp }}/cpu-bounds/
+          retention-days: 14
