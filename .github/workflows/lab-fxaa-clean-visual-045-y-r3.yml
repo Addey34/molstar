@@ -1,0 +1,93 @@
+name: Exact clean FXAA visual regression 045-Y R3
+on:
+  push:
+    branches:
+      - lab/fxaa-clean-visual-045-y-r3
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+      - name: Run actual contribution case without relaxing thresholds
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa045y"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            mkdir -p "$root/$variant"
+            set +e
+            pnpm test:visual --filter "tiles/fxaa/sharpening-odd-size" --profiles webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --stall 180 --budget 600 --timing 2>&1 | tee "$root/$variant/run.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant/exit.txt"
+          done
+          restore
+          git diff --exit-code
+          /usr/bin/python3 - "$root" <<'PY'
+          import json,re,sys
+          from pathlib import Path
+          from PIL import Image
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("original-a","candidate","original-b"):
+              rows=[json.loads(l.split("FXAA045Y row ",1)[1]) for l in (root/variant/"run.log").read_text().splitlines() if "FXAA045Y row {" in l]
+              assert len(rows)==1,(variant,len(rows))
+              r=rows[0]
+              assert r["id"]=="tiles/fxaa/sharpening-odd-size" and r["profile"]=="webgpu"
+              markers=[w.split("FXAA045Y ",1)[1] for w in r.get("warnings",[]) if w.startswith("[target] FXAA045Y ")]
+              assert len(markers)==1,(variant,markers)
+              d=json.loads(markers[0])
+              assert (d["width"],d["height"])==(319,223)
+              n=seam=0
+              for line in d["diagnostic"]:
+                  m=re.fullmatch(r"tiled: (\d+) pixels more than a level off the whole image \(max (\d+)\)",line)
+                  s=re.fullmatch(r"tiled: a seam, (\d+) pixels off on one row or column",line)
+                  assert m or s,line
+                  if m:n=int(m.group(1))
+                  if s:seam=int(s.group(1))
+              code=(root/variant/"exit.txt").read_text().strip()
+              data[variant]={"pixels":n,"line":seam,"native_pass":n<=319*223*.001 and seam<=4,"status":r["status"],"errors":r.get("errors",[]),"exit":code}
+              print("FXAA045Y summary",variant,json.dumps(data[variant]))
+          def image(v,kind):
+              p=root/v/"images"/"webgpu"/("tiles.fxaa.sharpening-odd-size."+kind+".png")
+              with Image.open(p) as im:return im.convert("RGBA").tobytes()
+          assert image("original-a","target")==image("original-b","target")
+          assert data["original-a"]==data["original-b"]
+          assert not data["original-a"]["native_pass"]
+          assert data["candidate"]["native_pass"]
+          assert data["candidate"]["status"]=="pass" and data["candidate"]["exit"]=="0",(data["candidate"])
+          print("FXAA045Y native differential verified; overall status",data["candidate"]["status"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxaa-clean-visual-045-y
+          path: ${{ runner.temp }}/fxaa045y/
+          retention-days: 14
