@@ -340,8 +340,11 @@ export function updateUnitsValues<P extends StructureParams & Geometry.Params<G>
 
   // Geometry-only mesh updates can change the sphere used to build the instance grid.
   // Keep the existing instance transforms (including extra transforms) when rebuilding it.
-  if (!updateState.updateMatrix && newGeometry?.kind === 'mesh' &&
-      !Sphere3D.exactEquals(newGeometry.boundingSphere, values.invariantBoundingSphere.ref.value)) {
+  if (
+    !updateState.updateMatrix &&
+    newGeometry?.kind === 'mesh' &&
+    !Sphere3D.exactEquals(newGeometry.boundingSphere, values.invariantBoundingSphere.ref.value)
+  ) {
     updateTransformData(values, newGeometry.boundingSphere, newProps.cellSize, newProps.batchSize);
     if ('lodLevels' in values) ValueCell.update(values.lodLevels, values.lodLevels.ref.value);
   }
