@@ -1,0 +1,3 @@
+# MOL-TILED-LOCAL-EFFECTS-045-E
+
+Parent 5608c6eb3bbcc2d26d335f605a991c0e2cb414b0. 045-D explicit FXAA bilinear interpolation: 9/12 native tile comparisons pass (previously 5/12); four FXAA+outline cases have zero pixels beyond one level; remaining three failures involve CAS. CAS reads pixel centers only, but converts them to normalized coordinates in fsrRcasLoad. Replace only this read by an integer texel load with viewport bounds, retaining the already-qualified diagnostic FXAA intervention, all CAS arithmetic, and the same 12-case matrix. CAS uses one load per sample, not four. The FXAA intervention still has additional cost; cross-backend visual discrepancies remain separate. No thresholds changed; no upstream writes.

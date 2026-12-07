@@ -18,7 +18,11 @@ const FsrRcasLimit = 0.25 - (1.0 / 16.0);
 
 /** pixel \`p\` (top-left origin), at its center */
 fn fsrRcasLoad(p: vec2<f32>) -> vec4<f32> {
-    return read_tColor(p * uObject.uTexSizeInv);
+    // RCAS reads pixel centers only; avoid normalized-coordinate filtering.
+    let size = vec2<f32>(textureDimensions(tColor));
+    let lo = vec2<i32>(round(uObject.uBounds.xy * size));
+    let hi = vec2<i32>(round(uObject.uBounds.zw * size)) - vec2<i32>(1);
+    return textureLoad(tColor, clamp(vec2<i32>(floor(p)), lo, hi), 0);
 }
 
 fn fsrRcas(sp: vec2<f32>, con: f32) -> vec3<f32> {
