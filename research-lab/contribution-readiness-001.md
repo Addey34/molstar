@@ -51,3 +51,17 @@ Reference upstream commit: `a1748dced5c8643b5d4f22285d1543de0ba35408`. All candi
 ## Release gate
 
 No candidate is marked READY_FOR_UPSTREAM yet. Freeze new exploration by default. Complete the remaining readiness gates, minimize tests and changes, rebase only with explicit verification of current upstream after the maintainer response. Keep proofs linked and distinguish native consistency from cross-backend parity. Do not equate passing a diagnostic audit with global green CI. No publication before the owner's authorization and contributor-process clarification.
+
+
+## Full repository qualification checkpoint — 2026-12-07
+
+Upstream master was checked again and still points to a1748dced5c8643b5d4f22285d1543de0ba35408. Its official [Build run](https://github.com/molstar/molstar/actions/runs/47741072545) completed with all nine jobs green. No rebase necessary at this checkpoint. Issue #2090 still has only the owner's existing comment.
+
+Two independent fork-only lab branches reproduce the upstream node.yml Build jobs, with a branch-specific push trigger, read-only contents permission and checkout without persisted credentials. Each branch adds exactly one workflow file to its candidate, verified by comparison; candidate branches are unchanged.
+
+| Candidate | Exact source head | Qualification commit | Run |
+| --- | --- | --- | --- |
+| CPU blob bounds | `36fd6caaaca5012f6a99d7d0ed41a419b2b65a49` | `fc1f9479defd384ef125d328363021260e94636d` | [47764083575](https://github.com/Addey34/molstar/actions/runs/47764083575) |
+| Temporal marking | `6cbf0cfb6944819108aa29a2fe814e743738e369` | `67222f17b2ebdf925d2ed9dd5ccc2df4ec54d9f8` | [47764099289](https://github.com/Addey34/molstar/actions/runs/47764099289) |
+
+Nine jobs each: global style and lint, four quick shards, medium native GL, Dawn WebGPU, full declarations, build including applications/distribution and package checks. No change to existing test commands or gates. This is the official Build suite, not the separate nightly heavy and visual-smoke suites. Both campaigns were launched and results are pending at this checkpoint. Do not mark the candidates globally qualified before all required jobs complete successfully. No new research campaigns until results are evaluated. Publication remains blocked pending maintainer response and owner authorization.
