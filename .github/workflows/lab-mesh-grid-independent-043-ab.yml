@@ -1,0 +1,82 @@
+name: Independent mesh grid qualification 043-AB
+on:
+  push:
+    branches:
+      - lab/mesh-grid-independent-043-ab
+permissions:
+  contents: read
+jobs:
+  qualification:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require independent original failure and candidate success
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mesh043ab"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          git diff --exit-code a1748dced5c8643b5d4f22285d1543de0ba35408 HEAD -- packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          for variant in original candidate; do
+            restore
+            if [[ "$variant" == original ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "$code" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","candidate"):
+              rows=[json.loads(l.split("CPU043Z ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "CPU043Z {" in l]
+              print("CPU043AB",variant,json.dumps(rows))
+              if variant=="original":
+                  assert {(r["moved"],r["offset"]) for r in rows if r["outside"]==68}=={(False,10),(True,10)}
+                  assert (root/f"{variant}.exit").read_text().strip()=="1"
+              else:
+                  assert len(rows)==10 and all(r["outside"]==0 for r in rows)
+                  assert {(r["moved"],r["offset"]) for r in rows if r["changed"]}=={(False,10),(True,10)}
+                  assert (root/f"{variant}.exit").read_text().strip()=="0"
+          PY
+      - name: Related unit and production type tests
+        run: |
+          pnpm test:unit packages/graphics/src/repr/structure/_test/units-merged-visual.test.ts packages/graphics/src/repr/structure/_test/units-transform.test.ts packages/graphics/src/repr/_test/mark-instances.test.ts packages/graphics/src/repr/_test/set-transform.test.ts packages/graphics/src/geo/geometry/_test/transform-data.test.ts packages/core/src/math/geometry/_test/instance-grid.test.ts --reporter=verbose
+          pnpm exec tsc -b packages/graphics
+      - name: Formatting and lint diagnostic (report and capture formatted files)
+        if: always()
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mesh043ab"
+          mkdir -p "$root"
+          pnpm exec biome format --write packages/graphics/src/repr/structure/units-visual.ts packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts
+          git diff -- packages/graphics/src/repr/structure/units-visual.ts packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts | tee "$root/format.patch"
+          pnpm exec biome lint packages/graphics/src/repr/structure/units-visual.ts packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts
+          git restore --source=HEAD -- packages/graphics/src/repr/structure/units-visual.ts packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-independent-043-ab
+          path: ${{ runner.temp }}/mesh043ab/
+          retention-days: 14
