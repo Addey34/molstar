@@ -112,7 +112,7 @@ fn karis(c: vec4<f32>) -> f32 {
 
 @fragment
 fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
-    let uv = fragmentUv(in.position, 1.0 / uObject.uTexSizeInv);
+    let uv = in.position.xy * (2.0 * uObject.uInputTexSizeInv);
     let d = uObject.uInputTexSizeInv;
     let c = read_tInput(uv);
     let a = read_tInput(uv + vec2<f32>(-d.x, -d.y));
@@ -155,7 +155,11 @@ ${texture_read_bounded_wgsl('tLevel')}
 @fragment
 fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     let uv = fragmentUv(in.position, 1.0 / uObject.uTexSizeInv);
-    let p = inputUv(uv);
+    #if defined(dContextInput)
+        let p = inputUv(uv);
+    #else
+        let p = in.position.xy * (0.5 * uObject.uInputTexSizeInv);
+    #endif
     let d = uObject.uInputTexSizeInv * uObject.uSpread;
     let h = 0.5 * d;
     let sum = read_tInput(p + vec2<f32>(-d.x, 0.0)) + read_tInput(p + vec2<f32>(d.x, 0.0))

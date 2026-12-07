@@ -25,7 +25,8 @@ float karis(const in vec4 c) {
 }
 
 void main(void) {
-    vec2 uv = gl_FragCoord.xy * uTexSizeInv;
+    // Lab 044-D: anchor the downsample to the input's two-texel lattice.
+    vec2 uv = gl_FragCoord.xy * (2.0 * uInputTexSizeInv);
     vec2 d = uInputTexSizeInv;
     vec4 c = texture2D(tInput, bounded(uv));
     vec4 a = texture2D(tInput, bounded(uv + vec2(-d.x, -d.y)));

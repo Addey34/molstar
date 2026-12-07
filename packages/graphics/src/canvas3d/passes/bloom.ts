@@ -308,7 +308,11 @@ export class BloomPass {
     const th = this.luminosityTarget.getHeight();
     const top = -frame.y;
     const oy = this.graphics.capabilities.backend === 'webgpu' ? top : frame.height - top - th;
-    Vec4.set(v.uInputUv.ref.value, tw / frame.width, th / frame.height, -frame.x / frame.width, oy / frame.height);
+    // Map the fine level to the coarse frame's texel lattice; oy is in backend texture coordinates.
+    const f = 2 ** (this.split + 1);
+    const [fw, fh] = levelSize(frame.width, frame.height, this.split);
+    const [ow, oh] = levelSize(tw, th, this.split - 1);
+    Vec4.set(v.uInputUv.ref.value, ow / (2 * fw), oh / (2 * fh), -frame.x / (f * fw), oy / (f * fh));
     ValueCell.update(v.uInputUv, v.uInputUv.ref.value);
     Vec4.set(v.uInputBounds.ref.value, 0, 0, 1, 1);
     ValueCell.update(v.uInputBounds, v.uInputBounds.ref.value);
