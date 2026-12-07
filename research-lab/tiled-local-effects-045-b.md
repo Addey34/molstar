@@ -1,0 +1,3 @@
+# MOL-TILED-LOCAL-EFFECTS-045-B
+
+Parent b8fb16e86174d95b163bb1afa780092050ac1d13. 045-A found six tiled failures; all include FXAA plus outline or CAS. 12-case WebGPU diagnostic: FXAA alone, FXAA+outline, FXAA+CAS, each at (iterations,tile limit)=(6,128),(12,128),(12,192),(12,256). Fixed 319x223 scene, no shader or renderer change. FXAA reach and CAS/outline reaches are already added by chainReach; tile limits alter both grid and available overlap, so this is not a pure margin experiment. If discrepancies persist, instrument actual grid and inspect spatial distribution before proposing a correction. Cross-backend status independent of tile diagnostics. No threshold changes, upstream writes or physical-GPU claims.

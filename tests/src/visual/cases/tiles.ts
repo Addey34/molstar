@@ -260,3 +260,14 @@ for (const [w,h] of [[320,224],[319,224],[320,223],[319,223]] as const) {
     }), { size: { width: w, height: h }, tiled: { maxTargetSize: 128 } }));
   }
 }
+
+
+// Lab 045-B: hold frame and scene fixed; vary FXAA search length and tile size.
+for (const mask of [4, 6, 12]) {
+  for (const [iterations,limit] of [[6,128],[12,128],[12,192],[12,256]] as const) {
+    const effects = Object.assign({}, ...localEffects.filter((_, i) => mask & (1 << i)));
+    TileCases.push(tiles(`lab045-reach-${mask}-${iterations}-${limit}`, pp({ ...effects,
+      antialiasing: { name: 'fxaa', params: { ...PD.getDefaultValues(FxaaParams), iterations } },
+    }), { size: { width: 319, height: 223 }, tiled: { maxTargetSize: limit } }));
+  }
+}
