@@ -1,0 +1,111 @@
+name: FXAA sampling differential 045-M
+on:
+  push:
+    branches:
+      - lab/fxaa-sampler-differential-045-m
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [pixel-hardware, absolute-final]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+      - name: Isolate one sampling change on the same runner
+        env:
+          EXPERIMENT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa-sampling"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          cp "$src" "$root/candidate.ts"
+          restore() { cp "$root/candidate.ts" "$src"; }
+          trap restore EXIT
+          for variant in original candidate "$EXPERIMENT"; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original ]]; then
+              cp research-lab/fxaa-original-045-k.txt "$src"
+            elif [[ "$variant" != candidate ]]; then
+              python3 - "$variant" "$src" <<'PY'
+          from pathlib import Path
+          import sys
+          variant,path=sys.argv[1:]
+          p=Path(path);s=p.read_text()
+          if variant=="pixel-hardware":
+              a=s.index("fn readPixelColor(")
+              b=s.index("\nfn sampleLuma(",a)
+              s=s[:a]+"""fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
+              return read_tColor(p / vec2<f32>(textureDimensions(tColor)));
+          }
+          """+s[b:]
+          elif variant=="absolute-final":
+              a=s.index("    if (finalOffset >= 0.0 && finalOffset <= 1.0)")
+              b=s.index("    var finalUv = coords;",a)
+              s=s[:a]+s[b:]
+          else:
+              raise AssertionError(variant)
+          p.write_text(s)
+          PY
+            fi
+            git diff -- "$src" > "$root/$variant/source.patch"
+            set +e
+            pnpm test:visual --filter "tiles/lab045-reach-*" --profiles webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --stall 180 --budget 1080 --timing 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            python3 research-lab/tiles-audit-045-b.py "$root/$variant" webgpu local
+          done
+          restore
+          git diff --exit-code
+          /usr/bin/python3 - "$root" "$EXPERIMENT" <<'PY'
+          import json,sys,hashlib
+          from pathlib import Path
+          from PIL import Image
+          root=Path(sys.argv[1]); experiment=sys.argv[2];variants=("original","candidate",experiment)
+          rows={v:{r["case"]:r for r in json.loads((root/v/"summary.json").read_text())} for v in variants}
+          assert all(set(rows[v])==set(rows["candidate"]) for v in variants) and len(rows["candidate"])==12
+          def load(v,case):
+              with Image.open(root/v/"images"/"webgpu"/(case.replace("/","." )+".target.png")) as im:
+                  assert im.size==(319,223)
+                  return im.convert("RGBA").tobytes()
+          def compare(a,b):
+              d=[max(abs(a[i+c]-b[i+c]) for c in range(4)) for i in range(0,len(a),4)]
+              return dict(any=sum(v>0 for v in d),large=sum(v>1 for v in d),maximum=max(d),mean=sum(d)/len(d),hashA=hashlib.sha256(a).hexdigest(),hashB=hashlib.sha256(b).hexdigest())
+          out=[]
+          for case in sorted(rows["candidate"]):
+              a,b,c=(load(v,case) for v in variants)
+              row=dict(case=case,experiment=experiment,fullCandidate=compare(a,b),fullExperiment=compare(a,c),experimentVsCandidate=compare(b,c),native={v:rows[v][case]["metrics"] for v in variants},status={v:rows[v][case]["status"] for v in variants})
+              out.append(row)
+              print("LAB fxaa045m",json.dumps(row))
+          (root/"sampling-differential.json").write_text(json.dumps(out,indent=2))
+          print("LAB fxaa045m summary",json.dumps({v:sum(r["native"][v]["native_pass"] for r in out) for v in variants}))
+          PY
+      - name: Preserve images and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxaa-sampling-${{ matrix.variant }}
+          path: ${{ runner.temp }}/fxaa-sampling/
+          retention-days: 14
