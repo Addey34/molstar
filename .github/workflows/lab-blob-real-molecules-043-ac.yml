@@ -1,0 +1,78 @@
+name: Real biomolecule Blob performance 043-AC
+on:
+  push:
+    branches:
+      - lab/blob-real-molecules-043-ac
+permissions:
+  contents: read
+jobs:
+  performance:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/perf043ac"
+          mkdir -p "$root"
+          blob=packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          grid=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$blob" "$grid"; }
+          trap restore EXIT
+          lscpu > "$root/cpu.txt"
+          node --version > "$root/node.txt"
+          i=0
+          for variant in original blob-only grid-only combined combined grid-only blob-only original; do
+            i=$((i+1))
+            restore
+            case "$variant" in
+              original) git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$blob" "$grid";;
+              blob-only) git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$grid";;
+              grid-only) git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$blob";;
+            esac
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-real-molecule-performance.test.ts --reporter=verbose --maxWorkers=1 2>&1 | tee "$root/$i-$variant.log"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys,statistics
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          result=[]
+          for file in sorted(root.glob("*.log")):
+              variant=file.stem.split("-",1)[1]
+              rows=[json.loads(line.split("CPU043AC ",1)[1]) for line in file.read_text().splitlines() if "CPU043AC {" in line]
+              assert len(rows)==4,(file,len(rows))
+              for row in rows:
+                  samples=row.pop("samples")
+                  assert row["kind"]=="visual"
+                  assert 0<=row["changes"]<=24
+                  if variant in ("original","blob-only"):
+                      assert row["changes"]==0,(file,row)
+                  assert all(len(s)==8 for s in samples.values())
+                  assert all(x>=0 for s in samples.values() for x in s)
+                  summary={key:{"median":statistics.median(s),"p90":sorted(s)[int(.9*(len(s)-1))]} for key,s in samples.items()}
+                  result.append({"run":file.stem,"variant":variant,**row,"samples_ms":samples,"summary_ms":summary})
+          assert len(result)==32
+          (root/"summary.json").write_text(json.dumps(result,indent=2))
+          for row in result:
+              print("CPU043AC summary",json.dumps({k:v for k,v in row.items() if k!="samples_ms"}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-043-ac
+          path: ${{ runner.temp }}/perf043ac/
+          retention-days: 14
