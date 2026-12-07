@@ -1,0 +1,73 @@
+name: FXAA nearest preservation 045-W
+on:
+  push:
+    branches:
+      - lab/fxaa-nearest-preservation-045-w
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Compare exact outputs with unchanged input and viewport
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa045w"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original compatible preserve; do
+            restore
+            case "$variant" in
+              original) git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src";;
+              compatible) git restore --source=6e08f64aff1b2efe713dcbc055885ad812cd8e2b -- "$src";;
+            esac
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-fxaa-nearest-preservation.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("original","compatible","preserve"):
+              rows=[json.loads(l.split("FXAA045W ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "FXAA045W {" in l]
+              assert len(rows)==32,(variant,len(rows))
+              data[variant]={(r["filter"],r["pattern"],json.dumps(r["placement"],sort_keys=True)):r["digest"] for r in rows}
+              assert len(data[variant])==32
+          assert data["original"].keys()==data["compatible"].keys()==data["preserve"].keys()
+          for f in ("nearest","linear"):
+              keys=[k for k in data["original"] if k[0]==f]
+              assert len(keys)==16
+              for a,b in (("original","compatible"),("original","preserve"),("compatible","preserve")):
+                  different=[k for k in keys if data[a][k]!=data[b][k]]
+                  print("FXAA045W summary",f,a,b,len(different),json.dumps(different))
+                  if (f,a,b) in (("nearest","original","preserve"),("linear","compatible","preserve")):
+                      assert not different,(f,a,b,different)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxaa-nearest-preservation-045-w
+          path: ${{ runner.temp }}/fxaa045w/
+          retention-days: 14
