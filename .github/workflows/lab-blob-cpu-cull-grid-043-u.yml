@@ -1,0 +1,28 @@
+name: CPU grid state audit 043-U
+on:
+  push:
+    branches:
+      - lab/blob-cpu-cull-grid-043-u
+permissions:
+  contents: read
+jobs:
+  state:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-cpu-grid-state.test.ts --reporter=verbose
+      - run: pnpm test:unit packages/graphics/src/repr/structure/_test/units-merged-visual.test.ts packages/graphics/src/repr/structure/_test/units-transform.test.ts packages/graphics/src/repr/_test/mark-instances.test.ts packages/graphics/src/repr/_test/set-transform.test.ts packages/graphics/src/geo/geometry/_test/transform-data.test.ts packages/core/src/math/geometry/_test/instance-grid.test.ts --reporter=verbose
+      - run: pnpm exec tsc -b packages/graphics
