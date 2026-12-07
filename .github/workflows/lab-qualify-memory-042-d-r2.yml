@@ -1,0 +1,59 @@
+name: Lab graphics memory 042-D
+on:
+  push:
+    branches:
+      - lab/qualify-memory-042-d-r2
+permissions:
+  contents: read
+concurrency:
+  group: lab-qualify-memory-042-d-r2
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - name: Cache native backends
+        uses: actions/cache@v6
+        with:
+          path: .cache/native
+          key: native-webgpu-${{ runner.os }}-node22-${{ hashFiles('scripts/native.mjs') }}
+      - name: Install Dawn
+        run: pnpm native:install -- --webgpu
+      - name: Qualify exact clean patch
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/graphics-042-d-r2"
+          mkdir -p "$root"
+          test "$(git rev-parse HEAD^)" = 02ac48f891c936d667f9e499ed0aca6f09f69c76
+          git diff --exit-code HEAD^ HEAD -- packages .v6/changelogs
+          pnpm exec biome format packages/graphics/src/gl/webgpu/texture.ts packages/plugin/headless/src/_test/webgpu-mip-accounting.test.ts 2>&1 | tee "$root/format.log"
+          pnpm exec prettier --check .v6/changelogs/webgpu-mip-byte-counts.md 2>&1 | tee "$root/format-md.log"
+          pnpm lint 2>&1 | tee "$root/lint.log"
+          pnpm exec tsc -b packages/graphics packages/plugin/headless --pretty false 2>&1 | tee "$root/types.log"
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-mip-accounting.test.ts packages/plugin/headless/src/_test/webgpu-lazy-storage.test.ts packages/plugin/headless/src/_test/webgpu-byte-counts.test.ts --mode pr --maxWorkers=1 --reporter=verbose --testTimeout=180000 --hookTimeout=180000 2>&1 | tee "$root/tests.log"
+      - name: Preserve texture accounting evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualify-memory-042-d-r2
+          path: ${{ runner.temp }}/graphics-042-d-r2/
+          retention-days: 14
