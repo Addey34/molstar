@@ -21,7 +21,12 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
     const device = await requestWebGPUDevice('default', gpu);
     if (!device) throw new Error('no WebGPU device');
     const width = 97, height = 79;
-    const graphics = createWebGPUContext(device, { width: 319, height: 223 });
+    const graphics = createWebGPUContext(device, {
+      width: 319,
+      height: 223,
+      requestDevice: () => requestWebGPUDevice('default', gpu),
+      ownsDevice: true,
+    });
 
     const builder = new PassEffectBuilder(graphics).use(createRenderBuilder(graphics));
     const defaults = PD.getDefaultValues(FxaaParams);
@@ -97,8 +102,7 @@ describe.skipIf(!WebGPU.module)('FXAA pixel-space invariance on WebGPU', () => {
         target.destroy();
       }
       graphics.destroy();
-      // Retain Dawn's GPU owner until all device work and resources are released.
-      void gpu;
+
     }
   }, 180_000);
   }
