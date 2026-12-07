@@ -1,0 +1,84 @@
+name: FXAA identical input invariance 045-S
+on:
+  push:
+    branches:
+      - lab/fxaa-identical-input-045-s
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        steps: [6, 12, 16]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Compare original and filter-compatible FXAA on identical source pixels
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+          STEPS: ${{ matrix.steps }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa-invariance"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original compatible; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            sha256sum "$src" > "$root/$variant/source.txt"
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-fxaa-invariance.test.ts --mode pr -t "($STEPS steps)" --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose --reporter=json --outputFile.json="$root/$variant/report.json" 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            echo "FXAA045R $variant exit=${statuses[0]}"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","compatible"):
+              rows=[]
+              for line in (root/variant/"run.log").read_text().splitlines():
+                  if "FXAA045R {" in line:
+                      rows.append(json.loads(line.split("FXAA045R ",1)[1]))
+              assert len(rows)==12, (variant,len(rows))
+              r=json.loads((root/variant/"report.json").read_text())
+              cases=[a for f in r["testResults"] for a in f["assertionResults"] if "draws identical pixels" in a["title"] and a["status"] in ("passed","failed")]
+              assert len(cases)==1
+              pixels=sum(x["pixels"] for x in rows)
+              print("FXAA045R summary",variant,json.dumps(dict(cases=len(rows),pixels=pixels,max=max(x["max"] for x in rows),status=cases[0]["status"])))
+              if variant=="original": assert cases[0]["status"]==("failed" if pixels else "passed"), "unexpected failure or incomplete test"
+              else: assert pixels==0 and cases[0]["status"]=="passed"
+          PY
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxaa-invariance-045-s-${{ matrix.steps }}
+          path: ${{ runner.temp }}/fxaa-invariance/
+          retention-days: 14
