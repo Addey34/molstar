@@ -9,7 +9,8 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { Box3D } from '@molstar/core/math/geometry/primitives/box3d';
 import { Sphere3D } from '@molstar/core/math/geometry/primitives/sphere3d';
-import { Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
+import { Mat4, Quat, Vec3 } from '@molstar/core/math/linear-algebra';
+import { calculateInvariantBoundingSphere, calculateTransformBoundingSphere } from '@molstar/graphics/gl/renderable/util';
 import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
 import { setTimingMode } from '@molstar/core/util/debug';
 import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
@@ -701,6 +702,65 @@ describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
           }
           const g = scan(gpu.vertices, gpu.vertexCount, 4);
           const b = scan(cm.vertexBuffer.ref.value, cm.vertexCount, 3);
+          // Keep the old center and radius floor, but avoid using atom extrema for the mesh.
+          const v = cm.vertexBuffer.ref.value;
+          const old = Sphere3D.clone(sphere);
+          const expand = () => {
+            let maxSq = old.radius * old.radius;
+            for (let i = 0, e = cm.vertexCount * 3; i < e; i += 3) {
+              const x = v[i] - c[0], y = v[i + 1] - c[1], z = v[i + 2] - c[2];
+              maxSq = Math.max(maxSq, x*x + y*y + z*z);
+            }
+            return Sphere3D.create(Vec3.clone(c), Math.sqrt(maxSq));
+          };
+          const expanded = expand();
+          const native = calculateInvariantBoundingSphere(v, cm.vertexCount, 1);
+          const keepExtrema = Sphere3D.clone(old);
+          keepExtrema.radius = expanded.radius;
+          const transforms = [];
+          for (const count of [1, 2, 14, 15]) {
+            const array = new Float32Array(count * 16);
+            const m = Mat4();
+            for (let i = 0; i < count; ++i) {
+              const angle = i * Math.PI / 7;
+              Mat4.fromQuat(m, Quat.create(0, 0, Math.sin(angle / 2), Math.cos(angle / 2)));
+              Mat4.setTranslation(m, Vec3.create(i * 6, (i % 3) * 4, (i % 2) * 2));
+              Mat4.toArray(m, array, i * 16);
+            }
+            const candidates = [old, keepExtrema, expanded, native].map(s => calculateTransformBoundingSphere(s, array, count, 0));
+            const point = Vec3();
+            const outside = [0,0,0,0];
+            const excess = [0,0,0,0];
+            for (let k = 0; k < count; ++k) {
+              Mat4.fromArray(m,array,k*16);
+              for (let i=0; i<cm.vertexCount; ++i) {
+                Vec3.set(point,v[3*i],v[3*i+1],v[3*i+2]);
+                Vec3.transformMat4(point,point,m);
+                for (let q=0;q<candidates.length;++q) {
+                  const d = Vec3.distance(point,candidates[q].center) - candidates[q].radius;
+                  excess[q] = Math.max(excess[q],d);
+                  if (d>1e-4) ++outside[q];
+                }
+              }
+            }
+            expect(outside[2]).toBe(0);
+            expect(outside[3]).toBe(0);
+            transforms.push({ count, outside, excess, radii: candidates.map(s=>s.radius) });
+          }
+          // Compare only the two bound computations, after the mesh has already been extracted.
+          const timings: { scan: number; native: number }[] = [];
+          for (let i=0;i<10;++i) {
+            let scanMs=0,nativeMs=0;
+            const s=()=>{ const t=performance.now(); const r=expand(); scanMs=performance.now()-t; expect(r.radius).toBe(expanded.radius); };
+            const n=()=>{ const t=performance.now(); const r=calculateInvariantBoundingSphere(v,cm.vertexCount,1); nativeMs=performance.now()-t; expect(r.radius).toBe(native.radius); };
+            if (i%2===0) { s(); n(); } else { n(); s(); }
+            if (i>=2) timings.push({scan:scanMs,native:nativeMs});
+          }
+          console.log('LAB blob043d row', JSON.stringify({
+            label, method, vertices: cm.vertexCount, oldRadius: old.radius,
+            oldExtrema: old.extrema?.length ?? 0, expandedRadius: expanded.radius,
+            nativeRadius: native.radius, transforms, timings,
+          }));
           expect(gpu.vertexCount).toBeGreaterThan(0);
           expect(cm.vertexCount).toBeGreaterThan(0);
           expect(g.boxOutside).toBe(0);
