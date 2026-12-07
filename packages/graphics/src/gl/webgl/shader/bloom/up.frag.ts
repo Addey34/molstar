@@ -2,6 +2,7 @@
  * Copyright (c) 2024-2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 /**
@@ -42,8 +43,8 @@ vec2 bounded(vec2 uv, vec2 texSizeInv) {
 
 void main(void) {
     vec2 uv = gl_FragCoord.xy * uTexSizeInv;
-    // Lab 044-D: local upsample uses a fixed half-texel lattice.
-    // Leave the frame-context path unchanged to isolate its contribution.
+    // The local chain reads the coarser level at a fixed half-texel scale;
+    // the frame-context transform includes the tile's offset in that lattice.
     #ifdef dContextInput
         vec2 p = inputUv(uv);
     #else

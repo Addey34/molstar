@@ -2,6 +2,7 @@
  * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { depth_wgsl } from './chunks/depth.wgsl.js';

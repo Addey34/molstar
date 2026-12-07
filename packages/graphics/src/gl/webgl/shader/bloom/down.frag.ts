@@ -2,6 +2,7 @@
  * Copyright (c) 2024-2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 /**
@@ -25,7 +26,7 @@ float karis(const in vec4 c) {
 }
 
 void main(void) {
-    // Lab 044-D: anchor the downsample to the input's two-texel lattice.
+    // Keep the two-texel lattice when the input or output size is odd.
     vec2 uv = gl_FragCoord.xy * (2.0 * uInputTexSizeInv);
     vec2 d = uInputTexSizeInv;
     vec4 c = texture2D(tInput, bounded(uv));

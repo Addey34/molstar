@@ -3,6 +3,7 @@
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
  * @author Gianluca Tomasello <giagitom@gmail.com>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { updateBounds } from '../effects/effect.js';
