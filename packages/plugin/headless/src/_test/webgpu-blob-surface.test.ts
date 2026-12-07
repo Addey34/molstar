@@ -635,3 +635,88 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
     }
   });
 });
+
+
+// Lab 043-B: measure a no-readback grid bound against the actual extracted vertices.
+describe.skipIf(!WebGPU.module)('lab 043-B bounds diagnostics', () => {
+  for (const [label, gap, blobSize] of [
+    ['pair-8', 7.2, 8],
+    ['pair-30', 27, 30],
+    ['pair-60', 54, 60],
+    ['1cbs-8', 0, 8],
+    ['1cbs-30', 0, 30],
+  ] as const) {
+    for (const method of ['grid', 'clustering'] as const) {
+      it(`${label} ${method}`, { tags: ['medium'], timeout: 120_000 }, async () => {
+        const { plugin, graphics, structure: initial } = await load1cbs();
+        try {
+          let structure = initial;
+          if (gap) {
+            const row = (i: number, x: number) =>
+              `ATOM  ${String(i).padStart(5)}  CA  ALA A${String(i).padStart(4)}    ${x.toFixed(3).padStart(8)}   0.000   0.000  1.00  0.00           C`;
+            const data = await plugin.builders.data.rawData({ data: row(1, 0) + '\n' + row(2, gap) + '\nEND\n', label });
+            const traj = await plugin.builders.structure.parseTrajectory(data, 'pdb');
+            const model = await plugin.builders.structure.createModel(traj);
+            structure = (await plugin.builders.structure.createStructure(model)).data as Structure;
+            expect(structure.elementCount).toBe(2);
+          }
+          const props = defaults({
+            blobSize, adjustResolution: false, resolution: 0.5,
+            blobMethod: method === 'grid' ? { name: 'grid', params: {} } : { name: 'clustering', params: { iterations: 1 } },
+          });
+          const size = physicalSize(structure);
+          const mesh = await createStructureBlobSurfaceTextureMesh(
+            { runtime: SyncRuntimeContext, graphics }, structure, { size } as Theme, props,
+          );
+          await mesh.arena.extracted;
+          const gpu = (await mesh.arena.read(graphics.compute!, mesh.vertexCount))!;
+          const cpu = await computeStructureBlobSurface(structure, size, props).run();
+          const cm = await computeMarchingCubesMesh({
+            isoLevel: Math.exp(-props.smoothness) / cpu.radiusFactor,
+            scalarField: cpu.field, idField: cpu.idField,
+          }).run();
+          Mesh.transform(cm, cpu.transform);
+          const sphere = mesh.boundingSphere;
+          const c = sphere.center;
+          const box = mesh.meta.vertexBox as Box3D;
+          expect(box).toBeDefined();
+          const boxRadius = Math.hypot(
+            Math.max(Math.abs(box.min[0] - c[0]), Math.abs(box.max[0] - c[0])),
+            Math.max(Math.abs(box.min[1] - c[1]), Math.abs(box.max[1] - c[1])),
+            Math.max(Math.abs(box.min[2] - c[2]), Math.abs(box.max[2] - c[2])),
+          );
+          function scan(vertices: ArrayLike<number>, count: number, stride: number) {
+            let maxSq = 0, outside = 0, boxOutside = 0;
+            for (let i = 0; i < count; ++i) {
+              const x = vertices[i * stride], y = vertices[i * stride + 1], z = vertices[i * stride + 2];
+              const d = (x-c[0])**2 + (y-c[1])**2 + (z-c[2])**2;
+              if (!Number.isFinite(d)) throw new Error('Nonfinite vertex');
+              if (d > (sphere.radius + 1e-3)**2) outside++;
+              if (x < box.min[0]-1e-3 || x > box.max[0]+1e-3 ||
+                  y < box.min[1]-1e-3 || y > box.max[1]+1e-3 ||
+                  z < box.min[2]-1e-3 || z > box.max[2]+1e-3) boxOutside++;
+              maxSq = Math.max(maxSq,d);
+            }
+            return { radius: Math.sqrt(maxSq), outside, boxOutside };
+          }
+          const g = scan(gpu.vertices, gpu.vertexCount, 4);
+          const b = scan(cm.vertexBuffer.ref.value, cm.vertexCount, 3);
+          expect(gpu.vertexCount).toBeGreaterThan(0);
+          expect(cm.vertexCount).toBeGreaterThan(0);
+          expect(g.boxOutside).toBe(0);
+          expect(g.radius).toBeLessThanOrEqual(boxRadius + 1e-3);
+          expect(gpu.foreignSlots).toBe(0);
+          expect(graphics.takeErrors?.() ?? []).toEqual([]);
+          console.log('LAB blob043b row', JSON.stringify({
+            label, method, atoms: structure.elementCount, heuristic: sphere.radius,
+            gpuVertices: gpu.vertexCount, cpuVertices: cm.vertexCount,
+            gpu: g, cpu: b, boxRadius, cpuExpanded: Math.max(sphere.radius, b.radius),
+            boxExpanded: Math.max(sphere.radius, boxRadius),
+          }));
+        } finally {
+          plugin.dispose();
+        }
+      });
+    }
+  }
+});
