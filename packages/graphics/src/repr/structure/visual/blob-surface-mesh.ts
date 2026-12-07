@@ -3,6 +3,7 @@
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
  * @author Gianluca Tomasello <giagitom@gmail.com>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
@@ -90,7 +91,22 @@ export const StructureBlobSurfaceMeshParams = {
 };
 export type StructureBlobSurfaceMeshParams = typeof StructureBlobSurfaceMeshParams;
 
-//
+/** Keep the heuristic center and radius floor, but include every extracted vertex. */
+function boundCpuBlobMesh(mesh: Mesh, sphere: Sphere3D) {
+  const { center } = sphere;
+  const vertices = mesh.vertexBuffer.ref.value;
+  let maxSq = sphere.radius * sphere.radius;
+  for (let i = 0, end = 3 * mesh.vertexCount; i < end; i += 3) {
+    const x = vertices[i] - center[0];
+    const y = vertices[i + 1] - center[1];
+    const z = vertices[i + 2] - center[2];
+    maxSq = Math.max(maxSq, x * x + y * y + z * z);
+  }
+  sphere.radius = Math.sqrt(maxSq);
+  // Atom extrema do not necessarily bound the mesh after instance transforms.
+  sphere.extrema = undefined;
+  sphere.extremaRadius = undefined;
+}
 
 async function createBlobSurfaceMesh(
   ctx: VisualContext,
@@ -124,6 +140,7 @@ async function createBlobSurfaceMesh(
   }
 
   const sphere = getBlobSurfaceBoundingSphere(Sphere3D(), unit.boundary.sphere, maxAtomRadius, props, gridResolution);
+  boundCpuBlobMesh(surface, sphere);
   surface.setBoundingSphere(sphere);
   checkBlobSurfaceBoundingSphere(surface.vertexBuffer.ref.value, surface.vertexCount, sphere);
 
@@ -190,6 +207,7 @@ async function createStructureBlobSurfaceMesh(
     props,
     gridResolution,
   );
+  boundCpuBlobMesh(surface, sphere);
   surface.setBoundingSphere(sphere);
   checkBlobSurfaceBoundingSphere(surface.vertexBuffer.ref.value, surface.vertexCount, sphere);
 

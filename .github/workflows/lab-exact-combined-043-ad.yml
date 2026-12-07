@@ -1,0 +1,81 @@
+name: Exact combined candidates 043-AD
+on:
+  push:
+    branches:
+      - lab/exact-combined-043-ad
+permissions:
+  contents: read
+jobs:
+  visibility:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify exact candidate production blobs
+        run: |
+          test "$(git rev-parse HEAD:packages/graphics/src/repr/structure/units-visual.ts)" = "$(git rev-parse 1707bc649afab8588aa561829f47ca7b7196d025:packages/graphics/src/repr/structure/units-visual.ts)"
+          test "$(git rev-parse HEAD:packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts)" = "$(git rev-parse 36fd6caaaca5012f6a99d7d0ed41a419b2b65a49:packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts)"
+      - name: Run existing candidate and combined regressions
+        run: pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts packages/graphics/src/repr/structure/visual/util/_test/blob-cpu-grid-state.test.ts packages/graphics/src/repr/structure/visual/util/_test/mesh-grid-merged-state.test.ts packages/graphics/src/repr/structure/visual/util/_test/blob-cpu-grid-cull.test.ts --reporter=verbose
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Require actual native framebuffer difference before and after the grid refresh
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/combined043ad"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in blob-only combined; do
+            restore
+            if [[ "$variant" == blob-only ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-blob-grid-visibility.test.ts --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "$code" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("blob-only","combined"):
+              rows=[json.loads(l.split("CPU043X ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "CPU043X {" in l]
+              assert len(rows)==1,(variant,len(rows))
+              data[variant]=rows[0]
+              print("CPU043X summary",variant,json.dumps(rows[0]))
+          assert data["blob-only"]["referenceVsBlank"]==data["combined"]["referenceVsBlank"]
+          assert data["blob-only"]["referenceVsBlank"]["changed"]>0
+          assert data["blob-only"]["observedVsBlank"]["changed"]==0
+          assert data["blob-only"]["observedVsReference"]["changed"]>0
+          assert data["combined"]["observedVsReference"]["changed"]==0
+          assert all(x["repeat"]["changed"]==0 for x in data.values())
+          assert (root/"blob-only.exit").read_text().strip()=="1"
+          assert (root/"combined.exit").read_text().strip()=="0"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-043-ad
+          path: ${{ runner.temp }}/combined043ad/
+          retention-days: 14
