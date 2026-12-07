@@ -1,0 +1,93 @@
+name: FXAA filter contract 045-O
+on:
+  push:
+    branches:
+      - lab/fxaa-filter-contract-045-o
+permissions:
+  contents: read
+jobs:
+  filter:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Compare original, current and filter-compatible variant
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa-filter"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original candidate compatible; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            elif [[ "$variant" == compatible ]]; then
+              python3 - "$src" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1]);s=p.read_text()
+          a="    let q = clamp(p - vec2<f32>(0.5), vec2<f32>(lo), vec2<f32>(hi));"
+          assert s.count(a)==1
+          s=s.replace(a,"    #if defined(dLinear_tColor)\n"+a)
+          a="    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);"
+          assert s.count(a)==1
+          s=s.replace(a,a+"\n    #else\n        return textureLoad(tColor, clamp(vec2<i32>(floor(p)), lo, hi), 0);\n    #endif")
+          a="    if (finalOffset >= 0.0 && finalOffset <= 1.0) {"
+          assert s.count(a)==1
+          s=s.replace(a,"    #if defined(dLinear_tColor)\n"+a)
+          a="    var finalUv = coords;"
+          assert s.count(a)==1
+          s=s.replace(a,"    #endif\n"+a)
+          p.write_text(s)
+          PY
+            fi
+            git diff -- "$src" > "$root/$variant/source.patch"
+            cp "$src" "$root/$variant/shader.txt"
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-fxaa-filter.test.ts --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/$variant/report.json" 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            echo "FXAA045O $variant exit=${statuses[0]}"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","candidate","compatible"):
+              r=json.loads((root/variant/"report.json").read_text())
+              cases=[a for f in r["testResults"] for a in f["assertionResults"] if "respects nearest" in a["title"]]
+              assert len(cases)==1
+              print("FXAA045O contract",variant,cases[0]["status"])
+              if variant!="candidate": assert cases[0]["status"]=="passed"
+              else: assert cases[0]["status"] in ("passed","failed")
+          PY
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxaa-filter-contract-045-o
+          path: ${{ runner.temp }}/fxaa-filter/
+          retention-days: 14
