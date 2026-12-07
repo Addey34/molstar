@@ -4,6 +4,7 @@
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
  * @author Gianluca Tomasello <giagitom@gmail.com>
  * @author David Sehnal <david.sehnal@gmail.com>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { releaseGpuMeshVertices } from '@molstar/graphics/geo/geometry/mesh/gpu-vertices';
@@ -38,6 +39,8 @@ import type { Mat4 } from '@molstar/core/math/linear-algebra';
 import type { Overpaint } from '@molstar/graphics/theme/overpaint';
 import type { Transparency } from '@molstar/graphics/theme/transparency';
 import { Mesh } from '@molstar/graphics/geo/geometry/mesh/mesh';
+import { Sphere3D } from '@molstar/core/math/geometry';
+import { updateTransformData } from '@molstar/graphics/geo/geometry/transform-data';
 import { SizeTheme } from '@molstar/graphics/theme/size';
 import { Spheres } from '@molstar/graphics/geo/geometry/spheres/spheres';
 import { Cylinders } from '@molstar/graphics/geo/geometry/cylinders/cylinders';
@@ -333,6 +336,14 @@ export function updateUnitsValues<P extends StructureParams & Geometry.Params<G>
       // to trigger `uLod` update in `renderable.cull`
       ValueCell.update(values.lodLevels, values.lodLevels.ref.value);
     }
+  }
+
+  // Geometry-only mesh updates can change the sphere used to build the instance grid.
+  // Keep the existing instance transforms (including extra transforms) when rebuilding it.
+  if (!updateState.updateMatrix && newGeometry?.kind === 'mesh' &&
+      !Sphere3D.exactEquals(newGeometry.boundingSphere, values.invariantBoundingSphere.ref.value)) {
+    updateTransformData(values, newGeometry.boundingSphere, newProps.cellSize, newProps.batchSize);
+    if ('lodLevels' in values) ValueCell.update(values.lodLevels, values.lodLevels.ref.value);
   }
 
   if (updateState.createGeometry) {
