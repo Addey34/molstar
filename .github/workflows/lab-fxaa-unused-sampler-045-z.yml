@@ -1,0 +1,74 @@
+name: FXAA unused sampler differential 045-Z
+on:
+  push:
+    branches:
+      - lab/fxaa-unused-sampler-045-z
+permissions:
+  contents: read
+jobs:
+  bindings:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Verify the existing binding invariant and filter regression
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa045z"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original previous fixed; do
+            restore
+            case "$variant" in
+              original) git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src";;
+              previous) git restore --source=8a74dbf623113a0bb9bb762f38646a988d6463b5 -- "$src";;
+            esac
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-unused-bindings.test.ts packages/plugin/headless/src/_test/webgpu-fxaa-filter.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import sys,re
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","previous","fixed"):
+              log=re.sub(r"\x1b\[[0-9;]*m","",(root/f"{variant}.log").read_text())
+              code=(root/f"{variant}.exit").read_text().strip()
+              binding="✓" in log and any("✓" in l and "bind only what the shaders use" in l for l in log.splitlines())
+              filtering=any("✓" in l and "respects nearest and linear inputs" in l for l in log.splitlines())
+              print("FXAA045Z summary",variant,code,"bindings",binding,"filter",filtering)
+              assert filtering,(variant,"filter regression")
+              if variant=="previous":
+                  assert code=="1" and not binding and "fxaa compute: sLinear ()" in log
+              else:
+                  assert code=="0" and binding
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxaa-unused-sampler-045-z
+          path: ${{ runner.temp }}/fxaa045z/
+          retention-days: 14
