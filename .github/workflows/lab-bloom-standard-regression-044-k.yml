@@ -1,0 +1,75 @@
+name: Bloom standard regression 044-K
+on:
+  push:
+    branches:
+      - lab/bloom-standard-regression-044-k
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Run standard tests on original and candidate
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+          MOLSTAR_TILES_MEASURE: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/bloom-standard"
+          mkdir -p "$root"
+          files=(packages/graphics/src/canvas3d/passes/bloom.ts packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts)
+          restore() { git restore --source=HEAD -- "${files[@]}"; }
+          trap restore EXIT
+          for variant in original candidate; do
+            restore
+            mkdir -p "$root/$variant"
+            if [[ "$variant" == original ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "${files[@]}"
+            fi
+            sha256sum "${files[@]}" > "$root/$variant/source.txt"
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-image-tiles.test.ts --mode pr -t 'bloom, odd' --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/$variant/report.json" 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            echo "BLOOM044K $variant exit=${statuses[0]}"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original","candidate"):
+              report=json.loads((root/variant/"report.json").read_text())
+              cases=[a for f in report["testResults"] for a in f["assertionResults"] if "bloom, odd" in a["title"]]
+              assert len(cases)==3, cases
+              assert all(a["status"] in ("passed","failed") for a in cases),cases
+              print("BLOOM044K",variant,[(a["title"],a["status"]) for a in cases])
+              if variant=="original": assert any(a["status"]=="failed" for a in cases), "no regression reproduced"
+              else: assert all(a["status"]=="passed" for a in cases), "candidate regression"
+          PY
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloom-standard-044-k
+          path: ${{ runner.temp }}/bloom-standard/
+          retention-days: 14
