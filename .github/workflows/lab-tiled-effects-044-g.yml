@@ -1,0 +1,78 @@
+name: Lab tiled effects 044-G full frame differential
+on:
+  push:
+    branches:
+      - lab/tiled-effects-044-g
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: webgl2
+            group: lattice
+          - profile: webgpu
+            group: lattice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+      - name: Isolate effects without changing tolerances
+        env:
+          PROFILE: ${{ matrix.profile }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/tiles-044-g"
+          mkdir -p "$root"
+          cp "packages/graphics/src/canvas3d/passes/bloom.ts" "$root/candidate-0.txt"
+          cp "packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts" "$root/candidate-1.txt"
+          cp "packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts" "$root/candidate-2.txt"
+          cp "packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts" "$root/candidate-3.txt"
+          restore() { cp "$root/candidate-0.txt" "packages/graphics/src/canvas3d/passes/bloom.ts"; cp "$root/candidate-1.txt" "packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts"; cp "$root/candidate-2.txt" "packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts"; cp "$root/candidate-3.txt" "packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts"; }
+          trap restore EXIT
+          for variant in original-a original-b candidate; do
+            mkdir -p "$root/$variant"
+            if [ "$variant" = candidate ]; then
+              restore
+            else
+              cp research-lab/bloom-original-044-g-0.txt "packages/graphics/src/canvas3d/passes/bloom.ts"
+              cp research-lab/bloom-original-044-g-1.txt "packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts"
+              cp research-lab/bloom-original-044-g-2.txt "packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts"
+              cp research-lab/bloom-original-044-g-3.txt "packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts"
+            fi
+            set +e
+            pnpm test:visual --filter "tiles/lab044-isolate-lattice-*" --profiles "$PROFILE" --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --stall 180 --budget 1080 --timing 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant/exit.txt"
+            test "${statuses[1]}" = 0
+            python3 research-lab/tiles-audit-044-f.py "$root/$variant" "$PROFILE" lattice
+          done
+          restore
+          git diff --exit-code -- packages/graphics/src/canvas3d/passes/bloom.ts packages/graphics/src/gl/webgl/shader/bloom/down.frag.ts packages/graphics/src/gl/webgl/shader/bloom/up.frag.ts packages/graphics/src/gl/webgpu/shader/bloom.wgsl.ts
+          /usr/bin/python3 research-lab/tiles-audit-044-g.py "$root" "$PROFILE"
+      - name: Preserve images and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiles-044-g-${{ matrix.profile }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/tiles-044-g/
+          retention-days: 14

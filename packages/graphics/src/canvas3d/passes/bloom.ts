@@ -308,7 +308,7 @@ export class BloomPass {
     const th = this.luminosityTarget.getHeight();
     const top = -frame.y;
     const oy = this.graphics.capabilities.backend === 'webgpu' ? top : frame.height - top - th;
-    // Lab 044-F: fixed lattice on both backends; oy is already in backend texture coordinates.
+    // Map the fine level to the coarse frame's texel lattice; oy is in backend texture coordinates.
     const f = 2 ** (this.split + 1);
     const [fw, fh] = levelSize(frame.width, frame.height, this.split);
     const [ow, oh] = levelSize(tw, th, this.split - 1);
