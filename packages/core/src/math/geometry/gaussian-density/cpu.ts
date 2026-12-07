@@ -3,6 +3,7 @@
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
  * @author David Sehnal <david.sehnal@gmail.com>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import type { RuntimeContext } from '@molstar/core/task';
@@ -107,6 +108,8 @@ export async function GaussianDensityCPU(
         for (let yi = begY; yi < endY; ++yi) {
           const dy = gridy[yi] - vy;
           const dxySq = dx * dx + dy * dy;
+          // Every voxel on this row is outside the atom's cutoff.
+          if (dxySq > r2sq) continue;
           const xyIdx = yi * iu + xIdx;
           for (let zi = begZ; zi < endZ; ++zi) {
             const dz = gridz[zi] - vz;
