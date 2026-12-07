@@ -1130,3 +1130,38 @@ RendererCases.push(
     }),
   ),
 );
+
+// 037-R3: depth ordering and transparency, with the same mark/unmark sequence.
+RendererCases.push(
+  ...(['opaque', 'front-low', 'front-high'] as const).flatMap((kind) =>
+    ([{ mode: 'off', level: 2, smaa: false }, { mode: 'on', level: 2, smaa: false },
+      { mode: 'temporal', level: 2, smaa: false }, { mode: 'temporal', level: 4, smaa: true }] as const)
+      .map(({ mode, level, smaa }): VisualTestCase => {
+        const source = RendererCases.find(c => c.id === 'renderer/marking/temporal035-' + mode + '-' + level + '-' + (smaa ? 'smaa' : 'no-aa'));
+        if (!source) throw new Error('Missing source case');
+        return {
+          ...source,
+          id: `renderer/marking/temporal035-complex-${kind}-${mode}-${level}-${smaa ? 'smaa' : 'no-aa'}`,
+          description: 'Overlapping selected mesh and initially unmarked spheres, with visible parts of both.',
+          canvasProps: {
+            ...source.canvasProps,
+            marking: { ...PD.getDefaultValues(MarkingParams), enabled: true, transparentThreshold: 0.5 },
+          },
+          scene: async () => {
+            const selected = await shapeRepr('mesh', meshBox(4), {
+              colors: [Color(0x4477bb)],
+              transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(-2, 0, 0))],
+              props: { ignoreLight: true, alpha: kind === 'front-low' ? 0.25 : kind === 'front-high' ? 0.8 : 1 },
+            });
+            selected.mark(EveryLoci, MarkerAction.Select);
+            const spheres = await shapeRepr('spheres', sphereGrid(3, 2.8), {
+              colors: [Color(0x333333)],
+              transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(2, 0, 1))],
+              props: { alpha: 1, ignoreLight: true },
+            });
+            return [selected, spheres];
+          },
+        };
+      }),
+  ),
+);
