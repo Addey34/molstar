@@ -44,6 +44,7 @@ import {
 import { setLabAwaitBlobBounds, type BlobSurfaceMeta } from '@molstar/graphics/repr/structure/visual/util/blob-surface-gpu';
 import type { TextureMeshValues } from '@molstar/graphics/gl/renderable/texture-mesh';
 import { ArenaSurface } from '@molstar/graphics/geo/geometry/arena-surface';
+import { getMergedMembers, isMergedRenderObject } from '@molstar/graphics/gl/render-object';
 import { Theme } from '@molstar/graphics/theme/theme';
 import { PhysicalSizeThemeProvider } from '@molstar/graphics/theme/size/physical';
 import { Structure, type Unit } from '@molstar/model/model/structure';
@@ -651,7 +652,9 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
         const elapsed=performance.now()-start;
         await graphics.resources.pending.whenReady();
         expect(repr.renderObjects.length).toBeGreaterThan(0);
-        for(const [object,o] of repr.renderObjects.entries()) {
+        const members=repr.renderObjects.flatMap(o=>isMergedRenderObject(o)?getMergedMembers(o):[o]);
+        expect(members.length).toBeGreaterThan(0);
+        for(const [object,o] of members.entries()) {
           expect(o.type).toBe('texture-mesh');
           const v=o.values as TextureMeshValues;
           const arena=ArenaSurface.fromValues(v)!;
