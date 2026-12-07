@@ -1,0 +1,39 @@
+name: Lab blob bounds 043-A
+on:
+  push:
+    branches:
+      - lab/blob-bounds-043-a
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Native bounds audit
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/blob-043-a"
+          mkdir -p "$root"
+          pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-surface-bounds.test.ts --mode pr --maxWorkers=1 2>&1 | tee "$root/native.log"
+          pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-bounds-043.test.ts --mode heavy --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/run.log"
+          python3 research-lab/blob-audit-043-a.py "$root"
+      - name: Preserve measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-bounds-043-a
+          path: ${{ runner.temp }}/blob-043-a/
+          retention-days: 14
