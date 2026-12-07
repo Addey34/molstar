@@ -37,8 +37,24 @@ fn rgb2luma(rgb: vec3<f32>) -> f32 {
     return sqrt(dot(rgb, vec3<f32>(0.299, 0.587, 0.114)));
 }
 
+// Diagnostic: evaluate bilinear filtering on integer texels, with weights in pixel coordinates.
+fn readPixelColor(p: vec2<f32>) -> vec4<f32> {
+    let size = vec2<f32>(textureDimensions(tColor));
+    let lo = vec2<i32>(round(uObject.uBounds.xy * size));
+    let hi = vec2<i32>(round(uObject.uBounds.zw * size)) - vec2<i32>(1);
+    let q = clamp(p - vec2<f32>(0.5), vec2<f32>(lo), vec2<f32>(hi));
+    let a = vec2<i32>(floor(q));
+    let b = min(a + vec2<i32>(1), hi);
+    let f = fract(q);
+    let c00 = textureLoad(tColor, a, 0);
+    let c10 = textureLoad(tColor, vec2<i32>(b.x, a.y), 0);
+    let c01 = textureLoad(tColor, vec2<i32>(a.x, b.y), 0);
+    let c11 = textureLoad(tColor, b, 0);
+    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+}
+
 fn sampleLuma(uv: vec2<f32>) -> f32 {
-    return rgb2luma(read_tColor(uv * uObject.uTexSizeInv).rgb);
+    return rgb2luma(readPixelColor(uv).rgb);
 }
 
 fn sampleLumaOffset(uv: vec2<f32>, offsetX: f32, offsetY: f32) -> f32 {
@@ -50,7 +66,7 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     // Lab: keep edge-search positions and distances in pixel space.
     let coords = in.position.xy;
 
-    let colorCenter = read_tColor(coords * uObject.uTexSizeInv);
+    let colorCenter = readPixelColor(coords);
 
     // luma at the current fragment and its four direct neighbours
     let lumaCenter = rgb2luma(colorCenter.rgb);
@@ -189,6 +205,6 @@ fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
     } else {
         finalUv.x += finalOffset * stepLength;
     }
-    return read_tColor(finalUv * uObject.uTexSizeInv);
+    return readPixelColor(finalUv);
 }
 `;

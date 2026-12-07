@@ -1,0 +1,3 @@
+# MOL-TILED-LOCAL-EFFECTS-045-D
+
+Parent 0038ef1f588ce9914761765e66e5a15bb7cc8b6a. 045-C pixel-coordinate search did not eliminate any of the seven native tiled failures. Test a narrower follow-up hypothesis: normalized UV conversion and hardware filtering can still depend on target extent. Replace FXAA WGSL reads only with explicit clamped bilinear interpolation from integer texels. Keep all other code and 12-case matrix unchanged. This may alter hardware filtering precision and cost (four texture loads instead of one sample), so it is a diagnostic, not a proposed optimization or production fix. If native failures persist, investigate the input image and spatial distribution before further shader changes. No thresholds changed; no upstream writes.
