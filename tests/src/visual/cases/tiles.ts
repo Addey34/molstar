@@ -2,6 +2,7 @@
  * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 import { Color } from '@molstar/core/util/color';
@@ -157,6 +158,15 @@ export const TileCases: VisualTestCase[] = [
   tiles('outline', pp({ outline: { name: 'on', params: PD.getDefaultValues(OutlineParams) } })),
   tiles('fxaa', pp({ antialiasing: { name: 'fxaa', params: PD.getDefaultValues(FxaaParams) } })),
   tiles('smaa', pp({ antialiasing: { name: 'smaa', params: PD.getDefaultValues(SmaaParams) } })),
+  // FXAA's fractional edge-search and final blend must not depend on the tile's texture size or origin.
+  tiles(
+    'fxaa/sharpening-odd-size',
+    pp({
+      antialiasing: { name: 'fxaa', params: { ...PD.getDefaultValues(FxaaParams), iterations: 12 } },
+      sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) },
+    }),
+    { size: { width: 319, height: 223 }, tiled: { maxTargetSize: 128 } },
+  ),
   tiles('sharpening', pp({ sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) } })),
   tiles('dof', pp({ dof: { name: 'on', params: PD.getDefaultValues(DofParams) } })),
   // its chain's levels the frame's, its output (half-float) dithered at the frame's pixel
