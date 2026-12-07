@@ -2,9 +2,8 @@ name: Build
 
 on:
   push:
-    branches: master
-  pull_request:
-    branches: master
+    branches:
+      - lab/full-gate-bloom-044
   workflow_dispatch:
 
 jobs:
