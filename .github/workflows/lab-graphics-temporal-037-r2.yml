@@ -1,0 +1,68 @@
+name: Lab graphics temporal 037 R2
+on:
+  push:
+    branches:
+      - lab/graphics-temporal-037-r2
+permissions:
+  contents: read
+concurrency:
+  group: lab-graphics-temporal-037-r2
+  cancel-in-progress: false
+jobs:
+  visual:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Replay original and narrow all-marked bypass
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/graphics-037-r2"
+          source=packages/graphics/src/canvas3d/passes/marking.ts
+          mkdir -p "$root"
+          cp "$source" "$RUNNER_TEMP/marking-original.ts"
+          trap 'cp "$RUNNER_TEMP/marking-original.ts" "$source"' EXIT
+          test "$(git hash-object "$source")" = 26bd0293250e5be70b65cd4182dd0184c54fdf36
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          for variant in baseline narrow-all-marked; do
+            mkdir -p "$root/$variant"
+            cp "$RUNNER_TEMP/marking-original.ts" "$source"
+            if [ "$variant" = narrow-all-marked ]; then
+              python3 research-lab/temporal-depth-037-r2.py "$source"
+            fi
+            git hash-object "$source" > "$root/$variant/source.txt"
+            git diff -- "$source" > "$root/$variant/source.patch"
+            set +e
+            pnpm test:visual --filter 'renderer/marking/temporal035-*' --profiles webgl2,webgpu --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --shards 1 --concurrency 1 --all-images --images "$root/$variant/images" --budget 720 --timing 2>&1 | tee "$root/$variant/run.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[0]}" > "$root/$variant/exit.txt"
+            printf '%s\n' "${statuses[1]}" > "$root/$variant/tee-exit.txt"
+          done
+          cp "$RUNNER_TEMP/marking-original.ts" "$source"
+          git diff --exit-code -- "$source"
+      - name: Audit paired temporal outcomes
+        if: always()
+        run: python3 research-lab/temporal-audit-037-r2.py "$RUNNER_TEMP/graphics-037-r2"
+      - name: Preserve diagnostic images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-temporal-037-r2
+          path: ${{ runner.temp }}/graphics-037-r2/
+          retention-days: 14

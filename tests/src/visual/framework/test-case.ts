@@ -88,6 +88,7 @@ export interface VisualTestCase {
    * The image pass's size as a multiple of the canvas's (`size`, default 1): an export larger than the canvas, whose
    * screen layer is drawn as large as the canvas shows it
    */
+  readonly labTemporal035?: boolean;
   readonly imageScale?: number;
   /** Images an image pass renders before the capture, for what compiles for its target in the background */
   readonly imagePassRepeats?: number;

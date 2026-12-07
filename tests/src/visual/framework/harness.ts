@@ -17,6 +17,8 @@ import { Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
 import { Representation } from '@molstar/graphics/repr/representation';
 import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
 import { Color } from '@molstar/core/util/color';
+import { MarkerAction } from '@molstar/core/util/marker-action';
+import { EveryLoci } from '@molstar/model/model/loci';
 import { now } from '@molstar/core/util/now';
 import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
 import { Camera } from '@molstar/graphics/canvas3d/camera';
@@ -349,6 +351,111 @@ export async function renderTest(
     const releaseErrors = test.releaseContext ? await releaseAndRestore(instance) : [];
     // capturing would read from the released context: its error instead of the read's
     if (releaseErrors.includes(NotRestored)) throw new Error(releaseErrors.join('; '));
+
+    if (test.labTemporal035) {
+      const outside = createOutsideTarget(context.graphics, canvas.width, canvas.height);
+      const events: { kind: string; frameId: number }[] = [];
+      const sub = canvas3d.frameDrawn.subscribe((f) => events.push({ kind: f.kind, frameId: f.frameId }));
+      const errors: string[] = [];
+      const report: object[] = [];
+      const settle = async (label: string, force: boolean) => {
+        events.length = 0;
+        if (force) canvas3d.requestDraw();
+        let settled = false;
+        let ticks = 0;
+        const phaseStart = performance.now();
+        const pending = context.graphics.resources.pending;
+        const trackedBefore = pending.trackedCount;
+        const idle = () => !canvas3d.wantsFrames && !canvas3d.accumulation && pending.isReady();
+        for (let i = 0; i < 128; i++) {
+          ticks++;
+          canvas3d.tick(now(), { isSynchronous: true });
+          context.graphics.flush();
+          await context.graphics.waitForGpuCommandsComplete();
+          await pending.whenReady();
+          if (idle()) {
+            settled = true;
+            break;
+          }
+          if (performance.now() - phaseStart > 10000) break;
+          // Real event-loop time: Canvas3D uses a debounced interaction release (250ms by default).
+          // Never force another scene draw while waiting, or turn off the interaction condition.
+          await new Promise<void>((resolve) => setTimeout(resolve, 16));
+        }
+        if (!settled) errors.push('Did not settle: ' + label);
+        if (!events.length) errors.push('No frame recorded: ' + label);
+        const phase = { label, settled, ticks, elapsedMs: performance.now() - phaseStart,
+          wantsFrames: canvas3d.wantsFrames, accumulation: canvas3d.accumulation ?? null,
+          ready: pending.isReady(), tracked: pending.trackedCount - trackedBefore,
+          events: events.slice() };
+        const bytes = await context.graphics.readRenderTarget(outside.target, 0, 0, canvas.width, canvas.height);
+        const image = new ImageData(new Uint8ClampedArray(bytes), canvas.width, canvas.height);
+        const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(image.data));
+        const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        return { image, events: phase.events, phase: { ...phase, sha256 } };
+      };
+      const difference = (a: ImageData, b: ImageData) => {
+        let max = 0, sum = 0, changed = 0, gt2 = 0;
+        for (let i = 0; i < a.data.length; i += 4) {
+          let d = 0;
+          for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(a.data[i + k] - b.data[i + k]));
+          max = Math.max(max, d);
+          sum += d;
+          if (d) changed++;
+          if (d > 2) gt2++;
+        }
+        return { max, mean: sum / (a.data.length / 4), changed, gt2 };
+      };
+      try {
+        if (reprs.length !== 2) throw new Error('Expected selected box and unmarked spheres');
+        canvas3d.setOutput(outside.target);
+        await canvas3d.prepare();
+        await context.graphics.resources.pending.whenReady();
+        const initial = await settle('initial', true);
+        let last = initial.image;
+        let firstHighlight = initial.image;
+        const steps = [
+          { name: 'highlight-spheres', repr: reprs[1], action: MarkerAction.Highlight },
+          { name: 'remove-highlight', repr: reprs[1], action: MarkerAction.RemoveHighlight },
+          { name: 'highlight-again', repr: reprs[1], action: MarkerAction.Highlight },
+          { name: 'remove-again', repr: reprs[1], action: MarkerAction.RemoveHighlight },
+          { name: 'deselect-box', repr: reprs[0], action: MarkerAction.Deselect },
+          { name: 'reselect-box', repr: reprs[0], action: MarkerAction.Select },
+        ];
+        for (const step of steps) {
+          canvas3d.mark({ loci: EveryLoci, repr: step.repr }, step.action);
+          const live = await settle(step.name, false);
+          if (step.name === 'highlight-spheres') firstHighlight = live.image;
+          const changed = difference(last, live.image);
+          const full = await settle(step.name + '-full', true);
+          const delta = difference(live.image, full.image);
+          const repeat = await settle(step.name + '-repeat-full', true);
+          const repeatDelta = difference(full.image, repeat.image);
+          if (!changed.changed) errors.push('Marker action did not change image: ' + step.name);
+          if (!full.events.some((e) => e.kind === 'scene')) errors.push('Full render absent: ' + step.name);
+          if (!repeat.events.some((e) => e.kind === 'scene')) errors.push('Repeated full render absent: ' + step.name);
+          report.push({
+            step: step.name, live: live.phase, full: full.phase, repeat: repeat.phase,
+            changed, delta, repeatDelta,
+          });
+          last = repeat.image;
+        }
+        const roundtrip = difference(initial.image, last);
+        if (!initial.events.some((e) => e.kind === 'scene')) errors.push('Initial scene render absent');
+        log.warnings.push('LAB temporal035 ' + JSON.stringify({ initial: initial.phase, steps: report, roundtrip }));
+        // Diagnostic comparisons are reported, not blessed as identical or gated as a proposed fix.
+        return {
+          image: firstHighlight,
+          errors: [...errors, ...interactErrors, ...releaseErrors, ...instance.takeErrors(), ...log.errors, ...(test.checkImage?.(last) ?? [])],
+          warnings: log.warnings,
+          timeMs: performance.now() - start,
+        };
+      } finally {
+        sub.unsubscribe();
+        canvas3d.setOutput('drawing-buffer');
+        outside.destroy();
+      }
+    }
 
     if (test.capture === 'canvas' || test.capture === 'output') {
       // each frame drawn after one with the camera turned (`cameraMotion`), 16 ms before it: every repeat (draw

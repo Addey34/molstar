@@ -1057,3 +1057,76 @@ function clipProps(variant: Clip.Variant, third = false): Clip.Props {
   }
   return { variant, objects };
 }
+
+// Contrast reversal and strength sweep for the multisample compositing hypothesis.
+// All geometry and sample offsets stay fixed. Only grayscale endpoints and dim strength vary.
+RendererCases.push(
+  ...(['white', 'black'] as const).flatMap((background) =>
+    [0.4, 0.8].flatMap((strength) =>
+      (['control', 'overlay', 'material'] as const).map((variant): VisualTestCase => ({
+        id: `renderer/marking/composition022-${background}-${strength === 0.4 ? '40' : '80'}-${variant}`,
+        description: 'Contrast reversal for averaged marking compositing; flat opaque scene.',
+        requires: Impostor,
+        size: { width: 384, height: 384 },
+        view: ObliqueView,
+        canvasProps: {
+          renderer: {
+            backgroundColor: Color(background === 'white' ? 0xffffff : 0x000000),
+            dimColor: Color(background === 'white' ? 0xffffff : 0x000000),
+            dimStrength: variant === 'control' ? 0 : strength, colorMarker: true,
+            selectStrength: 0, highlightStrength: 0,
+          },
+          marking: {
+            ...PD.getDefaultValues(MarkingParams), enabled: variant !== 'material',
+            selectEdgeStrength: 0, highlightEdgeStrength: 0,
+          },
+          multiSample: { mode: 'on', sampleLevel: 2 },
+          postprocessing: {
+            antialiasing: { name: 'off', params: {} },
+            occlusion: { name: 'off', params: {} },
+            outline: { name: 'off', params: {} },
+          },
+        },
+        scene: async () => {
+          const selected = await shapeRepr('mesh', meshBox(4), {
+            colors: [Color(0x4477bb)],
+            transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(-9, 0, 0))],
+            props: { ignoreLight: true },
+          });
+          selected.mark(EveryLoci, MarkerAction.Select);
+          const unmarked = await shapeRepr('spheres', sphereGrid(3, 2.8), {
+            colors: [Color(background === 'white' ? 0x333333 : 0xcccccc)],
+            transforms: [Mat4.fromTranslation(Mat4(), Vec3.create(6, 0, 0))],
+            props: { alpha: 1, ignoreLight: true },
+          });
+          return [selected, unmarked];
+        },
+      })),
+    ),
+  ),
+);
+
+// Fork-only focused temporal counter-audit: same original 027 scene and controls.
+RendererCases.push(
+  ...([{ mode: 'off', level: 2 }, { mode: 'on', level: 2 }, { mode: 'temporal', level: 2 }, { mode: 'temporal', level: 4 }] as const).flatMap(({ mode, level }) =>
+    [false, true].map((smaa): VisualTestCase => {
+      const source = RendererCases.find(c => c.id === 'renderer/marking/composition022-white-80-overlay');
+      if (!source) throw new Error('Missing temporal source case');
+      return {
+        ...source,
+        id: `renderer/marking/temporal035-${mode}-${level}-${smaa ? 'smaa' : 'no-aa'}`,
+        tags: [], capture: 'output', labTemporal035: true,
+        canvasProps: {
+          ...source.canvasProps,
+          multiSample: { mode, sampleLevel: level },
+          renderer: { ...source.canvasProps?.renderer, selectStrength: 0.6, highlightStrength: 0.4 },
+          marking: { ...PD.getDefaultValues(MarkingParams), enabled: true },
+          postprocessing: {
+            ...source.canvasProps?.postprocessing,
+            antialiasing: smaa ? { name: 'smaa', params: PD.getDefaultValues(SmaaParams) } : { name: 'off', params: {} },
+          },
+        },
+      };
+    }),
+  ),
+);
