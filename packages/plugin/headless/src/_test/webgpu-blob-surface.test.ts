@@ -755,7 +755,29 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
               const tightBox = field ?? box;
               const tightCenter = Vec3.create((tightBox.min[0]+tightBox.max[0])/2, (tightBox.min[1]+tightBox.max[1])/2, (tightBox.min[2]+tightBox.max[2])/2);
               const tightRadius = Math.hypot(tightBox.max[0]-tightCenter[0], tightBox.max[1]-tightCenter[1], tightBox.max[2]-tightCenter[2]) + 1e-4;
-              const variants = [['heuristic',gpuMesh.boundingSphere], ['grid-box',conservative], ['field-box',Sphere3D.create(tightCenter,tightRadius)]] as const;
+              // Oracle only: emulate the small reductions that a GPU extraction could compute.
+              const vmin = Vec3.create(Infinity, Infinity, Infinity), vmax = Vec3.create(-Infinity, -Infinity, -Infinity);
+              const fixedCenter = gpuMesh.boundingSphere.center;
+              let fixedRadius = 0;
+              for (let i = 0; i < gpu.vertexCount; ++i) {
+                for (let k = 0; k < 3; ++k) {
+                  vmin[k] = Math.min(vmin[k], gpu.vertices[4*i+k]);
+                  vmax[k] = Math.max(vmax[k], gpu.vertices[4*i+k]);
+                }
+                fixedRadius = Math.max(fixedRadius, Math.hypot(gpu.vertices[4*i]-fixedCenter[0],gpu.vertices[4*i+1]-fixedCenter[1],gpu.vertices[4*i+2]-fixedCenter[2]));
+              }
+              const vertexCenter = Vec3.create((vmin[0]+vmax[0])/2,(vmin[1]+vmax[1])/2,(vmin[2]+vmax[2])/2);
+              const vertexBoxRadius = Math.hypot(vmax[0]-vertexCenter[0],vmax[1]-vertexCenter[1],vmax[2]-vertexCenter[2]);
+              let vertexRadius = 0;
+              for (let i = 0; i < gpu.vertexCount; ++i) {
+                vertexRadius = Math.max(vertexRadius, Math.hypot(gpu.vertices[4*i]-vertexCenter[0],gpu.vertices[4*i+1]-vertexCenter[1],gpu.vertices[4*i+2]-vertexCenter[2]));
+              }
+              const variants = [
+                ['heuristic',gpuMesh.boundingSphere], ['grid-box',conservative], ['field-box',Sphere3D.create(tightCenter,tightRadius)],
+                ['fixed-center',Sphere3D.create(Vec3.clone(fixedCenter),fixedRadius+1e-4)],
+                ['vertex-box',Sphere3D.create(vertexCenter,vertexBoxRadius+1e-4)],
+                ['vertex-center',Sphere3D.create(Vec3.clone(vertexCenter),vertexRadius+1e-4)],
+              ] as const;
               for (const count of [1,4,16]) {
                 const matrices = new Float32Array(count*16);
                 for (let j = 0; j < count; ++j) {
@@ -782,7 +804,7 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
                   expect(boxOutside).toBe(0);
                   expect(fieldOutside).toBe(0);
                   if (strategy !== 'heuristic') expect(outside).toBe(0);
-                  console.log('LAB blob043i bounds',JSON.stringify({fixture,kind,radiusOffset,count,strategy,vertices:gpu.vertexCount,radius:b.radius,maxDistance,outside,boxOutside,fieldOutside,fallback:!field}));
+                  console.log('LAB blob043j bounds',JSON.stringify({fixture,kind,radiusOffset,count,strategy,vertices:gpu.vertexCount,radius:b.radius,maxDistance,outside,boxOutside,fieldOutside,fallback:!field}));
                 }
               }
             }
