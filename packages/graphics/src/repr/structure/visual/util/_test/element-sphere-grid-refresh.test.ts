@@ -126,26 +126,14 @@ describe('Element sphere mesh grid state across natural geometry growth', () => 
             }
           expect(visited).toBe(4);
           if (offset) expect(radius).toBeGreaterThan(initialRadius + 1);
-          const row = {
-            moved,
-            offset,
-            previous,
-            version: values.instanceGrid.ref.version,
-            changed,
-            radius,
-            minimum,
-            outside,
-            initialRadius,
-          };
-          console.log('CPU043Z', JSON.stringify(row));
-          expect(outside).toBe(0);
+          expect(outside, 'transformed vertices outside their cell or batch sphere').toBe(0);
           if (changed) refreshes++;
           expect(grid.cellCount).toBeGreaterThan(1);
           // Each cell must at least include its invariant sphere (all transforms here are rigid).
           expect(minimum + 1e-4).toBeGreaterThanOrEqual(radius);
           expect(values.instanceGrid.ref.version > previous).toBe(changed);
         }
-        expect(refreshes).toBeGreaterThan(0);
+        expect(refreshes).toBe(1);
         expect(values.instanceGrid.ref.version).toBe(startVersion + refreshes);
       } finally {
         visual.destroy();
