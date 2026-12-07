@@ -5,6 +5,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { Sphere3D } from '@molstar/core/math/geometry/primitives/sphere3d';
+import { Mesh } from '@molstar/graphics/geo/geometry/mesh/mesh';
+import { UnitsVisual } from '../../../units-visual.js';
 import { Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
 import { Interval } from '@molstar/core/data/int';
 import { MarkerAction } from '@molstar/core/util/marker-action';
@@ -37,7 +40,7 @@ function byId(values: MeshValues) {
     .sort((a, b) => a.id - b.id);
 }
 
-describe('CPU blob grid state across geometry updates', () => {
+describe('CPU blob grid state across center-only geometry updates', () => {
   for (const moved of [false, true]) {
     it(`keeps instance identity, picking and markers (${moved ? 'with extra transforms' : 'base transforms'})`, async () => {
       const structure = await fixture();
@@ -47,7 +50,20 @@ describe('CPU blob grid state across geometry updates', () => {
         color: UniformColorThemeProvider.factory({ structure }, UniformColorThemeProvider.defaultValues),
         size: PhysicalSizeThemeProvider.factory({ structure }, PhysicalSizeThemeProvider.defaultValues),
       };
-      const visual = BlobSurfaceMeshVisual(-1);
+      const builder = BlobSurfaceMeshVisual(-1).builder!;
+      // Synthetic center-only geometry change using the real CPU Blob extractor and visual update path.
+      const visual = UnitsVisual({
+        ...builder,
+        createGeometry: async (ctx, unit, structure, theme, props, geometry) => {
+          const mesh = await builder.createGeometry(ctx, unit, structure, theme, { ...props, radiusOffset: 0 }, geometry) as Mesh;
+          const sphere = Sphere3D.clone(mesh.boundingSphere);
+          const shift = Vec3.create(props.radiusOffset * 2, 0, 0);
+          Mesh.transform(mesh, Mat4.fromTranslation(Mat4(), shift));
+          Vec3.add(sphere.center, sphere.center, shift);
+          mesh.setBoundingSphere(sphere);
+          return mesh;
+        },
+      }, -1);
       const common = { ...PD.getDefaultValues(BlobSurfaceMeshParams), blobSize: 60, resolution: 3,
         adjustResolution: false, tryUseGpu: false, cellSize: 10, batchSize: 40 };
       const update = (radiusOffset: number) => visual.createOrUpdate(
@@ -72,6 +88,7 @@ describe('CPU blob grid state across geometry updates', () => {
         for (const offset of [0, 10, 10, 0, 0]) {
           const previous = values.instanceGrid.ref.version;
           const previousRadius = values.invariantBoundingSphere.ref.value.radius;
+          const previousCenter = [...values.invariantBoundingSphere.ref.value.center];
           await update(offset);
           expect(visual.renderObject).toBe(object);
           expect(byId(values)).toEqual(transforms);
@@ -83,11 +100,23 @@ describe('CPU blob grid state across geometry updates', () => {
             if (StructureElement.Loci.is(picked)) expect(picked.elements[0].unit.id).toBe(group.units[j].id);
           }
           const radius = values.invariantBoundingSphere.ref.value.radius;
-          const changed = radius !== previousRadius;
+          expect(radius).toBe(previousRadius);
+          const center = values.invariantBoundingSphere.ref.value.center;
+          expect(center[0]).toBe(27 + offset * 2);
+          const changed = center.some((v, j) => v !== previousCenter[j]);
           const grid = values.instanceGrid.ref.value;
           const minimum = Math.min(...Array.from({ length: grid.cellCount }, (_, j) => grid.cellSpheres[j * 4 + 3]));
-          const row = { moved, offset, previous, version: values.instanceGrid.ref.version, changed, radius, minimum };
-          console.log('CPU043U', JSON.stringify(row));
+          let maxCenterError = 0;
+          for (let c = 0; c < grid.cellCount; c++) {
+            expect(grid.cellOffsets[c+1]-grid.cellOffsets[c]).toBe(1);
+            const j = grid.cellOffsets[c];
+            const matrix = Mat4.fromArray(Mat4(), values.aTransform.ref.value, j*16);
+            const expected = Vec3.transformMat4(Vec3(), center, matrix);
+            maxCenterError = Math.max(maxCenterError, Vec3.distance(expected, Vec3.fromArray(Vec3(), grid.cellSpheres, c*4)));
+          }
+          const row = { moved, offset, previous, version: values.instanceGrid.ref.version, changed, radius, minimum, center, maxCenterError };
+          console.log('CPU043Y', JSON.stringify(row));
+          expect(maxCenterError).toBeLessThan(1e-4);
           expect(grid.cellCount).toBeGreaterThan(1);
           // Each cell must at least include its invariant sphere (all transforms here are rigid).
           expect(minimum + 1e-4).toBeGreaterThanOrEqual(radius);
