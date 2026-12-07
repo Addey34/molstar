@@ -448,7 +448,7 @@ export async function renderTest(
       const tiled = await imagePass.getImageData(SyncRuntimeContext, imageWidth, imageHeight, undefined, test.tiled);
       await context.graphics.waitForGpuCommandsComplete();
       log.errors.push(...tiledImageErrors(whole, tiled, test.tiled));
-      if (test.id.startsWith('tiles/lab044-isolate-')) {
+      if (test.id.startsWith('tiles/lab044-isolate-') || test.id.startsWith('tiles/lab044-extended-')) {
         const diagnostic = tiledImageErrors(whole, tiled, { pixels: 0, line: 0 });
         const mismatch = whole.width !== tiled.width || whole.height !== tiled.height;
         if (mismatch) log.errors.push('lab044: whole/tiled dimensions differ');
