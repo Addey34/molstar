@@ -1,0 +1,65 @@
+name: Dawn targeted failure differential 003
+on:
+  push:
+    branches:
+      - lab/full-gate-dawn-differential-003
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Compare original and marking in fresh test processes
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/dawn-differential"
+          mkdir -p "$root"
+          src=packages/graphics/src/canvas3d/passes/marking.ts
+          testfile=packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts
+          restore() { cp research-lab/full-gate-marking-original.txt "$src"; rm -f "$testfile"; }
+          trap restore EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          for label in original-a marking-a marking-b original-b; do
+            restore
+            if [[ "$label" == marking-* ]]; then
+              cp research-lab/full-gate-marking-candidate.txt "$src"
+              cp research-lab/full-gate-marking-test.txt "$testfile"
+            fi
+            mkdir -p "$root/$label"
+            sha256sum "$src" > "$root/$label/source.txt"
+            for name in webgpu-particle-target-bounds webgpu-prepare-representation; do
+              set +e
+              xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit "packages/plugin/headless/src/_test/$name.test.ts" --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/$label/$name.json" 2>&1 | tee "$root/$label/$name.log"
+              statuses=("${PIPESTATUS[@]}")
+              set -e
+              printf '%s\n' "${statuses[@]}" > "$root/$label/$name.exit"
+              test "${statuses[1]}" = 0
+              echo "DIFFERENTIAL $label $name exit=${statuses[0]}"
+            done
+          done
+          restore
+          git diff --exit-code
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dawn-differential-003
+          path: ${{ runner.temp }}/dawn-differential/
+          retention-days: 14
