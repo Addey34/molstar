@@ -2,6 +2,7 @@
  * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
  *
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Adrian G. <140566147+Addey34@users.noreply.github.com>
  */
 
 // @module-tag medium
@@ -122,6 +123,8 @@ interface Case {
   readonly overlap?: number;
   /** the frame and the target side, where the case's overlap needs larger tiles (default `Size`, `TileTarget`) */
   readonly size?: readonly [frame: number, target: number];
+  /** The frame height for a non-square image; otherwise its width. */
+  readonly height?: number;
   /** the levels a pixel may be off by (default 1), with why */
   readonly levels?: readonly [levels: number, why: string];
   /** the share of the pixels that may be off (default 0.1%), with why */
@@ -238,6 +241,18 @@ const Cases: Case[] = [
       },
     },
   },
+  ...[128, 192, 256].map((target): Case => ({
+    name: `fxaa and sharpening, odd frame, tiles of ${target}`,
+    size: [319, target],
+    height: 223,
+    postprocessing: {
+      antialiasing: {
+        name: 'fxaa',
+        params: PD.getDefaultValues((PostprocessingParams.antialiasing as PD.Mapped<any>).map('fxaa').params),
+      },
+      ...on('sharpening'),
+    },
+  })),
   { name: 'sharpening', postprocessing: on('sharpening') },
   {
     name: 'points, size attenuation',
@@ -397,8 +412,9 @@ describe.skipIf(!WebGPU.module)('a tiled image equals the whole frame (WebGPU)',
     });
     await pass.updateBackground();
     const [size, target] = c.size ?? [Size, TileTarget];
-    const whole = await pass.getPixels(SyncRuntimeContext, size, size);
-    const tiled = await pass.getPixels(SyncRuntimeContext, size, size, { maxTargetSize: target, overlap: c.overlap });
+    const height = c.height ?? size;
+    const whole = await pass.getPixels(SyncRuntimeContext, size, height);
+    const tiled = await pass.getPixels(SyncRuntimeContext, size, height, { maxTargetSize: target, overlap: c.overlap });
     return { whole, tiled, d: compare(whole.data, tiled.data, size, c.levels?.[0]) };
   }
 
@@ -413,9 +429,10 @@ describe.skipIf(!WebGPU.module)('a tiled image equals the whole frame (WebGPU)',
       expect(tiled.grid.tiles.length).toBeGreaterThan(1);
       expect(whole.grid.tiles.length).toBe(1);
       expect(new Set(whole.data).size).toBeGreaterThan(4);
-      expect(d.pixels, JSON.stringify(d)).toBeLessThanOrEqual(size * size * (c.pixels?.[0] ?? 0.001));
+      const area = size * (c.height ?? size);
+      expect(d.pixels, JSON.stringify(d)).toBeLessThanOrEqual(area * (c.pixels?.[0] ?? 0.001));
       expect(d.line, JSON.stringify(d)).toBeLessThanOrEqual(c.line?.[0] ?? 4);
-      if (c.exact) expect(d.differ, JSON.stringify(d)).toBeLessThanOrEqual(size * size * 0.001);
+      if (c.exact) expect(d.differ, JSON.stringify(d)).toBeLessThanOrEqual(area * 0.001);
     });
   }
 
