@@ -5,6 +5,8 @@
  */
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { calculateTransformBoundingSphere } from '@molstar/graphics/gl/renderable/util';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { Box3D } from '@molstar/core/math/geometry/primitives/box3d';
@@ -26,6 +28,8 @@ import { UnitsRepresentation } from '@molstar/graphics/repr/structure/units-repr
 import {
   BlobSurfaceMeshParams,
   BlobSurfaceVisual,
+  createBlobSurfaceMesh,
+  createStructureBlobSurfaceMesh,
   createBlobSurfaceTextureMesh,
   createStructureBlobSurfaceTextureMesh,
   getBlobSurfaceGpuFallbackReason,
@@ -634,4 +638,83 @@ describe.skipIf(!WebGPU.module)('blob surfaces on WebGPU', () => {
       plugin.dispose();
     }
   });
+});
+
+
+describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse', () => {
+  for (const fixture of ['pair-30','pair-60','1cbs'] as const) {
+    for (const kind of ['unit','structure'] as const) {
+      it(`${fixture} ${kind}`, { tags: ['medium'], timeout: 120_000 }, async () => {
+        const { plugin, graphics, structure: initial } = await load1cbs();
+        try {
+          let structure = initial;
+          if (fixture !== '1cbs') {
+            const gap = fixture === 'pair-30' ? 27 : 54;
+            const row = (i: number, x: number) =>
+              `ATOM  ${String(i).padStart(5)}  CA  ALA A${String(i).padStart(4)}    ${x.toFixed(3).padStart(8)}   0.000   0.000  1.00  0.00           C`;
+            const data = await plugin.builders.data.rawData({ data: row(1,0)+'\n'+row(2,gap)+'\nEND\n', label: fixture });
+            const traj = await plugin.builders.structure.parseTrajectory(data,'pdb');
+            const model = await plugin.builders.structure.createModel(traj);
+            structure = (await plugin.builders.structure.createStructure(model)).data as Structure;
+            expect(structure.elementCount).toBe(2);
+          }
+          const unit = structure.units[0];
+          const size = physicalSize(structure);
+          const theme = { size } as Theme;
+          const ctx = { runtime: SyncRuntimeContext, graphics };
+          const blobSize = fixture === 'pair-60' ? 60 : fixture === 'pair-30' ? 30 : 8;
+          const resolution = blobSize === 60 ? 3 : blobSize === 30 ? 1.5 : 0.5;
+          let previous: Mesh | undefined;
+          const digests: string[] = [];
+          for (const radiusOffset of [0,1,0]) {
+            const props = { ...PD.getDefaultValues(BlobSurfaceMeshParams), blobSize, radiusOffset, resolution, adjustResolution: false, tryUseGpu: false };
+            const mesh = kind === 'unit'
+              ? await createBlobSurfaceMesh(ctx, unit, structure, theme, props, previous)
+              : await createStructureBlobSurfaceMesh(ctx, structure, theme, props, previous);
+            if (previous) expect(mesh).toBe(previous);
+            previous = mesh;
+            const field = await (kind === 'unit' ? computeUnitBlobSurface(structure,unit,size,props) : computeStructureBlobSurface(structure,size,props)).run();
+            const reference = await computeMarchingCubesMesh({isoLevel: Math.exp(-props.smoothness)/field.radiusFactor,scalarField:field.field,idField:field.idField}).run();
+            Mesh.transform(reference,field.transform);
+            if (!graphics.capabilities.flatInterpolation) Mesh.uniformTriangleGroup(reference);
+            const hash = (m: Mesh) => {
+              const h = createHash('sha256');
+              for (const a of [m.vertexBuffer.ref.value.subarray(0,m.vertexCount*3),m.normalBuffer.ref.value.subarray(0,m.vertexCount*3),m.groupBuffer.ref.value.subarray(0,m.vertexCount),m.indexBuffer.ref.value.subarray(0,m.triangleCount*3)]) h.update(new Uint8Array(a.buffer,a.byteOffset,a.byteLength));
+              return h.digest('hex');
+            };
+            expect(mesh.vertexCount).toBeGreaterThan(0);
+            expect(mesh.vertexCount).toBe(reference.vertexCount);
+            expect(mesh.triangleCount).toBe(reference.triangleCount);
+            const digest=hash(mesh);
+            expect(digest).toBe(hash(reference));
+            digests.push(digest);
+            const sphere=mesh.boundingSphere;
+            const old=getBlobSurfaceBoundingSphere(Sphere3D(),kind==='unit'?unit.boundary.sphere:structure.boundary.sphere,field.maxAtomRadius,props,field.resolution);
+            expect(Vec3.distance(sphere.center,old.center)).toBe(0);
+            expect(sphere.radius).toBeGreaterThanOrEqual(old.radius-1e-8);
+            expect(sphere.extrema).toBeUndefined();
+            const v=mesh.vertexBuffer.ref.value;
+            let max=0,oldOutside=0;
+            for(let i=0;i<mesh.vertexCount;++i){
+              const d=Math.hypot(v[3*i]-sphere.center[0],v[3*i+1]-sphere.center[1],v[3*i+2]-sphere.center[2]);
+              max=Math.max(max,d);
+              if(d>old.radius+1e-4) ++oldOutside;
+            }
+            expect(max).toBeLessThanOrEqual(sphere.radius+1e-4);
+            const mats=new Float32Array(2*16);
+            Mat4.toArray(Mat4.identity(),mats,0);
+            Mat4.toArray(Mat4.fromTranslation(Mat4(),Vec3.create(6,4,0)),mats,16);
+            const combined=calculateTransformBoundingSphere(sphere,mats,2,0);
+            for(let j=0;j<2;++j) for(let i=0;i<mesh.vertexCount;++i) {
+              const d=Math.hypot(v[3*i]+j*6-combined.center[0],v[3*i+1]+j*4-combined.center[1],v[3*i+2]-combined.center[2]);
+              expect(d).toBeLessThanOrEqual(combined.radius+1e-4);
+            }
+            console.log('LAB blob043e row',JSON.stringify({fixture,kind,radiusOffset,vertices:mesh.vertexCount,oldRadius:old.radius,radius:sphere.radius,max,oldOutside,digest}));
+          }
+          expect(digests[2]).toBe(digests[0]);
+          expect(graphics.takeErrors?.()??[]).toEqual([]);
+        } finally { plugin.dispose(); }
+      });
+    }
+  }
 });

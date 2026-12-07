@@ -90,9 +90,22 @@ export const StructureBlobSurfaceMeshParams = {
 };
 export type StructureBlobSurfaceMeshParams = typeof StructureBlobSurfaceMeshParams;
 
-//
+// Lab only: keep the original center and radius floor, but bound the actual vertices.
+function boundCpuBlobMesh(mesh: Mesh, sphere: Sphere3D) {
+  const { center } = sphere;
+  const vertices = mesh.vertexBuffer.ref.value;
+  let maxSq = sphere.radius * sphere.radius;
+  for (let i = 0, end = 3 * mesh.vertexCount; i < end; i += 3) {
+    const x = vertices[i] - center[0], y = vertices[i + 1] - center[1], z = vertices[i + 2] - center[2];
+    maxSq = Math.max(maxSq, x*x + y*y + z*z);
+  }
+  sphere.radius = Math.sqrt(maxSq);
+  // Atom extrema do not necessarily bound the mesh after instance transforms.
+  sphere.extrema = undefined;
+  sphere.extremaRadius = undefined;
+}
 
-async function createBlobSurfaceMesh(
+export async function createBlobSurfaceMesh(
   ctx: VisualContext,
   unit: Unit,
   structure: Structure,
@@ -124,6 +137,7 @@ async function createBlobSurfaceMesh(
   }
 
   const sphere = getBlobSurfaceBoundingSphere(Sphere3D(), unit.boundary.sphere, maxAtomRadius, props, gridResolution);
+  boundCpuBlobMesh(surface, sphere);
   surface.setBoundingSphere(sphere);
   checkBlobSurfaceBoundingSphere(surface.vertexBuffer.ref.value, surface.vertexCount, sphere);
 
@@ -153,7 +167,7 @@ export function BlobSurfaceMeshVisual(materialId: number): UnitsVisual<BlobSurfa
 
 //
 
-async function createStructureBlobSurfaceMesh(
+export async function createStructureBlobSurfaceMesh(
   ctx: VisualContext,
   structure: Structure,
   theme: Theme,
@@ -190,6 +204,7 @@ async function createStructureBlobSurfaceMesh(
     props,
     gridResolution,
   );
+  boundCpuBlobMesh(surface, sphere);
   surface.setBoundingSphere(sphere);
   checkBlobSurfaceBoundingSphere(surface.vertexBuffer.ref.value, surface.vertexCount, sphere);
 

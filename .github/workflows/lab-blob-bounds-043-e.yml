@@ -1,0 +1,53 @@
+name: Lab blob bounds 043-E
+on:
+  push:
+    branches:
+      - lab/blob-bounds-043-e
+permissions:
+  contents: read
+concurrency:
+  group: lab-blob-bounds-043-e
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - name: Cache native backends
+        uses: actions/cache@v6
+        with:
+          path: .cache/native
+          key: native-webgpu-${{ runner.os }}-node22-${{ hashFiles('scripts/native.mjs') }}
+      - name: Install Dawn
+        run: pnpm native:install -- --webgpu
+      - name: Run existing and diagnostic native tests
+        env:
+          MOLSTAR_REQUIRE_WEBGPU: '1'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/blob-043-e"
+          mkdir -p "$root"
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-blob-surface.test.ts --mode pr --maxWorkers=1 --reporter=verbose --testTimeout=180000 --hookTimeout=180000 2>&1 | tee "$root/run.log"
+          python3 research-lab/blob-audit-043-e.py "$root"
+      - name: Preserve bounds evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-bounds-043-e
+          path: ${{ runner.temp }}/blob-043-e/
+          retention-days: 14
