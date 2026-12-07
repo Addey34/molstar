@@ -638,7 +638,7 @@ async function collectRows(page, profile, results, rows) {
       timeMs: r.timeMs,
       warnings: r.warnings,
     };
-    if (r.id.startsWith('tiles/lab044-')) console.log('LAB tiles044 row ' + JSON.stringify({ profile, ...row }));
+    if (r.id.startsWith('tiles/lab044-') || r.id.startsWith('tiles/lab045-reach-')) console.log('LAB tiles044 row ' + JSON.stringify({ profile, ...row }));
     // a hung page answers nothing: its rows have no images
     if (r.status !== 'skipped' && !results.hung) {
       const image = (kind) => page.evaluate(([id, k]) => window.__visualTestImage(id, k), [r.id, kind]);
