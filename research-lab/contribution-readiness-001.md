@@ -181,3 +181,28 @@ Bloom diagnostic 47781269538 job 146500545741 completed ABBA: both radialGradien
 FXAA 045-S 47781198534: all three workflow jobs failed diagnostics. 66 logged comparisons total, zero >1 level; 6-step selector accidentally matches 16-step test as well, so not 66 distinct intended comparisons. Original SIGABRT in 6 and 12 jobs, compatible SIGABRT in 16; other invocations exit zero. The complete original 16-step test has 18 one-level differences across two pattern-2 placements. No discriminating original failure at existing >1 tolerance. Source of Mol* shared WebGPU harness documents that retaining GPU owner via requestDevice closure prevents Dawn crash on collection. 045-T experiment uses same requestDevice closure and ownsDevice:true, exact anchored iteration selection, fixed-size allocations retained; no claim that GC caused earlier abort. Branch lab/fxaa-identical-input-045-t, test commit aff9f7add7c3ab73e1782929d0e203b232d30814, workflow 83ee9e2ef95826a714516df851548fc7f1c41d04, run 47781841747. Do not repeat synthetic tests indefinitely if no regression at one-level tolerance. 
 
 Independent 045-U runs established 12-case visual differential (original A/B and candidate, 36 cases) on exact filter-aware shader from 045-Q, blob e91ffe1dde0327120a9861b571a4bf8ed6f470f7, branch lab/fxaa-compatible-visual-045-u, commit affde40fb10dea9c33171c6603c1c5525c9222f0, run 47781909590. Uses previous K scene and audit unchanged. Requires all candidate native thresholds, records inter-backend divergences separately. Pending. No candidate branch promotion, no main or upstream changes.
+
+## Contribution readiness after maintainer response — 2026-12-07
+
+Bloom R2 Build 47774258328 now 9/9 successful after exact Dawn retry, job 146502645187: 3039 passed, 13 skipped, 336 files passed, 1 skipped. Previous cancellation and two failed tests remain in record; 044-L ABBA 8/8 focused controls passed. BLOOM_BUILD_QUALIFIED (after retry, not first attempt).
+
+FXAA 045-T run 47781841747: three jobs successful, exact one iteration test per invocation, 36 placement comparisons per shader completed. Original all within one level (max1 per search length); compatible all byte-identical (max0). Both pass stated tolerance, so this is not a discriminating regression at that tolerance. No further synthetic retry needed. FXAA 045-U run 47781909590: original A/B 5/12 native cases pass, compatible 12/12; same native counts as original candidate, seven cross-backend failures remain. Direct filter regression 045-O and compatible integration 045-Q still valid. No physical GPU performance measurement yet. 
+
+CPU submission preflight: upstream master remains a1748dced5c8643b5d4f22285d1543de0ba35408; candidate 36fd6caaaca5012f6a99d7d0ed41a419b2b65a49 is four commits ahead, zero behind, three files, 134 additions and one deletion (19 source additions, one source deletion; 112 test additions, three changelog lines). Upstream CPU unit and structure paths still assign heuristic sphere then diagnose; candidate expands actual bounds before assignment and clears stale extrema when present. Searches for open blob and bounding-sphere issues and blob PRs found no directly matching report (search relevance imperfect; not proof no duplicate). Exact final targeted run 47763466174 green and Build 47764083575 9/9 green after retry. Maintainer response on #2090 says compact symbol fix will be included in 5.14, not general AI policy approval. Owner reports posting a short thanks. No upstream submission authorized in this step.
+
+### Proposed next CPU contribution (draft only)
+
+Title: Ensure CPU blob surface bounds enclose extracted mesh vertices
+
+CPU blob surfaces can be assigned a bounding sphere that does not contain all extracted vertices. This violates the bounds used by the rendering pipeline, including transformed instances.
+
+The patch keeps the existing heuristic center and radius as a lower bound, then expands the radius to enclose the extracted CPU mesh vertices before assigning its bounding sphere. Both unit and structure CPU visuals use the same local helper. GPU extraction is unchanged.
+
+Regression tests exercise both visuals with two atoms separated by 54 Å, blob size 60, resolution 3, radius offsets 0/1/0, and four rotated/translated instances. They fail on geometric confinement before the fix and pass afterward. Related tests (37) and the official Build jobs (9/9 after retries) pass. Initial Build failures and differential controls are documented separately.
+
+- [Candidate diff](https://github.com/Addey34/molstar/compare/a1748dced5c8643b5d4f22285d1543de0ba35408...36fd6caaaca5012f6a99d7d0ed41a419b2b65a49)
+- [Differential tests](https://github.com/Addey34/molstar/actions/runs/47762299227)
+- [Targeted qualification](https://github.com/Addey34/molstar/actions/runs/47763466174)
+- [Full Build](https://github.com/Addey34/molstar/actions/runs/47764083575)
+
+Implementation and tests prepared with ChatGPT under my direction. This is a draft for owner review, not a posted PR. Scope excludes GPU blob bounds and does not claim that visual culling artifacts were reproduced in all rendering environments. No source or default branch change in this step.
