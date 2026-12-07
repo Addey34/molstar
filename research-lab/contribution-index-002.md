@@ -12,9 +12,9 @@ This is the current compact index; the chronological evidence and unsuccessful r
 | CPU Blob bounds | `36fd6caaaca5012f6a99d7d0ed41a419b2b65a49` | [9/9 after documented retry](https://github.com/Addey34/molstar/actions/runs/47764083575) | [043-P](https://github.com/Addey34/molstar/actions/runs/47762299227): two CPU visual paths fail original enclosure assertion and pass candidate |
 | Temporal marking | `6cbf0cfb6944819108aa29a2fe814e743738e369` | [9/9 after documented retries](https://github.com/Addey34/molstar/actions/runs/47764099289) | [037-R4](https://github.com/Addey34/molstar/actions/runs/47752092015): interactive 4/12 to 12/12, full 8/12 to 12/12; [037-R6](https://github.com/Addey34/molstar/actions/runs/47763290839): focused 5/6 to 6/6 |
 | Bloom R2 | `64a0d54d3bd35d8c0d868b9407373b04db955b19` | [9/9 after documented retry](https://github.com/Addey34/molstar/actions/runs/47774258328) | [044-K](https://github.com/Addey34/molstar/actions/runs/47773543140): three native tests fail original (5667/11217/13701 pixels beyond one level), pass candidate (0/0/0) |
-| FXAA | `63832766a87a96a663d75f16bc01140ac25e7683` | [8/9 passed; GL retry active at snapshot](https://github.com/Addey34/molstar/actions/runs/47805478750) | [045-Y R3](https://github.com/Addey34/molstar/actions/runs/47805523293): original 240 pixels and 9 on one line; candidate 1 and 1, overall exit0 |
+| FXAA | `63832766a87a96a663d75f16bc01140ac25e7683` | [9/9 after documented GL retry](https://github.com/Addey34/molstar/actions/runs/47805478750) | [045-Y R3](https://github.com/Addey34/molstar/actions/runs/47805523293): original 240 pixels and 9 on one line; candidate 1 and 1, overall exit0 |
 
-Four candidates are Build-qualified; FXAA exact visual and Dawn gates are green, last official GL retry not yet verified. Every candidate has its own changelog and tests; no lab workflows inside candidate diffs. The five independent diffs total 19 files, +582/-13 lines; production changes +126/-9. This is not a qualified combined branch.
+All five independent candidates are Build-qualified (45/45 official jobs in their final runs). FXAA exact visual and Dawn gates are green. Its final GL retry, job 146594798593, passed 1139 tests with 1209 skipped, including the radial-gradient case. The first R3 GL failure and the successful four-way differential remain documented. All five candidates are frozen for this phase, not authorized for upstream submission. Every candidate has its own changelog and tests; no lab workflows inside candidate diffs. The five independent diffs total 19 files, +582/-13 lines; production changes +126/-9. This is not a qualified combined branch.
 
 ## Dependency and sequencing
 
@@ -35,7 +35,7 @@ Four candidates are Build-qualified; FXAA exact visual and Dawn gates are green,
 
 ## Next decision and stop rule
 
-1. Inspect final FXAA official GL retry; if passed, freeze this exact head and record 9/9 after retry. If failed, inspect specific failure and controls before any further retry.
+1. Final FXAA official GL retry passed; freeze exact head 63832766a87a96a663d75f16bc01140ac25e7683. No further CI reruns without new evidence or source changes.
 2. Keep publication on hold. Issue #2090 maintainer indicated intent to include earlier compact fix in 5.14, not approval of these independent candidates. Actual release inclusion not established.
 3. No new speculative correction program until useful new evidence, a maintainer request, or explicit owner direction. Recheck upstream base and duplication before any authorized submission.
 4. If physical GPU qualification is requested: compare pinned original and exact final source on same hardware/backend, with warm-up and balanced order, fixed resolution/scene/settings, GPU timestamps if supported, separate CPU submission/compile/readback metrics, raw samples and driver/adapter metadata. Do not treat hosted software timings as physical GPU data. No access to owner's local GPU from this connector.
