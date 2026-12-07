@@ -162,7 +162,7 @@ export const TileCases: VisualTestCase[] = [
   tiles(
     'fxaa/sharpening-odd-size',
     pp({
-      antialiasing: { name: 'fxaa', params: { ...PD.getDefaultValues(FxaaParams), iterations: 12 } },
+      antialiasing: { name: 'fxaa', params: { ...PD.getDefaultValues(FxaaParams), iterations: 6 } },
       sharpening: { name: 'on', params: PD.getDefaultValues(CasParams) },
     }),
     { size: { width: 319, height: 223 }, tiled: { maxTargetSize: 128 } },
