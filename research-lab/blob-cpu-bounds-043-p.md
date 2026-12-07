@@ -1,0 +1,3 @@
+# 043-P standalone CPU regression
+
+Clean candidate 07a156d9e6388197663f7e662cd1cf310120ac9b based on a1748dced5c8643b5d4f22285d1543de0ba35408. Its two regression tests exercise public visual constructors with a synthetic two-atom PDB, no graphics context and real render values. The workflow reuses the exact upstream file in the original run and requires both tests to fail specifically on geometric confinement, then both to pass with the candidate. Existing 043-F evidence covers exact geometry digest and repeated updates with native backend. No changes to upstream or main.

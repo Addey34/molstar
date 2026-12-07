@@ -1,0 +1,55 @@
+name: Lab CPU blob bounds standalone regression
+on:
+  push:
+    branches:
+      - lab/blob-cpu-bounds-043-p
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the regression on original and candidate
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/blob-043-p"
+          mkdir -p "$root"
+          source="packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts"
+          cp "$source" "$root/candidate.ts"
+          trap 'cp "$root/candidate.ts" "$source"' EXIT
+          for variant in original candidate; do
+            if [ "$variant" = original ]; then
+              cp research-lab/blob-original-043-p.txt "$source"
+            else
+              cp "$root/candidate.ts" "$source"
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/blob-surface-visual-bounds.test.ts --mode pr --maxWorkers=1 --reporter=json --outputFile="$root/$variant.json" 2>&1 | tee "$root/$variant.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$variant.exit"
+            test "${statuses[1]}" = 0
+          done
+          cp "$root/candidate.ts" "$source"
+          git diff --exit-code -- "$source"
+          python3 research-lab/blob-audit-043-p.py "$root"
+      - name: Preserve regression reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-cpu-bounds-043-p
+          path: ${{ runner.temp }}/blob-043-p/
+          retention-days: 14
