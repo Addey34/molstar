@@ -4,21 +4,21 @@ Reference upstream commit: `a1748dced5c8643b5d4f22285d1543de0ba35408`. All candi
 
 ## Candidate 1: CPU blob surface bounds
 
-- Branch: `candidate/blob-cpu-bounds-043`, head `07a156d9e6388197663f7e662cd1cf310120ac9b`.
+- Branch: `candidate/blob-cpu-bounds-043`, head `36fd6caaaca5012f6a99d7d0ed41a419b2b65a49`.
 - Suggested title: Ensure CPU blob surface bounds enclose extracted mesh vertices.
 - Problem: an atom-derived heuristic can underestimate a blob's generated surface; atom extrema are also unsafe for bounds transformed across instances.
 - Change: preserve heuristic center and radius floor, expand radius to include actual vertices, discard invalid extrema metadata. Both CPU visual paths. No private constructor exports.
 - Evidence: [043-F](https://github.com/Addey34/molstar/actions/runs/47753284405), 18 exact geometry digests and 6 original transformed violation rows reduced to zero; [043-G](https://github.com/Addey34/molstar/actions/runs/47754653780), 162 comparisons of bounds strategies. Original radius floor deliberately retained; culling tightness not claimed optimal.
-- New standalone visual regression tests: [043-P](https://github.com/Addey34/molstar/actions/runs/47762299227), green: both unit and structure tests failed specifically on geometric confinement with original code and passed with candidate. Run typecheck, formatting and project-required tests before readiness.
+- New standalone visual regression tests: [043-P](https://github.com/Addey34/molstar/actions/runs/47762299227), green: both unit and structure tests failed specifically on geometric confinement with original code and passed with candidate. [043-Q](https://github.com/Addey34/molstar/actions/runs/47763274673): both differential tests and all 37 related tests passed; graphics production typecheck passed. Biome required parentheses around the test angle expression, fixed on the current candidate. [043-Q R2](https://github.com/Addey34/molstar/actions/runs/47763466174) requalifies the exact formatted candidate. Changelog and source headers now included. Remaining: full project checks, update against current upstream if authorized.
 - Draft PR description: The initial sphere is based on atomic bounds, but blob extraction can generate vertices beyond it. Use the actual CPU mesh vertices to expand the sphere and avoid carrying atom extrema into instance-bound calculations. The regression exercises both visual paths and repeated radius-offset changes.
 
 ## Candidate 2: temporal marking depth
 
-- Branch: `candidate/marking-temporal-037-r5`, head `38d6110d9e33b0d91f76b0b613fc6f47bf2b5e16`.
+- Branch: `candidate/marking-temporal-037-r5`, head `6cbf0cfb6944819108aa29a2fe814e743738e369`.
 - Suggested title: Avoid reusing shifted scene depth when all objects are marked.
 - Change: one condition in getSceneDepth, so all-marked shifted samples do not reuse an opaque depth image where there is nothing unmarked to occlude marking.
 - Evidence: [037-R4](https://github.com/Addey34/molstar/actions/runs/47752092015); 12/12 interactive and full comparisons agree with an independent public-props control, vs original 4/12 interactive and 8/12 full.
-- Remaining: integrate a minimal visual regression without lab-wide trace hooks; validate partially marked, transparent/volume, pipeline prewarm/asIfMarked cases and comments. The clean candidate has not itself run CI.
+- [037-R6](https://github.com/Addey34/molstar/actions/runs/47763290839): six focused policy regressions integrated into the candidate, original 5 pass / 1 expected fail, candidate 6/6; related suite 83/83; changed-file Biome, changelog Prettier, test exports and graphics production TypeScript build all pass. Tests call the existing private depth-selection method without GPU allocation; they complement but do not replace the visual oracle. Changelog and source headers included. Remaining: full project checks, review pipeline prewarm/asIfMarked and broader visual interactions; minimal standard visual regression if maintainers prefer it. No current upstream rebase yet.
 - Draft PR description: With temporal jitter, scene depth can differ from the depth needed by marking. Where every object is marked, use the existing fallback path rather than reusing shifted depth. A public ghost-edge control provides a reference for the fully marked opaque scene.
 
 ## Candidate 3: bloom texel lattice
