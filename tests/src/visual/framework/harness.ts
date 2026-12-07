@@ -448,6 +448,9 @@ export async function renderTest(
       const tiled = await imagePass.getImageData(SyncRuntimeContext, imageWidth, imageHeight, undefined, test.tiled);
       await context.graphics.waitForGpuCommandsComplete();
       log.errors.push(...tiledImageErrors(whole, tiled, test.tiled));
+      if (test.id === 'tiles/fxaa/sharpening-odd-size') {
+        log.warnings.push('FXAA045Y ' + JSON.stringify({ width: whole.width, height: whole.height, diagnostic: tiledImageErrors(whole, tiled, { pixels: 0, line: 0 }) }));
+      }
       image.data.set(whole.data);
     }
     if (options.drawLists && drawLists.replayed === replayed)
