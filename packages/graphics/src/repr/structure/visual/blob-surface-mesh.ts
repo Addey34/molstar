@@ -90,14 +90,16 @@ export const StructureBlobSurfaceMeshParams = {
 };
 export type StructureBlobSurfaceMeshParams = typeof StructureBlobSurfaceMeshParams;
 
-// Lab only: keep the original center and radius floor, but bound the actual vertices.
+/** Keep the heuristic center and radius floor, but include every extracted vertex. */
 function boundCpuBlobMesh(mesh: Mesh, sphere: Sphere3D) {
   const { center } = sphere;
   const vertices = mesh.vertexBuffer.ref.value;
   let maxSq = sphere.radius * sphere.radius;
   for (let i = 0, end = 3 * mesh.vertexCount; i < end; i += 3) {
-    const x = vertices[i] - center[0], y = vertices[i + 1] - center[1], z = vertices[i + 2] - center[2];
-    maxSq = Math.max(maxSq, x*x + y*y + z*z);
+    const x = vertices[i] - center[0];
+    const y = vertices[i + 1] - center[1];
+    const z = vertices[i + 2] - center[2];
+    maxSq = Math.max(maxSq, x * x + y * y + z * z);
   }
   sphere.radius = Math.sqrt(maxSq);
   // Atom extrema do not necessarily bound the mesh after instance transforms.
