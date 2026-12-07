@@ -1,0 +1,79 @@
+name: FXAA matched scene differential 045-V
+on:
+  push:
+    branches:
+      - lab/fxaa-matched-scene-045-v
+permissions:
+  contents: read
+jobs:
+  matched:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Matched native scene with unchanged standard tolerance
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/fxaa045v"
+          mkdir -p "$root"
+          src=packages/graphics/src/gl/webgpu/shader/fxaa.wgsl.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original-a compatible-a compatible-b original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=a1748dced5c8643b5d4f22285d1543de0ba35408 -- "$src"
+            fi
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-fxaa-matched-scene.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "$code" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("original-a","compatible-a","compatible-b","original-b"):
+              rows=[json.loads(l.split("FXAA045V ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "FXAA045V {" in l]
+              assert len(rows)==6,(variant,len(rows))
+              assert {r["name"] for r in rows}=={"plain","fxaa","outline","cas128","cas192","cas256"}
+              assert all(r["repeat"]["differ"]==0 and r["tiles"]>1 for r in rows)
+              failures=[r["name"] for r in rows if r["pixels"]>319*223*0.001 or r["line"]>4]
+              code=(root/f"{variant}.exit").read_text().strip()
+              assert code==("1" if failures else "0"),(variant,failures,code)
+              print("FXAA045V summary",variant,json.dumps(rows),"failures",failures)
+              data[variant]={r["name"]:r for r in rows}
+              if variant.startswith("compatible"):
+                  assert not failures,(variant,failures)
+          for a,b in (("original-a","original-b"),("compatible-a","compatible-b")):
+              assert data[a]==data[b],(a,b,"non-repeatable metrics")
+          assert data["original-a"]["plain"]==data["compatible-a"]["plain"],"unrelated control changed"
+          old=[name for name,r in data["original-a"].items() if r["pixels"]>319*223*0.001 or r["line"]>4]
+          print("FXAA045V verdict", "DISCRIMINATING_REGRESSION" if old else "COMPATIBILITY_ONLY",old)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxaa-matched-scene-045-v
+          path: ${{ runner.temp }}/fxaa045v/
+          retention-days: 14
