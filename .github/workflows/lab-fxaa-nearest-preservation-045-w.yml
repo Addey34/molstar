@@ -1,8 +1,8 @@
-name: FXAA nearest preservation 045-W
+name: FXAA nearest preservation 045-W R2
 on:
   push:
     branches:
-      - lab/fxaa-nearest-preservation-045-w
+      - lab/fxaa-nearest-preservation-045-w-r2
 permissions:
   contents: read
 jobs:
