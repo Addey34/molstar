@@ -1130,3 +1130,22 @@ RendererCases.push(
     }),
   ),
 );
+
+
+// Lab 037-R4: no unmarked occluder exists when both opaque representations are marked.
+// ghostEdgeStrength=1 is a public-props control that disables the depth test in that state.
+for (const name of ['off-2-no-aa', 'temporal-2-no-aa', 'temporal-4-smaa']) {
+  const source = RendererCases.find(c => c.id === 'renderer/marking/temporal035-' + name);
+  if (!source) throw new Error('Missing source case');
+  for (const ghost of [0.3, 1]) {
+    RendererCases.push({
+      ...source,
+      id: `renderer/marking/temporal035-oracle-${name}-ghost-${ghost === 1 ? '100' : '30'}`,
+      description: 'All-marked opaque scene: compare the depth-tested marking to the public no-depth control.',
+      canvasProps: {
+        ...source.canvasProps,
+        marking: { ...PD.getDefaultValues(MarkingParams), enabled: true, ghostEdgeStrength: ghost },
+      },
+    });
+  }
+}
