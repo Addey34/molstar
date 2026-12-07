@@ -250,3 +250,13 @@ for (const mask of [0, 1, 2, 4, 8, 15]) {
   const effects = Object.assign({}, ...localEffects.filter((_, i) => mask & (1 << i)));
   TileCases.push(tiles(`lab044-isolate-local-${mask}`, pp(effects), isolationFrame));
 }
+
+
+// Lab 044-C: isolate the rounded mip-grid dimensions with the same tile limit and scene.
+for (const [w,h] of [[320,224],[319,224],[320,223],[319,223]] as const) {
+  for (const [name,reach] of [['short',0.02],['long',0.25]] as const) {
+    TileCases.push(tiles(`lab044-isolate-lattice-${w}x${h}-${name}`, pp({
+      bloom: { name: 'on', params: { ...bloom, mode: 'luminosity', threshold: 0, reach } },
+    }), { size: { width: w, height: h }, tiled: { maxTargetSize: 128 } }));
+  }
+}
