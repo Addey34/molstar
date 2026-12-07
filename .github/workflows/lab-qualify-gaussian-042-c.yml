@@ -1,0 +1,51 @@
+name: Lab qualify Gaussian row pruning
+on:
+  push:
+    branches:
+      - lab/qualify-gaussian-042-c
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate exact candidate and targeted regression
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/gaussian-042-c"
+          mkdir -p "$root"
+          test "$(git rev-parse HEAD^)" = 8f486651f55bff033348a3e9447e433f16f1b43a
+          git diff --exit-code HEAD^ HEAD -- packages/core .v6/changelogs
+          git rev-parse HEAD HEAD^ > "$root/commits.txt"
+          pnpm test:unit packages/core/src/math/geometry/_test/gaussian-density.test.ts packages/core/src/math/geometry/marching-cubes/_test/algorithm.test.ts --mode pr --maxWorkers=1 2>&1 | tee "$root/regression.log"
+      - name: Native quality gates
+        if: success()
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/gaussian-042-c"
+          pnpm exec biome format packages/core/src/math/geometry/gaussian-density/cpu.ts packages/core/src/math/geometry/_test/gaussian-density.test.ts 2>&1 | tee "$root/format-ts.log"
+          pnpm exec prettier --check .v6/changelogs/perf-gaussian-density.md 2>&1 | tee "$root/format-md.log"
+          pnpm lint 2>&1 | tee "$root/lint.log"
+          pnpm exec tsc -b packages/core --pretty false 2>&1 | tee "$root/typecheck-core.log"
+          pnpm test:unit packages/core --mode pr --maxWorkers=2 2>&1 | tee "$root/core-pr.log"
+      - name: Preserve qualification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaussian-042-c
+          path: ${{ runner.temp }}/gaussian-042-c/
+          retention-days: 14
