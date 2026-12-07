@@ -20,6 +20,7 @@ import { computeMarchingCubesMesh } from '@molstar/graphics/geo/util/marching-cu
 import type { GraphicsContext } from '@molstar/graphics/gl/context';
 import type { TimerResult } from '@molstar/graphics/gl/timer';
 import type { WebGPUContext } from '@molstar/graphics/gl/webgpu/context';
+import { asWebGPUStorageBuffer } from '@molstar/graphics/gl/webgpu/compute';
 import type { TextureMesh } from '@molstar/graphics/geo/geometry/texture-mesh/texture-mesh';
 import { openComputeBatch } from '@molstar/graphics/gl/compute/batch';
 import { getBlobShMaxDegree } from '@molstar/graphics/gl/compute/blob-surface';
@@ -48,6 +49,63 @@ import type { PluginContext } from '@molstar/plugin/context';
 import { DefaultPluginSpec } from '@molstar/plugin/default-spec';
 import { createWebGPUPlugin } from './webgpu-plugin.js';
 import { WebGPU } from './webgpu-module.js';
+
+
+/** Lab only: reduce distances of drawn indexed vertices directly from the packed arena. */
+async function labReduceRadius(graphics: GraphicsContext, mesh: TextureMesh, center: Vec3, count: number) {
+  const compute = graphics.compute!;
+  const device = (graphics as WebGPUContext).device;
+  const shader = device.createShaderModule({ code: /* wgsl */ `
+@group(0) @binding(0) var<storage, read> table: array<u32>;
+@group(0) @binding(1) var<storage, read> vertices: array<u32>;
+@group(0) @binding(2) var<storage, read> triangles: array<u32>;
+@group(0) @binding(3) var<storage, read> params: array<u32>;
+@group(0) @binding(4) var<storage, read_write> result: atomic<u32>;
+var<workgroup> maxima: array<f32,64>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation_index) lane: u32,
+        @builtin(num_workgroups) groups: vec3<u32>) {
+  let base=params[0]; let count=params[1];
+  let c=vec3<f32>(bitcast<f32>(params[2]),bitcast<f32>(params[3]),bitcast<f32>(params[4]));
+  let minP=vec3<f32>(bitcast<f32>(table[base+4u]),bitcast<f32>(table[base+5u]),bitcast<f32>(table[base+6u]));
+  let step=vec3<f32>(bitcast<f32>(table[base+7u]),bitcast<f32>(table[base+8u]),bitcast<f32>(table[base+9u]));
+  let first=table[base+11u]*3u;
+  var m=0.0;
+  for(var i=id.x;i<count;i+=groups.x*64u) {
+    let v=triangles[first+i]*3u;
+    let a=vertices[v]; let b=vertices[v+1u];
+    let q=vec3<f32>(f32(a&65535u),f32(a>>16u),f32(b&65535u));
+    let delta=minP+q*step-c;
+    m=max(m,dot(delta,delta));
+  }
+  maxima[lane]=m;
+  workgroupBarrier();
+  for(var stride=32u;stride>0u;stride>>=1u) {
+    if(lane<stride) { maxima[lane]=max(maxima[lane],maxima[lane+stride]); }
+    workgroupBarrier();
+  }
+  if(lane==0u) { atomicMax(&result,bitcast<u32>(maxima[0])); }
+}
+` });
+  const pipeline = device.createComputePipeline({ layout:'auto',compute:{module:shader,entryPoint:'main'} });
+  const params=compute.createBuffer(20,'lab radius parameters');
+  const result=compute.createBuffer(4,'lab radius scalar');
+  try {
+    const words=new Uint32Array(5);
+    words[0]=mesh.arena.tableBase.ref.value; words[1]=count;
+    new Float32Array(words.buffer).set(center,2);
+    params.write(words); result.write(new Uint32Array(1));
+    const buffers=[mesh.arena.table.ref.value!,mesh.arena.vertices.ref.value!,mesh.arena.triangles.ref.value!,params,result];
+    const bindGroup=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:buffers.map((b,binding)=>({binding,resource:{buffer:asWebGPUStorageBuffer(b).getGPUBuffer()}}))});
+    compute.submit();
+    const encoder=device.createCommandEncoder();
+    const pass=encoder.beginComputePass();
+    pass.setPipeline(pipeline);pass.setBindGroup(0,bindGroup);
+    pass.dispatchWorkgroups(Math.max(1,Math.min(65535,Math.ceil(count/64))));
+    pass.end();device.queue.submit([encoder.finish()]);
+    return Math.sqrt(new Float32Array(await result.readAsync())[0]);
+  } finally { params.destroy(); result.destroy(); }
+}
 
 type Props = PD.Values<typeof StructureBlobSurfaceMeshParams>;
 
@@ -766,6 +824,13 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
                 }
                 fixedRadius = Math.max(fixedRadius, Math.hypot(gpu.vertices[4*i]-fixedCenter[0],gpu.vertices[4*i+1]-fixedCenter[1],gpu.vertices[4*i+2]-fixedCenter[2]));
               }
+              const gpuRadius = await labReduceRadius(graphics,gpuMesh,fixedCenter,gpu.vertexCount);
+              expect(Number.isFinite(gpuRadius)).toBe(true);
+              const error = Math.abs(gpuRadius-fixedRadius);
+              expect(error).toBeLessThanOrEqual(1e-3);
+              const pad = 1e-4 + 16 * 2**-23 * (Math.max(...fixedCenter.map(Math.abs), ...box.min.map(Math.abs), ...box.max.map(Math.abs)) + gpuRadius);
+              expect(gpuRadius+pad).toBeGreaterThanOrEqual(fixedRadius);
+              console.log('LAB blob043k reduction',JSON.stringify({fixture,kind,radiusOffset,vertices:gpu.vertexCount,gpuRadius,fixedRadius,error,pad,bytes:4}));
               const vertexCenter = Vec3.create((vmin[0]+vmax[0])/2,(vmin[1]+vmax[1])/2,(vmin[2]+vmax[2])/2);
               const vertexBoxRadius = Math.hypot(vmax[0]-vertexCenter[0],vmax[1]-vertexCenter[1],vmax[2]-vertexCenter[2]);
               let vertexRadius = 0;
