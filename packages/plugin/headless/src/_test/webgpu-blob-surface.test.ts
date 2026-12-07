@@ -692,7 +692,8 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
             const old=getBlobSurfaceBoundingSphere(Sphere3D(),kind==='unit'?unit.boundary.sphere:structure.boundary.sphere,field.maxAtomRadius,props,field.resolution);
             expect(Vec3.distance(sphere.center,old.center)).toBe(0);
             expect(sphere.radius).toBeGreaterThanOrEqual(old.radius-1e-8);
-            expect(sphere.extrema).toBeUndefined();
+            const baseline = process.env.LAB_BLOB_BASELINE === '1';
+            if (!baseline) expect(sphere.extrema).toBeUndefined();
             const v=mesh.vertexBuffer.ref.value;
             let max=0,oldOutside=0;
             for(let i=0;i<mesh.vertexCount;++i){
@@ -700,16 +701,39 @@ describe.skipIf(!WebGPU.module)('lab 043-E actual CPU visual geometry and reuse'
               max=Math.max(max,d);
               if(d>old.radius+1e-4) ++oldOutside;
             }
-            expect(max).toBeLessThanOrEqual(sphere.radius+1e-4);
+            if (!baseline) expect(max).toBeLessThanOrEqual(sphere.radius+1e-4);
             const mats=new Float32Array(2*16);
             Mat4.toArray(Mat4.identity(),mats,0);
             Mat4.toArray(Mat4.fromTranslation(Mat4(),Vec3.create(6,4,0)),mats,16);
             const combined=calculateTransformBoundingSphere(sphere,mats,2,0);
             for(let j=0;j<2;++j) for(let i=0;i<mesh.vertexCount;++i) {
               const d=Math.hypot(v[3*i]+j*6-combined.center[0],v[3*i+1]+j*4-combined.center[1],v[3*i+2]-combined.center[2]);
-              expect(d).toBeLessThanOrEqual(combined.radius+1e-4);
+              if (!baseline) expect(d).toBeLessThanOrEqual(combined.radius+1e-4);
             }
-            console.log('LAB blob043e row',JSON.stringify({fixture,kind,radiusOffset,vertices:mesh.vertexCount,oldRadius:old.radius,radius:sphere.radius,max,oldOutside,digest}));
+            // Non-axis-aligned rigid transforms; measure actual vertex containment and radius inflation.
+            const rigid = new Float32Array(4 * 16);
+            for (let j = 0; j < 4; ++j) {
+              const m = Mat4.identity();
+              const a = j * Math.PI / 3;
+              m[0] = Math.cos(a); m[1] = Math.sin(a);
+              m[4] = -Math.sin(a); m[5] = Math.cos(a);
+              m[12] = j * 7; m[13] = -j * 3; m[14] = j * 2;
+              Mat4.toArray(m, rigid, j * 16);
+            }
+            const multi = calculateTransformBoundingSphere(sphere, rigid, 4, 0);
+            let transformedOutside = 0, transformedMax = 0;
+            for (let j = 0; j < 4; ++j) {
+              const o = 16*j;
+              for (let i = 0; i < mesh.vertexCount; ++i) {
+                const x = v[3*i], y = v[3*i+1], z = v[3*i+2];
+                const d = Math.hypot(rigid[o]*x + rigid[o+4]*y + rigid[o+12]-multi.center[0],
+                  rigid[o+1]*x + rigid[o+5]*y + rigid[o+13]-multi.center[1], z + rigid[o+14]-multi.center[2]);
+                transformedMax = Math.max(transformedMax, d);
+                if (d > multi.radius + 1e-4) ++transformedOutside;
+              }
+            }
+            if (!baseline) expect(transformedOutside).toBe(0);
+            console.log('LAB blob043f row',JSON.stringify({fixture,kind,radiusOffset,vertices:mesh.vertexCount,triangles:mesh.triangleCount,oldRadius:old.radius,radius:sphere.radius,max,oldOutside,digest,transformedOutside,transformedMax,transformedRadius:multi.radius}));
           }
           expect(digests[2]).toBe(digests[0]);
           expect(graphics.takeErrors?.()??[]).toEqual([]);

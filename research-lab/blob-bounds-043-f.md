@@ -1,0 +1,3 @@
+# MOL-BLOB-BOUNDS-043-F
+
+Parent 5c82f30acf6b3a359e8c59edc0d91bfb5204b399; baseline source is fetched from upstream commit a1748dced5c8643b5d4f22285d1543de0ba35408, with only the two private constructors exported for lab access. Run identical fixture/test suite on original and candidate in separate test processes, compare 18 exact geometry digests and counts, preserve original radius floor and test four rotated/translated instances through calculateTransformBoundingSphere. Record combined radius and actual vertex containment. This is transformed-bounds qualification, not renderer visibility or instance-grid culling measurement. Existing native tests remain enabled. No upstream writes.
