@@ -1,0 +1,75 @@
+name: Full marking gate differential 004
+on:
+  push:
+    branches:
+      - lab/full-gate-marking-differential-004
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [native-gl, dawn]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - if: matrix.lane == 'dawn'
+        run: pnpm native:install -- --webgpu
+      - if: matrix.lane == 'native-gl'
+        run: pnpm native:install
+      - name: Compare original and marking complete lanes
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/marking-full-differential"
+          mkdir -p "$root"
+          src=packages/graphics/src/canvas3d/passes/marking.ts
+          testfile=packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts
+          restore() { cp research-lab/full-gate-marking-original.txt "$src"; rm -f "$testfile"; }
+          trap restore EXIT
+          { git rev-parse HEAD; node --version; pnpm --version; uname -a; lscpu; } > "$root/environment.txt"
+          for label in original marking; do
+            restore
+            if [[ "$label" == marking ]]; then
+              cp research-lab/full-gate-marking-candidate.txt "$src"
+              cp research-lab/full-gate-marking-test.txt "$testfile"
+            fi
+            mkdir -p "$root/$label"
+            sha256sum "$src" > "$root/$label/source.txt"
+            set +e
+            if [[ "$LANE" == dawn ]]; then
+              MOLSTAR_REQUIRE_WEBGPU=1 xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless packages/graphics packages/struct/plugin/src/features/export --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=2 --reporter=verbose --reporter=json --outputFile.json="$root/$label/report.json" 2>&1 | tee "$root/$label/run.log"
+              statuses=("${PIPESTATUS[@]}")
+            else
+              xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit --mode medium --reporter=default --reporter=json --outputFile.json="$root/$label/report.json" 2>&1 | tee "$root/$label/run.log"
+              statuses=("${PIPESTATUS[@]}")
+            fi
+            set -e
+            printf '%s\n' "${statuses[@]}" > "$root/$label/exit.txt"
+            test "${statuses[1]}" = 0
+            echo "DIFFERENTIAL $LANE $label exit=${statuses[0]}"
+          done
+          restore
+          git diff --exit-code
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: marking-full-${{ matrix.lane }}
+          path: ${{ runner.temp }}/marking-full-differential/
+          retention-days: 14
