@@ -1,0 +1,61 @@
+name: Assist 1591 radial depth experiment
+on:
+  push:
+    branches:
+      - lab/assist-fuzzy-1591-002
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Measure effect and transparent depth
+        run: |
+          set -euo pipefail
+          git diff --name-only edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics | sort > "$RUNNER_TEMP/actual-files"
+          printf '%s\n' packages/graphics/src/gl/webgl/shader/points.frag.ts packages/graphics/src/gl/webgpu/shader/points.wgsl.ts | sort > "$RUNNER_TEMP/expected-files"
+          diff -u "$RUNNER_TEMP/expected-files" "$RUNNER_TEMP/actual-files"
+          root="$RUNNER_TEMP/fuzzy1591-radial-depth"
+          mkdir -p "$root"
+          args=(--profiles webgl2,webgpu --shards 1 --concurrency 1 --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --skipped)
+          for attempt in a b; do
+            extra=()
+            if [[ "$attempt" == b ]]; then extra+=(--no-build); fi
+            pnpm test:visual "${extra[@]}" --filter 'lab/assist-fuzzy-1591/effects' "${args[@]}" 2>&1 | tee "$root/$attempt.log"
+          done
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          evidence={}
+          for attempt in ('a','b'):
+              rows=[json.loads(l.split('FUZZY1591 ',1)[1]) for l in (root/f'{attempt}.log').read_text().splitlines() if l.startswith('FUZZY1591 {')]
+              assert len(rows)==36, (attempt,len(rows))
+              assert {(r['backend'],r['pointStyle'],r['alpha'],r['effect']) for r in rows}=={(backend,style,alpha,effect) for backend in ('webgl2','webgpu') for style in ('circle','fuzzy') for alpha in (1,0.99,0.5) for effect in ('outline','ssao-default','ssao-all')}
+              evidence[attempt]=rows
+              print('FUZZY1591SUMMARY',attempt,json.dumps(rows))
+          (root/'summary.json').write_text(json.dumps(evidence,indent=2))
+          print('FUZZY1591_EXACT_REPEAT',evidence['a']==evidence['b'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzzy1591-radial-depth
+          path: ${{ runner.temp }}/fuzzy1591-radial-depth/
+          retention-days: 14
