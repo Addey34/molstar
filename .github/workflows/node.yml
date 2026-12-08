@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: master
+    branches: lab/full-gate-mesh-grid-043-r2-clean
   pull_request:
     branches: master
   workflow_dispatch:
