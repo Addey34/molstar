@@ -428,6 +428,7 @@ async function launchChromium() {
       const consoleErrors = [];
       page.on('console', (m) => {
         if (m.type() === 'error') consoleErrors.push(m.text());
+        if (m.type() === 'log' && m.text().startsWith('VOLUME1954 ')) console.log(m.text());
       });
       page.on('pageerror', (e) => consoleErrors.push(String(e)));
       return {
