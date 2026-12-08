@@ -52,6 +52,28 @@ function measure(base: Uint8Array, dim: Uint8Array, repeat: Uint8Array) {
   return { edge, edgeOver2, maxResidual, core, coreOver2, blueControl, outsideOver2, repeatMax, repeatChanged, nonOpaque };
 }
 
+function compareOracle(base: Uint8Array, actual: Uint8Array, oracle: Uint8Array, repeat: Uint8Array) {
+  const regions = { left: { count: 0, over2: 0, max: 0 }, edge: { count: 0, over2: 0, max: 0 }, core: { count: 0, over2: 0, max: 0 }, outside: { count: 0, over2: 0, max: 0 } };
+  let repeatMax = 0, oracleNonOpaque = 0;
+  for (let y = 0; y < Size; y++) {
+    for (let x = 0; x < Size; x++) {
+      const o = 4 * (y * Size + x);
+      const chroma = base[o] - Math.max(base[o+1], base[o+2]);
+      const region = x < Size / 2 ? regions.left : chroma <= 2 ? regions.outside : chroma >= 250 ? regions.core : regions.edge;
+      let error = 0;
+      for (let c = 0; c < 4; c++) {
+        error = Math.max(error, Math.abs(actual[o+c]-oracle[o+c]));
+        repeatMax = Math.max(repeatMax, Math.abs(oracle[o+c]-repeat[o+c]));
+      }
+      region.count++;
+      region.over2 += Number(error > 2);
+      region.max = Math.max(region.max, error);
+      oracleNonOpaque += Number(oracle[o+3] !== 255);
+    }
+  }
+  return { ...regions, repeatMax, oracleNonOpaque };
+}
+
 export const AssistMarking1952Cases: VisualTestCase[] = [{
   id: 'lab/assist-marking-1952/browser',
   size: { width: Size, height: Size },
@@ -79,6 +101,7 @@ export const AssistMarking1952Cases: VisualTestCase[] = [{
       });
       const blue = await atom(-4, 0x0000ff);
       const red = await atom(4, 0xff0000);
+      const white = await atom(4, 0xffffff);
       blue.mark(EveryLoci, MarkerAction.Select);
       canvas.add(blue);
       canvas.add(red);
@@ -96,12 +119,13 @@ export const AssistMarking1952Cases: VisualTestCase[] = [{
         for (let i = 0; i < 12; i++) await frame(false);
         return new Uint8Array(await graphics.readRenderTarget(output, 0, 0, Size, Size));
       };
+      for (const background of [0xffffff, 0x606060]) {
       for (const mode of ['off', 'on', 'temporal'] as const) {
         for (const aa of AA) {
           canvas.setProps(p => ({
             multiSample: { ...p.multiSample, mode, sampleLevel: 2 },
             postprocessing: { ...p.postprocessing, antialiasing: aa },
-            renderer: { ...p.renderer, dimStrength: 0 },
+            renderer: { ...p.renderer, dimStrength: 0, backgroundColor: Color(background) },
           }));
           const base = await capture();
           canvas.setProps(p => ({ renderer: { ...p.renderer, dimStrength: 1 } }));
@@ -114,8 +138,23 @@ export const AssistMarking1952Cases: VisualTestCase[] = [{
             errors.push('fixture invalid: ' + mode + '/' + aa.name + ' ' + JSON.stringify(metrics));
           }
           if (samples !== (mode === 'off' ? 1 : 4)) errors.push('unexpected sample count: ' + mode + '/' + aa.name + ' ' + samples);
-          console.log('MARK1952BROWSER ' + JSON.stringify({ backend: profile.id, mode, aa: aa.name, samples, metrics, renderer: instance.report.renderer, vendor: instance.report.vendor }));
+          // Independent oracle: render the same geometry in white, without dimming.
+          // Keep the blue selected object and camera; use normal AA and accumulation.
+          canvas.setProps(p => ({ renderer: { ...p.renderer, dimStrength: 0 } }));
+          canvas.remove(red);
+          canvas.add(white);
+          canvas.commit(true);
+          const oracle = await capture();
+          const oracleRepeat = await capture();
+          const comparison = compareOracle(base, dim, oracle, oracleRepeat);
+          if (comparison.oracleNonOpaque || comparison.repeatMax > 2) errors.push('unstable oracle: ' + JSON.stringify(comparison));
+          if (mode === 'off' && aa.name === 'off' && Object.values(comparison).some(v => typeof v === 'object' && v.over2 > 0)) errors.push('unfiltered control disagrees with oracle: ' + JSON.stringify(comparison));
+          console.log('MARK1952BROWSER ' + JSON.stringify({ backend: profile.id, background, mode, aa: aa.name, samples, metrics, comparison, renderer: instance.report.renderer, vendor: instance.report.vendor }));
+          canvas.remove(white);
+          canvas.add(red);
+          canvas.commit(true);
         }
+      }
       }
       errors.push(...instance.takeErrors());
       return errors;
