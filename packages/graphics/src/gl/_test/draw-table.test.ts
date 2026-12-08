@@ -93,6 +93,21 @@ describe('draw table', () => {
     expect(row(table, a).state).toBe(DrawState.Visible | DrawState.Pickable | DrawState.Opaque | DrawState.WriteDepth);
   });
 
+  it('keeps the minimum transparency of fuzzy points continuous at alpha one', () => {
+    const renderables: GraphicsRenderable[] = [];
+    const table = createDrawTable(renderables);
+    const point = pointsObject();
+    renderables.push(point);
+    table.add(point);
+    for (const alpha of [0.5, 0.99, 1, 0.99, 0.5]) {
+      ValueCell.update(point.values.uAlpha, alpha);
+      table.refresh();
+      const slot = table.getSlot(point);
+      expect(table.contributions.opacity[slot]).toBeCloseTo(alpha * 0.5);
+      expect(table.contributions.transparencyMin[slot]).toBeCloseTo(1 - alpha);
+    }
+  });
+
   it('follows the values the facts read, and only those', () => {
     const renderables: GraphicsRenderable[] = [];
     const table = createDrawTable(renderables);
@@ -297,9 +312,9 @@ describe('draw table', () => {
     expect(c.opacity[sa]).toBeCloseTo(0.4);
     expect(c.transparencyMin[sa]).toBeCloseTo(0.2);
     expect(c.opaque[sa]).toBe(0);
-    // fuzzy points: half transparent
+    // Fuzzy points are half transparent on average, but can approach opaque at their centre.
     expect(c.opacity[sb]).toBeCloseTo(0.5);
-    expect(c.transparencyMin[sb]).toBe(0.5);
+    expect(c.transparencyMin[sb]).toBe(0);
     expect(c.opaque[sb]).toBe(1);
 
     expect(row(table, a).facts & DrawFact.Animated).toBe(0);
