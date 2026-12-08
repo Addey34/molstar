@@ -1,0 +1,78 @@
+name: Mesh grid regression on updated upstream 043-R2
+on:
+  push:
+    branches:
+      - lab/mesh-grid-requalification-043-r2
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require geometric failure on upstream and success on exact candidate
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mesh043r2"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          testfile=packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-refresh.test.ts
+          test "$(git hash-object "$src")" = 18c25eb6ae5c40ab2540091800e702a7f40393bf
+          test "$(git hash-object "$testfile")" = 3c4db737dd5bf2066aa2afd3167f9dd7c10feada
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "$src"
+            fi
+            set +e
+            pnpm test:unit "$testfile" --reporter=default --reporter=json --outputFile.json="$root/$variant.json" 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","candidate","original-b"):
+              r=json.loads((root/f"{variant}.json").read_text())
+              code=int((root/f"{variant}.exit").read_text().strip())
+              tests=[a for f in r["testResults"] for a in f["assertionResults"]]
+              assert len(tests)==2,(variant,tests)
+              assert all("keeps instance identity, picking and markers" in a["fullName"] for a in tests)
+              if variant=="candidate":
+                  assert code==0 and r["numPassedTests"]==2 and all(a["status"]=="passed" for a in tests)
+              else:
+                  assert code==1 and r["numFailedTests"]==2 and all(a["status"]=="failed" for a in tests)
+                  for a in tests:
+                      msg="\n".join(a["failureMessages"])
+                      assert "transformed vertices outside their cell or batch sphere" in msg and "68" in msg,(variant,msg)
+              print("MESH043R2",variant,json.dumps({"exit":code,"passed":r["numPassedTests"],"failed":r["numFailedTests"],"tests":[{"name":a["fullName"],"status":a["status"],"failures":a.get("failureMessages",[])} for a in tests]}))
+          PY
+      - name: Related regression tests
+        run: pnpm test:unit packages/graphics/src/repr/structure/_test/units-merged-visual.test.ts packages/graphics/src/repr/structure/_test/units-transform.test.ts packages/graphics/src/repr/_test/mark-instances.test.ts packages/graphics/src/repr/_test/set-transform.test.ts packages/graphics/src/geo/geometry/_test/transform-data.test.ts packages/core/src/math/geometry/_test/instance-grid.test.ts --reporter=verbose
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-grid-043-r2-differential
+          path: ${{ runner.temp }}/mesh043r2/
+          retention-days: 14
