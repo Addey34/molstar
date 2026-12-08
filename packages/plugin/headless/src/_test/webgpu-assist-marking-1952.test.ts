@@ -2,6 +2,9 @@
  * Independent diagnostic for molstar/molstar#1952.
  * Lab only: reports residual silhouette colour, not an upstream regression gate.
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { RenderTarget } from '@molstar/graphics/gl/render-target';
 import { describe, expect, it, vi } from 'vitest';
 import { Vec3 } from '@molstar/core/math/linear-algebra';
 import { Color } from '@molstar/core/util/color';
@@ -62,6 +65,42 @@ function measure(base: Uint8Array, dim: Uint8Array) {
     }
   }
   return { ...bins, outside, outsideMax, blueControl };
+}
+
+
+// Read the actual premultiplied GPU overlay and base, not an inferred coverage mask.
+// The right half contains no selected object, and dim colour equals background.
+function composition(base: Uint8Array | Float32Array, layer: Uint8Array | Float32Array, screen: Uint8Array) {
+  const scale = (a: Uint8Array | Float32Array) => a instanceof Uint8Array ? 1 : 255;
+  const bs = scale(base), ls = scale(layer);
+  let edge = 0, maxError = 0, over2 = 0, maxAlphaCoverageError = 0;
+  let maxResidual = 0, maxIdealProductError = 0, maxLayerChroma = 0;
+  let sumAlphaCoverageError = 0;
+  const probes: { x: number; y: number; coverage: number; overlayAlpha: number; actualChroma: number; predictedChroma: number }[] = [];
+  for (let y = 0; y < Size; y++) {
+    for (let x = Size / 2; x < Size; x++) {
+      const o = 4 * (y * Size + x);
+      const alpha = layer[o + 3] * ls / 255;
+      const chroma = (base[o] - Math.max(base[o + 1], base[o + 2])) * bs;
+      const coverage = chroma / 255;
+      const actual = screen[o] - Math.max(screen[o + 1], screen[o + 2]);
+      const prediction = [0, 1, 2].map(c => Math.round(Math.max(0, Math.min(255, layer[o+c] * ls + base[o+c] * bs * (1-alpha)))));
+      const error = Math.max(...prediction.map((v,c) => Math.abs(v-screen[o+c])));
+      maxError = Math.max(maxError, error);
+      over2 += Number(error > 2);
+      if (chroma <= 2 || chroma >= 250) continue;
+      edge++;
+      const alphaError = Math.abs(alpha - coverage);
+      maxAlphaCoverageError = Math.max(maxAlphaCoverageError, alphaError);
+      sumAlphaCoverageError += alphaError;
+      maxResidual = Math.max(maxResidual, actual);
+      maxLayerChroma = Math.max(maxLayerChroma, Math.abs(layer[o] - layer[o+1]) * ls, Math.abs(layer[o] - layer[o+2]) * ls);
+      maxIdealProductError = Math.max(maxIdealProductError, Math.abs(actual - chroma*(1-coverage)));
+      probes.push({x,y,coverage,overlayAlpha:alpha,actualChroma:actual,predictedChroma:prediction[0]-Math.max(prediction[1],prediction[2])});
+    }
+  }
+  probes.sort((a,b) => b.actualChroma-a.actualChroma);
+  return {edge,maxError,over2,maxResidual,maxLayerChroma,maxAlphaCoverageError,meanAlphaCoverageError:edge?sumAlphaCoverageError/edge:0,maxIdealProductError,probes:probes.slice(0,5)};
 }
 
 describe.skipIf(!WebGPU.module)('1952 dim silhouette diagnostic', () => {
@@ -135,10 +174,24 @@ describe.skipIf(!WebGPU.module)('1952 dim silhouette diagnostic', () => {
           expect(metrics.core.count).toBeGreaterThan(30);
           expect(metrics.blueControl).toBeGreaterThan(30);
           expect(metrics.core.over2 / metrics.core.count).toBeLessThan(0.1);
-          const marking = plugin.renderer.canvas3dContext!.passes.draw.marking as unknown as { sampleCount: number };
+          const marking = plugin.renderer.canvas3dContext!.passes.draw.marking as unknown as {
+            sampleCount: number; base: RenderTarget | undefined; layerTarget: RenderTarget;
+          };
+          expect(marking.base).toBeDefined();
+          const source = await graphics.readTextureData(marking.base!.texture);
+          const layer = await graphics.readTextureData(marking.layerTarget.texture);
+          expect([source.width, source.height, layer.width, layer.height]).toEqual([Size, Size, Size, Size]);
+          const causal = composition(source.array, layer.array, repeat);
+          const dir = process.env.MOL_MARK1952_EVIDENCE;
+          if (dir) {
+            mkdirSync(dir, { recursive: true });
+            for (const [name, pixels] of [['base',base],['dim',dim],['repeat',repeat]] as const) {
+              writeFileSync(join(dir, `${mode}-${aa.name}-${name}.rgba`), pixels);
+            }
+          }
           console.log('MARK1952 ' + JSON.stringify({
             aa: aa.name, mode, metrics, repeat: compare(dim, repeat), samples: marking.sampleCount,
-            adapter: graphics.device.adapterInfo,
+            adapter: graphics.device.adapterInfo, causal,
           }));
         }
       }
