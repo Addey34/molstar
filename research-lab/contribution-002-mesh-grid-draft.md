@@ -29,9 +29,10 @@ The change rebuilds the instance grid using the new mesh sphere when the existin
 - [Independent culling draw-list experiment](https://github.com/Addey34/molstar/actions/runs/47982274243): original A/B draw no instances, candidate draws instance 0; the seven in-frustum vertices are identical across variants.
 - [Native WebGPU framebuffer comparison (software adapter)](https://github.com/Addey34/molstar/actions/runs/47984313813): original 120 pixels differ from fresh reference, candidate zero.
 - [v5 targeted differential](https://github.com/Addey34/molstar/actions/runs/47984133069): both original configurations fail, both ported tests pass.
+- [Official v5 Build on the clean port](https://github.com/Addey34/molstar/actions/runs/47984535597): lint, Jest and build passed.
 - [Official Build on the clean candidate](https://github.com/Addey34/molstar/actions/runs/47982185092): all nine jobs passed.
 
-This is a mesh-specific correction, not a proposed change to all geometry types. I also reproduced the analogous defect on v5 at f4283fea: 6 and 12 transformed vertex occurrences outside their cell or batch bounds in the two configurations, reduced to zero by an experimental port. The targeted v5 tests pass; the full v5 Build and physical NVIDIA framebuffer run are pending. No physical GPU performance claim.
+This is a mesh-specific correction, not a proposed change to all geometry types. I also reproduced the analogous defect on v5 at f4283fea: 6 and 12 transformed vertex occurrences outside their cell or batch bounds in the two configurations, reduced to zero by an experimental port. The targeted v5 tests and the full v5 Build pass (1598 tests, 153 suites; 5 tests skipped). A physical NVIDIA framebuffer run is pending. No physical GPU performance claim.
 
 The implementation and tests were developed with AI assistance under my direction. Would this be a suitable fix for v6, and would you prefer a PR with this regression test?
 
@@ -41,6 +42,6 @@ Thanks!
 
 - Independent ElementSphere framebuffer witness now confirmed on native software WebGPU; do not claim physical GPU verification before local run. Prior combined Blob/grid witness remains separate.
 - Current regression exact blobs verified. No relaxed tolerances. 68 is a count of transformed vertex occurrences, not atoms, instances or pixels. The two configurations use four instances each. Geometry bounds shrink may reuse a larger conservative sphere; the test expects exactly one rebuild in this fixture.
-- Full clean v6 Build passed 9/9. v5 port full gate and physical GPU differential pending; update actual status and recheck upstream and candidate head before submission. No guarantee of acceptance or policy approval inferred from previous contribution.
+- Full clean v6 Build passed 9/9. v5 port full gate passed; physical GPU differential pending; update actual status and recheck upstream and candidate head before submission. No guarantee of acceptance or policy approval inferred from previous contribution.
 - Existing issue search is not exhaustive; recheck current upstream and open reports immediately before publication.
 - If the owner chooses a direct PR instead, use upstream's template and accurately disclose AI assistance. Never open both issue and PR automatically.
