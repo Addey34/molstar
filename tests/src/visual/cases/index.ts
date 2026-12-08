@@ -5,6 +5,7 @@
  */
 
 import { type VisualTestCase } from '../framework/test-case.js';
+import { AssistFuzzyMixed1591Cases } from './assist-fuzzy-mixed-1591.js';
 import { AssistFuzzyCenter1591Cases } from './assist-fuzzy-center-1591.js';
 import { AssistFuzzy1591Cases } from './assist-fuzzy-1591.js';
 import { ColorSpaceCases } from './color-space.js';
@@ -49,4 +50,4 @@ for (const c of AllCases) {
 }
 
 /** Cases run only when a filter or tags select cases (`--filter`, `--tags`): too slow for every run */
-export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases, ...AssistFuzzy1591Cases, ...AssistFuzzyCenter1591Cases];
+export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases, ...AssistFuzzy1591Cases, ...AssistFuzzyCenter1591Cases, ...AssistFuzzyMixed1591Cases];
