@@ -1,0 +1,150 @@
+{
+  "run": 48030966731,
+  "job": 147355545939,
+  "source": "structured CI logs",
+  "rows": {
+    "original-a": [
+      {
+        "size": 240,
+        "guard": false,
+        "gained": 0,
+        "changed": 0,
+        "partial": 1635,
+        "covered": 9854,
+        "sharpCovered": 9854,
+        "tiles": 9,
+        "d": {
+          "max": 2,
+          "pixels": 2,
+          "line": 1,
+          "differ": 44
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      },
+      {
+        "size": 239,
+        "guard": true,
+        "gained": 0,
+        "changed": 0,
+        "partial": 1624,
+        "covered": 9773,
+        "sharpCovered": 9773,
+        "tiles": 9,
+        "d": {
+          "max": 1,
+          "pixels": 0,
+          "line": 0,
+          "differ": 1
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      }
+    ],
+    "port": [
+      {
+        "size": 240,
+        "guard": false,
+        "gained": 13015,
+        "changed": 21584,
+        "partial": 21587,
+        "covered": 22869,
+        "sharpCovered": 9854,
+        "tiles": 9,
+        "d": {
+          "max": 2,
+          "pixels": 26,
+          "line": 5,
+          "differ": 44
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      },
+      {
+        "size": 239,
+        "guard": true,
+        "gained": 12969,
+        "changed": 21505,
+        "partial": 21507,
+        "covered": 22742,
+        "sharpCovered": 9773,
+        "tiles": 9,
+        "d": {
+          "max": 3,
+          "pixels": 2,
+          "line": 2,
+          "differ": 2
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      }
+    ],
+    "original-b": [
+      {
+        "size": 240,
+        "guard": false,
+        "gained": 0,
+        "changed": 0,
+        "partial": 1635,
+        "covered": 9854,
+        "sharpCovered": 9854,
+        "tiles": 9,
+        "d": {
+          "max": 2,
+          "pixels": 2,
+          "line": 1,
+          "differ": 44
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      },
+      {
+        "size": 239,
+        "guard": true,
+        "gained": 0,
+        "changed": 0,
+        "partial": 1624,
+        "covered": 9773,
+        "sharpCovered": 9773,
+        "tiles": 9,
+        "d": {
+          "max": 1,
+          "pixels": 0,
+          "line": 0,
+          "differ": 1
+        },
+        "repeat": {
+          "max": 0,
+          "pixels": 0,
+          "line": 0,
+          "differ": 0
+        }
+      }
+    ]
+  },
+  "criterion": {
+    "pixelShare": 0.001,
+    "maxLine": 4,
+    "port240": "line 5 exceeds 4; diagnostic test passes but standard criterion not fully met"
+  }
+}
