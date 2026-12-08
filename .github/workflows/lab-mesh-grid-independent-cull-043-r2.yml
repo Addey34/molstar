@@ -1,0 +1,72 @@
+name: Independent mesh grid draw list 043-R2
+on:
+  push:
+    branches:
+      - lab/mesh-grid-independent-cull-043-r2
+permissions:
+  contents: read
+jobs:
+  cull:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compare actual draw lists against independent transformed vertex visibility
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/grid043r2cull"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          test "$(git hash-object "$src")" = 18c25eb6ae5c40ab2540091800e702a7f40393bf
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "$src"
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/repr/structure/visual/util/_test/element-sphere-grid-cull.test.ts --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("original-a","candidate","original-b"):
+              rows=[json.loads(l.split("GRID043R2CULL ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "GRID043R2CULL {" in l]
+              assert len(rows)==1,(variant,len(rows))
+              data[variant]=rows[0]
+              print("GRID043R2CULL summary",variant,json.dumps(rows[0]))
+          assert data["original-a"]==data["original-b"]
+          assert data["original-a"]["visible"]==data["candidate"]["visible"]
+          assert any(v["id"]==0 for v in data["original-a"]["missing"])
+          assert not data["candidate"]["missing"]
+          for variant in data:
+              assert (root/f"{variant}.exit").read_text().strip()==("0" if variant=="candidate" else "1")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grid-043-r2-cull
+          path: ${{ runner.temp }}/grid043r2cull/
+          retention-days: 14
