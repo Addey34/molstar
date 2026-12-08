@@ -1,0 +1,70 @@
+name: Assist 1591 pixel-center ABA qualification
+on:
+  push:
+    branches:
+      - lab/assist-fuzzy-1591-004
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Compare baseline candidate baseline
+        run: |
+          set -euo pipefail
+          git diff --name-only edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics | sort > "$RUNNER_TEMP/actual-files"
+          printf '%s\n' packages/graphics/src/gl/draw-table.ts packages/graphics/src/gl/webgl/shader/points.frag.ts packages/graphics/src/gl/webgpu/shader/points.wgsl.ts | sort > "$RUNNER_TEMP/expected-files"
+          diff -u "$RUNNER_TEMP/expected-files" "$RUNNER_TEMP/actual-files"
+          root="$RUNNER_TEMP/fuzzy1591-center"
+          mkdir -p "$root"
+          args=(--profiles webgl2,webgpu --shards 1 --concurrency 1 --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --skipped)
+          files=(packages/graphics/src/gl/draw-table.ts packages/graphics/src/gl/webgl/shader/points.frag.ts packages/graphics/src/gl/webgpu/shader/points.wgsl.ts)
+          for attempt in a b a2; do
+            if [[ "$attempt" == b ]]; then
+              git restore --source=fa0361fdff3d9bad2b6aaed40532baa8f21e52b2 -- "${files[@]}"
+            else
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "${files[@]}"
+            fi
+            pnpm test:visual --filter 'lab/assist-fuzzy-1591/center' "${args[@]}" 2>&1 | tee "$root/$attempt.log"
+          done
+          git restore --source=HEAD -- "${files[@]}"
+          git diff --exit-code HEAD -- packages/graphics
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          evidence={}
+          for attempt in ('a','b','a2'):
+              rows=[json.loads(l.split('FUZZYCENTER1591 ',1)[1]) for l in (root/f'{attempt}.log').read_text().splitlines() if l.startswith('FUZZYCENTER1591 {')]
+              assert len(rows)==144, (attempt,len(rows))
+              assert {(r['backend'],r['size'],r['mode'],r['style'],r['alpha']) for r in rows}=={(backend,size,mode,style,alpha) for backend in ('webgl2','webgpu') for size in (128,129) for mode in ('blended','wboit','dpoit') for style in ('square','circle','ring','fuzzy') for alpha in (1,0.99,0.5)}
+              evidence[attempt]=rows
+              print('FUZZYCENTER1591SUMMARY',attempt,json.dumps(rows))
+          (root/'summary.json').write_text(json.dumps(evidence,indent=2))
+          assert evidence['a']==evidence['a2'], 'baseline not repeatable'
+          assert all(a['baseHash']==b['baseHash'] for a,b in zip(evidence['a'],evidence['b'])), 'no-effect image changed'
+          assert all(a==b for a,b in zip(evidence['a'],evidence['b']) if a['style']!='fuzzy'), 'non-fuzzy control changed'
+          print('FUZZYCENTER1591_ABA_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzzy1591-center
+          path: ${{ runner.temp }}/fuzzy1591-center/
+          retention-days: 14
