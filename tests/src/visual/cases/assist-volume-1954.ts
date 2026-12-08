@@ -32,6 +32,7 @@ export const AssistVolume1954Cases: VisualTestCase[] = [{
   scene: async () => [],
   check: async (_graphics, profile) => {
     const errors: string[] = [];
+    for (const prewarm of [false, true]) {
     for (const surfaceOpacity of [0.3, 0.1]) {
       for (const volumeResolutionScale of [0.5, 1]) {
         const instance = await profile.create({ width: Size, height: Size });
@@ -77,6 +78,10 @@ export const AssistVolume1954Cases: VisualTestCase[] = [{
             return new Uint8Array(await graphics.readRenderTarget(output, 0, 0, Size, Size));
           };
           try {
+            const pending = graphics.resources.pending;
+            const beforePrepare = pending.trackedCount;
+            if (prewarm) await canvas.prepare({ interaction: true });
+            const afterPrepare = pending.trackedCount;
             const base = await settle(true);
             const baseRepeat = await settle(true);
             const background = new Uint8Array(base.length).fill(255);
@@ -84,9 +89,16 @@ export const AssistVolume1954Cases: VisualTestCase[] = [{
             const baselineRepeat = compare(base, baseRepeat);
             const mark = async (loci: typeof lower | typeof whole, action: MarkerAction) => {
               frames.length = 0;
-              canvas.mark(loci, action);
-              const img = await settle();
-              return { img, frames: frames.slice() };
+              const before = pending.trackedCount;
+              let settled = 0;
+              const subscription = pending.settled.subscribe(() => settled++);
+              try {
+                canvas.mark(loci, action);
+                const img = await settle();
+                return { img, frames: frames.slice(), pending: { tracked: pending.trackedCount - before, settled, ready: pending.isReady() } };
+              } finally {
+                subscription.unsubscribe();
+              }
             };
             const selected = await mark(lower, MarkerAction.Select);
             const cleared = await mark(lower, MarkerAction.Deselect);
@@ -111,7 +123,8 @@ export const AssistVolume1954Cases: VisualTestCase[] = [{
               errors.push('volume marking lifecycle mismatch: ' + JSON.stringify(metrics));
             }
             const events = { selected: selected.frames, cleared: cleared.frames, highlighted: highlighted.frames, restored: restored.frames, reselected: reselected.frames, final: final.frames };
-            console.log('VOLUME1954 ' + JSON.stringify({ backend: profile.id, surfaceOpacity, volumeResolutionScale, metrics, events, renderer: instance.report.renderer, vendor: instance.report.vendor }));
+            const work = { selected: selected.pending, cleared: cleared.pending, highlighted: highlighted.pending, restored: restored.pending, reselected: reselected.pending, final: final.pending };
+            console.log('VOLUME1954 ' + JSON.stringify({ backend: profile.id, prewarm, preparation: afterPrepare - beforePrepare, surfaceOpacity, volumeResolutionScale, metrics, events, work, renderer: instance.report.renderer, vendor: instance.report.vendor }));
             errors.push(...instance.takeErrors());
           } finally {
             sub.unsubscribe();
@@ -122,6 +135,7 @@ export const AssistVolume1954Cases: VisualTestCase[] = [{
           instance.dispose();
         }
       }
+    }
     }
     return errors;
   },
