@@ -1,0 +1,49 @@
+name: Review 2094 current-master baseline
+on:
+  push:
+    branches:
+      - lab/review-2094-current-baseline-004
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Current-master live WebGPU baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = edf9a5668bf2d389672c724308119a24373072a6
+          root="$RUNNER_TEMP/review2094-current"
+          mkdir -p "$root"
+          xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-review-2094-dof.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/run.log"
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          rows=[json.loads(l.split("REVIEW2094 ",1)[1]) for l in (Path(sys.argv[1])/"run.log").read_text().splitlines() if "REVIEW2094 {" in l]
+          assert len(rows)==2
+          print("CURRENT2094",json.dumps(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review2094-current
+          path: ${{ runner.temp }}/review2094-current/
+          retention-days: 14
