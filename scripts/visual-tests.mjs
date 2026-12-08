@@ -428,7 +428,7 @@ async function launchChromium() {
       const consoleErrors = [];
       page.on('console', (m) => {
         if (m.type() === 'error') consoleErrors.push(m.text());
-        if (m.type() === 'log' && m.text().startsWith('FUZZY1591 ')) console.log(m.text());
+        if (m.type() === 'log' && (m.text().startsWith('FUZZY1591 ') || m.text().startsWith('FUZZYCENTER1591 '))) console.log(m.text());
       });
       page.on('pageerror', (e) => consoleErrors.push(String(e)));
       return {
