@@ -1,0 +1,71 @@
+name: Current-base temporal marking differential
+on:
+  push:
+    branches:
+      - lab/marking-differential-current-037-r6
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require exact original failure and candidate pass
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/marking037r6"
+          mkdir -p "$root"
+          src=packages/graphics/src/canvas3d/passes/marking.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          test "$(git hash-object "$src")" = c46dc839100c67dd754a3cd006cc98f1a650bb54
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "$src"
+              test "$(git hash-object "$src")" = 26bd0293250e5be70b65cd4182dd0184c54fdf36
+            fi
+            set +e
+            pnpm test:unit packages/graphics/src/canvas3d/passes/_test/marking-depth.test.ts --mode pr --maxWorkers=1 --reporter=json --outputFile="$root/$variant.json" 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "${codes[@]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","candidate","original-b"):
+              r=json.loads((root/(variant+".json")).read_text())
+              cases=[x for f in r["testResults"] for x in f["assertionResults"]]
+              assert len(cases)==6
+              failed=[c for c in cases if c["status"]=="failed"]
+              assert len(failed)==(0 if variant=="candidate" else 1)
+              assert all(c["status"] in ("failed","passed") for c in cases)
+              assert all(c["title"]=="does not reuse shifted scene depth when all objects are marked" and "to be null" in " ".join(c["failureMessages"]) for c in failed)
+              assert (root/(variant+".exit")).read_text().split()==(["1","0"] if failed else ["0","0"])
+              print("MARKING037R6",json.dumps(dict(variant=variant,passed=len(cases)-len(failed),failed=len(failed))))
+          PY
+      - name: Related unit tests
+        run: pnpm test:unit packages/graphics/src/canvas3d/passes/_test --mode pr --maxWorkers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marking037r6
+          path: ${{ runner.temp }}/marking037r6/
+          retention-days: 14
