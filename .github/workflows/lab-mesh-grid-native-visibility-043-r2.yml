@@ -1,0 +1,79 @@
+name: Mesh grid independent framebuffer 043-R2
+on:
+  push:
+    branches:
+      - lab/mesh-grid-native-visibility-043-r2
+permissions:
+  contents: read
+jobs:
+  visibility:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Controlled framebuffer comparison
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/grid043r2frame"
+          mkdir -p "$root"
+          src=packages/graphics/src/repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          test "$(git hash-object "$src")" = 18c25eb6ae5c40ab2540091800e702a7f40393bf
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics/src/repr/structure/visual/blob-surface-mesh.ts
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "$src"
+            fi
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-element-grid-visibility.test.ts --mode pr --testTimeout=180000 --hookTimeout=180000 --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          data={}
+          for variant in ("original-a","candidate","original-b"):
+              rows=[json.loads(l.split("GRID043R2FRAME ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "GRID043R2FRAME {" in l]
+              assert len(rows)==1,(variant,len(rows))
+              data[variant]=rows[0]
+              print("GRID043R2FRAME summary",variant,json.dumps(rows[0]))
+          assert data["original-a"]==data["original-b"]
+          for variant,r in data.items():
+              assert r["referenceVsBlank"]==data["candidate"]["referenceVsBlank"] and r["referenceVsBlank"]["changed"]>0
+              assert r["repeat"]["changed"]==0
+              if variant=="candidate":
+                  assert r["observedVsReference"]["changed"]==0
+              else:
+                  assert r["observedVsBlank"]["changed"]==0 and r["observedVsReference"]["changed"]>0
+              assert (root/f"{variant}.exit").read_text().strip()==("0" if variant=="candidate" else "1")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-grid-native-frame
+          path: ${{ runner.temp }}/grid043r2frame/
+          retention-days: 14
