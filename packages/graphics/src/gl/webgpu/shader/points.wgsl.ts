@@ -171,7 +171,11 @@ fn fragmentMain(in: VertexOutput) -> FragmentOutput {
     #elif defined(dRenderVariant_emissive)
         ${emissive_output_wgsl}
     #elif defined(dRenderVariant_depth)
-        ${depth_output_wgsl()}
+        #if defined(dPointStyle_fuzzy)
+            ${depth_output_wgsl('fuzzyAlpha')}
+        #else
+            ${depth_output_wgsl()}
+        #endif
     #else
         var color = material;
         ${apply_marker_wgsl}
