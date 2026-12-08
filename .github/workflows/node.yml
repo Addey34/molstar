@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: master
+    branches: lab/full-gate-mesh-grid-v5-043
   pull_request:
     branches: master
 
