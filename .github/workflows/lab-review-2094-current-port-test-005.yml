@@ -1,0 +1,74 @@
+name: Review 2094 current port differential
+on:
+  push:
+    branches:
+      - lab/review-2094-current-port-test-005
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Current-master original and port A/B/A
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 103c3f1ac04220e1369d8d9e4cf77d0c69173c43
+          test "$(git rev-parse HEAD^^)" = edf9a5668bf2d389672c724308119a24373072a6
+          root="$RUNNER_TEMP/review2094-port"
+          mkdir -p "$root"
+          src=("packages/graphics/src/canvas3d/effects/chain.ts" "packages/graphics/src/canvas3d/effects/dof.ts" "packages/graphics/src/canvas3d/effects/effect.ts" "packages/graphics/src/canvas3d/passes/dof.ts" "packages/graphics/src/canvas3d/passes/draw.ts" "packages/graphics/src/canvas3d/passes/illumination.ts" "packages/graphics/src/canvas3d/passes/multi-sample.ts" "packages/graphics/src/gl/webgl/shader/dof.frag.ts" "packages/graphics/src/gl/webgpu/shader/dof.wgsl.ts")
+          restore() { git restore --source=HEAD -- "${src[@]}"; }
+          trap restore EXIT
+          for variant in original-a port original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "${src[@]}"
+            fi
+            for p in "${src[@]}"; do git hash-object "$p"; done > "$root/$variant.hashes"
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-review-2094-dof.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          rows={}
+          for variant in ("original-a","port","original-b"):
+              rows[variant]=[json.loads(l.split("REVIEW2094 ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "REVIEW2094 {" in l]
+              assert len(rows[variant])==2
+              print("PORT2094",variant,json.dumps(rows[variant]))
+          for a,b,c in zip(rows["original-a"],rows["port"],rows["original-b"]):
+              assert a["illuminated"]==b["illuminated"]==c["illuminated"]
+              for k in ("plain","blur","opaque","opaqueBlur","again"):
+                  assert a[k]["sha"]==c[k]["sha"],k
+              assert a["blur"]["rgbAtZeroAlpha"]>0
+              assert b["blur"]["rgbAtZeroAlpha"]==0 and b["blur"]["gainedCoverage"]>0
+              for k in ("plain","opaque","opaqueBlur"):
+                  assert a[k]["sha"]==b[k]["sha"],k
+              assert b["blur"]["sha"]==b["again"]["sha"]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review2094-port
+          path: ${{ runner.temp }}/review2094-port/
+          retention-days: 14
