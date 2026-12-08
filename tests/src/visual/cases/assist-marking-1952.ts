@@ -149,10 +149,26 @@ export const AssistMarking1952Cases: VisualTestCase[] = [{
           const comparison = compareOracle(base, dim, oracle, oracleRepeat);
           if (comparison.oracleNonOpaque || comparison.repeatMax > 2) errors.push('unstable oracle: ' + JSON.stringify(comparison));
           if (mode === 'off' && aa.name === 'off' && Object.values(comparison).some(v => typeof v === 'object' && v.over2 > 0)) errors.push('unfiltered control disagrees with oracle: ' + JSON.stringify(comparison));
-          console.log('MARK1952BROWSER ' + JSON.stringify({ backend: profile.id, background, mode, aa: aa.name, samples, metrics, comparison, renderer: instance.report.renderer, vendor: instance.report.vendor }));
+          // Existing material-colour path, with its own matching oracle: the blue
+          // object is still selected, but no marking overlay is drawn on either image.
+          canvas.setProps(p => ({ marking: { ...p.marking, enabled: false } }));
+          const materialOracle = await capture();
+          const materialOracleRepeat = await capture();
           canvas.remove(white);
           canvas.add(red);
           canvas.commit(true);
+          canvas.setProps(p => ({ renderer: { ...p.renderer, dimStrength: 1 } }));
+          const material = await capture();
+          const materialRepeat = await capture();
+          const materialComparison = compareOracle(base, material, materialOracle, materialOracleRepeat);
+          const materialMetrics = measure(base, material, materialRepeat);
+          if (materialComparison.oracleNonOpaque || materialComparison.repeatMax > 2 || materialMetrics.repeatMax > 2 || materialMetrics.nonOpaque || materialMetrics.blueControl < 30) {
+            errors.push('material path fixture invalid: ' + JSON.stringify({ materialComparison, materialMetrics }));
+          }
+          // This is a diagnostic: deviations from the independent oracle are
+          // reported, not silently waived or converted into a regression gate.
+          console.log('MARK1952BROWSER ' + JSON.stringify({ backend: profile.id, background, mode, aa: aa.name, samples, metrics, comparison, materialComparison, materialMetrics, renderer: instance.report.renderer, vendor: instance.report.vendor }));
+          canvas.setProps(p => ({ marking: { ...p.marking, enabled: true }, renderer: { ...p.renderer, dimStrength: 0 } }));
         }
       }
       }
