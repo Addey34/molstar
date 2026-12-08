@@ -1,0 +1,71 @@
+name: Independent review PR 2094 live WebGPU
+on:
+  push:
+    branches:
+      - lab/review-2094-dof-webgpu-001
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Replay original and exact PR production source
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/review2094"
+          mkdir -p "$root"
+          src=("packages/graphics/src/canvas3d/passes/dof.ts" "packages/graphics/src/canvas3d/passes/draw.ts" "packages/graphics/src/canvas3d/passes/illumination.ts" "packages/graphics/src/gl/webgl/shader/dof.frag.ts" "packages/graphics/src/gl/webgpu/shader/dof.wgsl.ts")
+          restore() { git restore --source=HEAD -- "${src[@]}"; }
+          trap restore EXIT
+          test "$(git rev-parse HEAD^)" = b8a16b58c6152291ce5924649591f86fc001b6be
+          test "$(git merge-base b8a16b58c6152291ce5924649591f86fc001b6be 5ecef87055d2248b52ec850dfed248d492afef44)" = 5ecef87055d2248b52ec850dfed248d492afef44
+          for variant in original-a pr original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=5ecef87055d2248b52ec850dfed248d492afef44 -- "${src[@]}"
+            fi
+            git diff --stat > "$root/$variant.diff"
+            for p in "${src[@]}"; do git hash-object "$p"; done > "$root/$variant.hashes"
+            set +e
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-review-2094-dof.test.ts --mode pr --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000 --reporter=verbose 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","pr","original-b"):
+              rows=[json.loads(l.split("REVIEW2094 ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "REVIEW2094 {" in l]
+              print("REVIEW2094 summary",variant,json.dumps(rows))
+              assert len(rows)==2,(variant,len(rows))
+              assert (root/f"{variant}.exit").read_text().strip()=="0",variant
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review2094
+          path: ${{ runner.temp }}/review2094/
+          retention-days: 14
