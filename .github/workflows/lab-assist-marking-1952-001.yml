@@ -1,0 +1,58 @@
+name: Assist 1952 dim silhouette diagnostic
+on:
+  push:
+    branches:
+      - lab/assist-marking-1952-001
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MOLSTAR_REQUIRE_WEBGPU: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: pnpm native:install -- --webgpu
+      - name: Run diagnostic on unmodified master engine
+        run: |
+          set -euo pipefail
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics
+          root="$RUNNER_TEMP/mark1952"
+          mkdir -p "$root"
+          for attempt in a b; do
+            xvfb-run --auto-servernum pnpm native:run -- pnpm test:unit packages/plugin/headless/src/_test/webgpu-assist-marking-1952.test.ts --mode pr --maxWorkers=1 --reporter=verbose 2>&1 | tee "$root/$attempt.log"
+          done
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          evidence={}
+          for attempt in ('a','b'):
+              rows=[json.loads(l.split('MARK1952 ',1)[1]) for l in (root/f'{attempt}.log').read_text().splitlines() if 'MARK1952 {' in l]
+              assert len(rows)==9
+              assert {(r['aa'],r['mode']) for r in rows}=={(aa,mode) for aa in ('off','fxaa','smaa') for mode in ('off','on','temporal')}
+              evidence[attempt]=rows
+              print('MARK1952SUMMARY',attempt,json.dumps(rows))
+          (root/'summary.json').write_text(json.dumps(evidence,indent=2))
+          print('MARK1952_METRICS_REPEAT',evidence['a']==evidence['b'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mark1952
+          path: ${{ runner.temp }}/mark1952/
+          retention-days: 14
