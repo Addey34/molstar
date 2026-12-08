@@ -1,0 +1,436 @@
+{
+  "run": 48029193475,
+  "job": 147349509718,
+  "head": "8ab9393090c804044a3715e2097dc88f2bfa0e3d",
+  "pr": "b8a16b58c6152291ce5924649591f86fc001b6be",
+  "base": "5ecef87055d2248b52ec850dfed248d492afef44",
+  "source": "GitHub Actions structured log summaries, independently cross-checked",
+  "rows": {
+    "original-a": [
+      {
+        "illuminated": false,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "7e6f1c81e248a6bd5566405c0b312bffb6682d449c19b8e76bfeab1ad1634c20"
+        },
+        "blur": {
+          "alphaChanged": 0,
+          "rgbChanged": 816,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 480,
+          "maxAlpha": 255,
+          "sha": "5884683fe72a114bbbc2f5a01749100482483fe8d1595fdb4790d2dc4e6e1553"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "410208de1e889b875a1317a5e42ab7e0e23e18fc2e7d59c5f79703d6250e2a69"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 816,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a73476c28457ab55ccb478555f3c208f3b6c19b9c3b1b58ef0637930c646b84e"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 480,
+          "maxAlpha": 255,
+          "sha": "5884683fe72a114bbbc2f5a01749100482483fe8d1595fdb4790d2dc4e6e1553"
+        },
+        "calls": [
+          0,
+          4,
+          0,
+          5,
+          5
+        ]
+      },
+      {
+        "illuminated": true,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a49c22399e913c715d293a192d1474d2a7d4bd399f1e1173fcc09b63dabc78ee"
+        },
+        "blur": {
+          "alphaChanged": 0,
+          "rgbChanged": 961,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 473,
+          "maxAlpha": 255,
+          "sha": "190f634f750641f4471483d99c26023d57387918ca29e9f45850a5050f701fa0"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "12310edb9d7971f63a98ad38a9ca04d4cfa8d1e37120f8aaa3420c7b1139e62a"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 961,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "4fcd758102a95a18e5a0e8f9949a044499c9e16bdea12ba27740da7443b08b54"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 473,
+          "maxAlpha": 255,
+          "sha": "190f634f750641f4471483d99c26023d57387918ca29e9f45850a5050f701fa0"
+        },
+        "calls": [
+          0,
+          5,
+          0,
+          6,
+          6
+        ]
+      }
+    ],
+    "pr": [
+      {
+        "illuminated": false,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "7e6f1c81e248a6bd5566405c0b312bffb6682d449c19b8e76bfeab1ad1634c20"
+        },
+        "blur": {
+          "alphaChanged": 816,
+          "rgbChanged": 816,
+          "gainedCoverage": 480,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 980,
+          "partialAlpha": 816,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "23cbc53441a12e9e20575cb7d89a8906037cdb57a66847ee49e1522d442ef801"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "410208de1e889b875a1317a5e42ab7e0e23e18fc2e7d59c5f79703d6250e2a69"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 816,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a73476c28457ab55ccb478555f3c208f3b6c19b9c3b1b58ef0637930c646b84e"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 980,
+          "partialAlpha": 816,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "23cbc53441a12e9e20575cb7d89a8906037cdb57a66847ee49e1522d442ef801"
+        },
+        "calls": [
+          0,
+          4,
+          0,
+          4,
+          5
+        ]
+      },
+      {
+        "illuminated": true,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a49c22399e913c715d293a192d1474d2a7d4bd399f1e1173fcc09b63dabc78ee"
+        },
+        "blur": {
+          "alphaChanged": 816,
+          "rgbChanged": 960,
+          "gainedCoverage": 480,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 980,
+          "partialAlpha": 816,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "3db1d02fe1738cc43eb54f65286261c5bad7a4ddc293b93d0e75d2d6da12d47a"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "12310edb9d7971f63a98ad38a9ca04d4cfa8d1e37120f8aaa3420c7b1139e62a"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 961,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "4fcd758102a95a18e5a0e8f9949a044499c9e16bdea12ba27740da7443b08b54"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 980,
+          "partialAlpha": 816,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "3db1d02fe1738cc43eb54f65286261c5bad7a4ddc293b93d0e75d2d6da12d47a"
+        },
+        "calls": [
+          0,
+          5,
+          0,
+          5,
+          6
+        ]
+      }
+    ],
+    "original-b": [
+      {
+        "illuminated": false,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "7e6f1c81e248a6bd5566405c0b312bffb6682d449c19b8e76bfeab1ad1634c20"
+        },
+        "blur": {
+          "alphaChanged": 0,
+          "rgbChanged": 816,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 480,
+          "maxAlpha": 255,
+          "sha": "5884683fe72a114bbbc2f5a01749100482483fe8d1595fdb4790d2dc4e6e1553"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "410208de1e889b875a1317a5e42ab7e0e23e18fc2e7d59c5f79703d6250e2a69"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 816,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a73476c28457ab55ccb478555f3c208f3b6c19b9c3b1b58ef0637930c646b84e"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 480,
+          "maxAlpha": 255,
+          "sha": "5884683fe72a114bbbc2f5a01749100482483fe8d1595fdb4790d2dc4e6e1553"
+        },
+        "calls": [
+          0,
+          4,
+          0,
+          5,
+          5
+        ]
+      },
+      {
+        "illuminated": true,
+        "plain": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "a49c22399e913c715d293a192d1474d2a7d4bd399f1e1173fcc09b63dabc78ee"
+        },
+        "blur": {
+          "alphaChanged": 0,
+          "rgbChanged": 961,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 473,
+          "maxAlpha": 255,
+          "sha": "190f634f750641f4471483d99c26023d57387918ca29e9f45850a5050f701fa0"
+        },
+        "opaque": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "12310edb9d7971f63a98ad38a9ca04d4cfa8d1e37120f8aaa3420c7b1139e62a"
+        },
+        "opaqueBlur": {
+          "alphaChanged": 0,
+          "rgbChanged": 961,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 4096,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 0,
+          "exceedsAlpha": 0,
+          "maxAlpha": 255,
+          "sha": "4fcd758102a95a18e5a0e8f9949a044499c9e16bdea12ba27740da7443b08b54"
+        },
+        "again": {
+          "alphaChanged": 0,
+          "rgbChanged": 0,
+          "gainedCoverage": 0,
+          "lostCoverage": 0,
+          "nonzeroAlpha": 500,
+          "partialAlpha": 0,
+          "rgbAtZeroAlpha": 480,
+          "exceedsAlpha": 473,
+          "maxAlpha": 255,
+          "sha": "190f634f750641f4471483d99c26023d57387918ca29e9f45850a5050f701fa0"
+        },
+        "calls": [
+          0,
+          5,
+          0,
+          6,
+          6
+        ]
+      }
+    ]
+  }
+}
