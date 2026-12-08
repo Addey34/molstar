@@ -1,0 +1,31 @@
+name: Assist 1780 isolated DPOIT clears
+on:
+  push:
+    branches: lab/assist-dpoit-1780-001
+permissions:
+  contents: read
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Validate isolated framebuffer clears
+        run: |
+          git diff --exit-code HEAD -- packages/graphics
+          REPORT_PATH="$RUNNER_TEMP/dpoit1780.json" node research-lab/dpoit-1780-clear.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dpoit1780-clear
+          path: ${{ runner.temp }}/dpoit1780.json
