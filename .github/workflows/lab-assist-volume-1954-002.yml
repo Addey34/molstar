@@ -1,0 +1,66 @@
+name: Assist 1954 cold and prepared marking
+on:
+  push:
+    branches:
+      - lab/assist-volume-1954-002
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Compare cold and prepared interactions
+        run: |
+          set -euo pipefail
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics
+          root="$RUNNER_TEMP/volume1954-preparation"
+          mkdir -p "$root"
+          args=(--profiles webgl2,webgpu --shards 1 --concurrency 1 --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native --skipped)
+          for attempt in a b; do
+            extra=()
+            if [[ "$attempt" == b ]]; then extra+=(--no-build); fi
+            pnpm test:visual "${extra[@]}" --filter 'lab/assist-volume-1954/lifecycle' "${args[@]}" 2>&1 | tee "$root/$attempt.log"
+          done
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          evidence={}
+          for attempt in ('a','b'):
+              rows=[json.loads(l.split('VOLUME1954 ',1)[1]) for l in (root/f'{attempt}.log').read_text().splitlines() if l.startswith('VOLUME1954 {')]
+              assert len(rows)==16, (attempt,len(rows))
+              assert {(r['backend'],r['prewarm'],r['surfaceOpacity'],r['volumeResolutionScale']) for r in rows}=={(backend,warm,opacity,scale) for backend in ('webgl2','webgpu') for warm in (False,True) for opacity in (0.3,0.1) for scale in (0.5,1)}
+              evidence[attempt]=rows
+              print('VOLUME1954SUMMARY',attempt,json.dumps(rows))
+          (root/'summary.json').write_text(json.dumps(evidence,indent=2))
+          print('VOLUME1954_METRICS_REPEAT',all(a['metrics']==b['metrics'] for a,b in zip(evidence['a'],evidence['b'])))
+          for attempt,rows in evidence.items():
+              for backend in ('webgl2','webgpu'):
+                  for warm in (False,True):
+                      group=[r for r in rows if r['backend']==backend and r['prewarm']==warm]
+                      print('VOLUME1954_PREP',attempt,backend,warm, 'first_scene_redraws',sum(any(f['kind']=='scene' for f in r['events']['selected']) for r in group),'first_new_work', [r['work']['selected']['tracked'] for r in group])
+              keyed={(r['backend'],r['prewarm'],r['surfaceOpacity'],r['volumeResolutionScale']):r for r in rows}
+              assert all(r['metrics']==keyed[(r['backend'],not r['prewarm'],r['surfaceOpacity'],r['volumeResolutionScale'])]['metrics'] for r in rows), 'preparation changed image metrics'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: volume1954-preparation
+          path: ${{ runner.temp }}/volume1954/
+          retention-days: 14
