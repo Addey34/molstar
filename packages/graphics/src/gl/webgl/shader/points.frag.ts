@@ -39,8 +39,6 @@ void main(){
     // pixel clipping in the vertex stage: the point's fragments are all at its center
 
     float fragmentDepth = gl_FragCoord.z;
-    ${assign_material_color}
-
     #if defined(dPointStyle_circle)
         float dist = distance(vPointCoord, center);
         if (dist > radius) discard;
@@ -53,6 +51,13 @@ void main(){
         float fuzzyAlpha = 1.0 - smoothstep(0.0, radius, dist);
         if (fuzzyAlpha < 0.0001) discard;
     #endif
+
+    // Depth packing needs the same radial coverage before it tests opacity.
+    #if defined(dPointStyle_fuzzy) && defined(dRenderVariant_depth)
+        #define dHasMaterialOpacity
+        float materialOpacity = fuzzyAlpha;
+    #endif
+    ${assign_material_color}
 
     #if defined(dPointStyle_fuzzy) && (defined(dRenderVariant_color) || defined(dRenderVariant_tracing) || defined(dRenderVariant_marking))
         material.a *= fuzzyAlpha;
