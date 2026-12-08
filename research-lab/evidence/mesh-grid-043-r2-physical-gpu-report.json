@@ -1,0 +1,131 @@
+{
+  "commit": "2b908a825a0cfd54b018e51d9a5085c700af28f3",
+  "base": "edf9a5668bf2d389672c724308119a24373072a6",
+  "node": "v22.23.5",
+  "pnpm": "12.15.0",
+  "platform": "win32",
+  "gpus": "NVIDIA GeForce RTX 5070 Ti,621.47, 0x2C0510DE",
+  "rows": [
+    {
+      "variant": "original-a",
+      "exit": 1,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "nvidia-geforce-rtx-5070-ti",
+        "description": "D3D12 driver version 32.0.16.2147",
+        "isFallbackAdapter": false
+      },
+      "frame": {
+        "referenceVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsBlank": {
+          "changed": 0,
+          "max": 0
+        },
+        "observedVsReference": {
+          "changed": 120,
+          "max": 204
+        },
+        "repeat": {
+          "changed": 0,
+          "max": 0
+        }
+      },
+      "source": "a5a922df8a7f06290e43f67f06e47c4598d1090f"
+    },
+    {
+      "variant": "candidate-a",
+      "exit": 0,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "nvidia-geforce-rtx-5070-ti",
+        "description": "D3D12 driver version 32.0.16.2147",
+        "isFallbackAdapter": false
+      },
+      "frame": {
+        "referenceVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsReference": {
+          "changed": 0,
+          "max": 0
+        },
+        "repeat": {
+          "changed": 0,
+          "max": 0
+        }
+      },
+      "source": "18c25eb6ae5c40ab2540091800e702a7f40393bf"
+    },
+    {
+      "variant": "candidate-b",
+      "exit": 0,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "nvidia-geforce-rtx-5070-ti",
+        "description": "D3D12 driver version 32.0.16.2147",
+        "isFallbackAdapter": false
+      },
+      "frame": {
+        "referenceVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsReference": {
+          "changed": 0,
+          "max": 0
+        },
+        "repeat": {
+          "changed": 0,
+          "max": 0
+        }
+      },
+      "source": "18c25eb6ae5c40ab2540091800e702a7f40393bf"
+    },
+    {
+      "variant": "original-b",
+      "exit": 1,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "nvidia-geforce-rtx-5070-ti",
+        "description": "D3D12 driver version 32.0.16.2147",
+        "isFallbackAdapter": false
+      },
+      "frame": {
+        "referenceVsBlank": {
+          "changed": 120,
+          "max": 204
+        },
+        "observedVsBlank": {
+          "changed": 0,
+          "max": 0
+        },
+        "observedVsReference": {
+          "changed": 120,
+          "max": 204
+        },
+        "repeat": {
+          "changed": 0,
+          "max": 0
+        }
+      },
+      "source": "a5a922df8a7f06290e43f67f06e47c4598d1090f"
+    }
+  ],
+  "verdict": "PHYSICAL_NVIDIA_FRAMEBUFFER_DIFFERENTIAL_PASSED"
+}
