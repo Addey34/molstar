@@ -1,0 +1,5844 @@
+{
+  "baseline": "edf9a5668bf2d389672c724308119a24373072a6",
+  "run": 48059926800,
+  "job": 147455068268,
+  "head": "11025f948def43ae29d0af867a7358d7244e0043",
+  "attempts": {
+    "a": [
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 64,
+          "edgeOver2": 64,
+          "maxResidual": 59,
+          "core": 214,
+          "coreOver2": 4,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 64,
+            "max": 59
+          },
+          "core": {
+            "count": 214,
+            "over2": 4,
+            "max": 5
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 214,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 64,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 214,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 18,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 18
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 66
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 96,
+            "max": 65
+          },
+          "core": {
+            "count": 195,
+            "over2": 2,
+            "max": 3
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 36,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 36
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 64
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 64,
+          "core": 196,
+          "coreOver2": 3,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 64
+          },
+          "core": {
+            "count": 196,
+            "over2": 3,
+            "max": 6
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 196,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 196,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 37,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 37
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 64,
+          "edgeOver2": 64,
+          "maxResidual": 60,
+          "core": 214,
+          "coreOver2": 4,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 64,
+            "max": 37
+          },
+          "core": {
+            "count": 214,
+            "over2": 4,
+            "max": 3
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 214,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 64,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 214,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 35,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 53
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 41
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 84,
+            "max": 41
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 50,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 40
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 64,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 84,
+            "max": 40
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 52,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 70,
+          "edgeOver2": 70,
+          "maxResidual": 61,
+          "core": 206,
+          "coreOver2": 2,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 70,
+            "max": 61
+          },
+          "core": {
+            "count": 206,
+            "over2": 2,
+            "max": 5
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 206,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 70,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 206,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 18,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 18
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 65,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 65
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 65
+          },
+          "core": {
+            "count": 195,
+            "over2": 3,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 33,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 33
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 63,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 63
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 64,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 64
+          },
+          "core": {
+            "count": 195,
+            "over2": 3,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 34,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 34
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 70,
+          "edgeOver2": 70,
+          "maxResidual": 61,
+          "core": 206,
+          "coreOver2": 2,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 70,
+            "max": 38
+          },
+          "core": {
+            "count": 206,
+            "over2": 2,
+            "max": 3
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 206,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 70,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 206,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 35,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 53
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 41
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 85,
+            "max": 41
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 45,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 40
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 94,
+          "maxResidual": 64,
+          "core": 196,
+          "coreOver2": 4,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 84,
+            "max": 40
+          },
+          "core": {
+            "count": 196,
+            "over2": 1,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 196,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 196,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 46,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 51
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      }
+    ],
+    "b": [
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 64,
+          "edgeOver2": 64,
+          "maxResidual": 59,
+          "core": 214,
+          "coreOver2": 4,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 64,
+            "max": 59
+          },
+          "core": {
+            "count": 214,
+            "over2": 4,
+            "max": 5
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 214,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 64,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 214,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 18,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 18
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 66
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 96,
+            "max": 65
+          },
+          "core": {
+            "count": 195,
+            "over2": 2,
+            "max": 3
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 36,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 36
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 64
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 64,
+          "core": 196,
+          "coreOver2": 3,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 64
+          },
+          "core": {
+            "count": 196,
+            "over2": 3,
+            "max": 6
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 196,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 196,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 37,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 37
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 246,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7946,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 246,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 64,
+          "edgeOver2": 64,
+          "maxResidual": 60,
+          "core": 214,
+          "coreOver2": 4,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 64,
+            "max": 37
+          },
+          "core": {
+            "count": 214,
+            "over2": 4,
+            "max": 3
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 64,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 214,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7914,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 64,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 214,
+          "coreOver2": 0,
+          "blueControl": 198,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 35,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 53
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 210,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7924,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 210,
+          "coreOver2": 0,
+          "blueControl": 170,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 41
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 84,
+            "max": 41
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 50,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 40
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 195,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 96,
+          "edgeOver2": 96,
+          "maxResidual": 64,
+          "core": 195,
+          "coreOver2": 2,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 84,
+            "max": 40
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 96,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7901,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 96,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 193,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgl2",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 52,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 173,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+        "vendor": "Google Inc. (Mesa)"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 70,
+          "edgeOver2": 70,
+          "maxResidual": 61,
+          "core": 206,
+          "coreOver2": 2,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 70,
+            "max": 61
+          },
+          "core": {
+            "count": 206,
+            "over2": 2,
+            "max": 5
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 206,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 70,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 206,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 18,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 18
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 65,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 65
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 65
+          },
+          "core": {
+            "count": 195,
+            "over2": 3,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 33,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 33
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 63,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 63
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 64,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 95,
+            "max": 64
+          },
+          "core": {
+            "count": 195,
+            "over2": 3,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 2
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 16777215,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 91,
+          "maxResidual": 34,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 91,
+            "max": 34
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7909,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "off",
+        "samples": 1,
+        "metrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 0,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 242,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7950,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 0,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 242,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "fxaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 70,
+          "edgeOver2": 70,
+          "maxResidual": 61,
+          "core": 206,
+          "coreOver2": 2,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 70,
+            "max": 38
+          },
+          "core": {
+            "count": 206,
+            "over2": 2,
+            "max": 3
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 70,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 206,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7916,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 70,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 206,
+          "coreOver2": 0,
+          "blueControl": 194,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "off",
+        "aa": "smaa",
+        "samples": 1,
+        "metrics": {
+          "edge": 58,
+          "edgeOver2": 58,
+          "maxResidual": 35,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 58,
+            "max": 53
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 58,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 204,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7930,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 58,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 204,
+          "coreOver2": 0,
+          "blueControl": 166,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 66,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 41
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 95,
+          "edgeOver2": 95,
+          "maxResidual": 65,
+          "core": 195,
+          "coreOver2": 3,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 85,
+            "max": 41
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 2
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 95,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 195,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 95,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 195,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "on",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 45,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 52
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "off",
+        "samples": 4,
+        "metrics": {
+          "edge": 37,
+          "edgeOver2": 37,
+          "maxResidual": 64,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 37,
+            "max": 40
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 37,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 226,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7929,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 37,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 226,
+          "coreOver2": 0,
+          "blueControl": 192,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "fxaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 94,
+          "edgeOver2": 94,
+          "maxResidual": 64,
+          "core": 196,
+          "coreOver2": 4,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 84,
+            "max": 40
+          },
+          "core": {
+            "count": 196,
+            "over2": 1,
+            "max": 3
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 1
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 94,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 196,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7902,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 94,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 196,
+          "coreOver2": 0,
+          "blueControl": 191,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      },
+      {
+        "backend": "webgpu",
+        "background": 6316128,
+        "mode": "temporal",
+        "aa": "smaa",
+        "samples": 4,
+        "metrics": {
+          "edge": 97,
+          "edgeOver2": 94,
+          "maxResidual": 46,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "comparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 94,
+            "max": 51
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialComparison": {
+          "left": {
+            "count": 8192,
+            "over2": 0,
+            "max": 0
+          },
+          "edge": {
+            "count": 97,
+            "over2": 0,
+            "max": 0
+          },
+          "core": {
+            "count": 189,
+            "over2": 0,
+            "max": 0
+          },
+          "outside": {
+            "count": 7906,
+            "over2": 0,
+            "max": 0
+          },
+          "repeatMax": 0,
+          "oracleNonOpaque": 0
+        },
+        "materialMetrics": {
+          "edge": 97,
+          "edgeOver2": 0,
+          "maxResidual": 0,
+          "core": 189,
+          "coreOver2": 0,
+          "blueControl": 172,
+          "outsideOver2": 0,
+          "repeatMax": 0,
+          "repeatChanged": 0,
+          "nonOpaque": 0
+        },
+        "renderer": "swiftshader SwiftShader Device (Subzero)",
+        "vendor": "google"
+      }
+    ]
+  }
+}
