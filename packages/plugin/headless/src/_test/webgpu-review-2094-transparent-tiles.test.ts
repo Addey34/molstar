@@ -1,0 +1,135 @@
+/**
+ * Copyright (c) 2026 mol* contributors, licensed under MIT, See LICENSE file for more info.
+ *
+ * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ */
+
+// @module-tag medium
+
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SyncRuntimeContext } from '@molstar/core/task/execution/synchronous';
+import { ParamDefinition as PD } from '@molstar/core/util/param-definition';
+import { Color } from '@molstar/core/util/color';
+import { Mat4, Vec3 } from '@molstar/core/math/linear-algebra';
+import { PostprocessingParams, type PostprocessingProps } from '@molstar/graphics/canvas3d/passes/postprocessing';
+import type { IlluminationProps } from '@molstar/graphics/canvas3d/passes/illumination';
+import { ImageParams, type ImageProps } from '@molstar/graphics/canvas3d/passes/image';
+import { ClipGhostParams } from '@molstar/graphics/canvas3d/passes/clip-ghost';
+import type { HeadlessPluginContext } from '@molstar/plugin-headless/context';
+import { DefaultPluginSpec } from '@molstar/plugin/default-spec';
+import { createWebGPUPlugin } from './webgpu-plugin.js';
+import { WebGPU } from './webgpu-module.js';
+
+// A tiled image equals the frame rendered whole: each effect on 1CBS rendered at `Size`² in one target, and again with
+// targets of `TileTarget` a side (`ImagePass.getPixels`: tiles with an overlap, stitched). The cases marked `known`
+// differ today (a pattern or size keyed to the tile, a reach past the overlap): `it.fails`, so that a fix flips them.
+// SMAA is not here: its lookup textures are decoded images, Node has no decoder (the visual tests cover it).
+
+// Independent diagnostic: straight-alpha export, not premultiplied framebuffer.
+const Size = 240;
+function compare(a: Uint8Array, b: Uint8Array, width: number, levels = 1) {
+  const height = a.length / 4 / width;
+  const rows = new Uint32Array(height);
+  const cols = new Uint32Array(width);
+  let max = 0;
+  let pixels = 0;
+  let differ = 0;
+  for (let y = 0; y < height; ++y) {
+    for (let x = 0; x < width; ++x) {
+      let d = 0;
+      for (let c = 0; c < 4; ++c) d = Math.max(d, Math.abs(a[(y * width + x) * 4 + c] - b[(y * width + x) * 4 + c]));
+      max = Math.max(max, d);
+      if (d > 0) ++differ;
+      if (d > levels) {
+        ++pixels;
+        ++rows[y];
+        ++cols[x];
+      }
+    }
+  }
+  return { max, pixels, line: Math.max(0, ...rows, ...cols), differ };
+}
+
+
+const Plain: Partial<PostprocessingProps> = {
+  enabled: true,
+  occlusion: { name: 'off', params: {} },
+  shadow: { name: 'off', params: {} },
+  outline: { name: 'off', params: {} },
+  dof: { name: 'off', params: {} },
+  antialiasing: { name: 'off', params: {} },
+  sharpening: { name: 'off', params: {} },
+  bloom: { name: 'off', params: {} },
+  background: { variant: { name: 'off', params: {} } },
+};
+
+function on<K extends 'occlusion' | 'shadow' | 'outline' | 'dof' | 'sharpening' | 'bloom'>(
+  key: K,
+  params: object = {},
+): Partial<PostprocessingProps> {
+  const def = PostprocessingParams[key] as PD.Mapped<any>;
+  return { [key]: { name: 'on', params: { ...PD.getDefaultValues(def.map('on').params), ...params } } };
+}
+
+
+describe.skipIf(!WebGPU.module)('PR 2094 transparent export review', () => {
+  let plugin: HeadlessPluginContext;
+  beforeAll(async () => {
+    plugin = await createWebGPUPlugin(DefaultPluginSpec(), { width: Size, height: Size });
+    await plugin.init();
+    const cif = readFileSync(new URL('../../../../../data/examples/1cbs_updated.cif', import.meta.url), 'utf8');
+    const data = await plugin.builders.data.rawData({ data: cif, label: '1cbs' });
+    const trajectory = await plugin.builders.structure.parseTrajectory(data, 'mmcif');
+    await plugin.builders.structure.hierarchy.applyPreset(trajectory, 'default');
+    plugin.canvas3d!.commit(true);
+  }, 120_000);
+  afterAll(() => plugin?.dispose());
+  for (const [size, guard] of [[240,false],[240,true],[239,false],[239,true]] as const) {
+    it('transparent DOF whole vs tiled '+size+' guard '+guard, async () => {
+      const pass = plugin.renderer.imagePass;
+      const canvas = plugin.canvas3d!;
+      canvas.camera.setState({mode:'perspective'});
+      canvas.commit(true);
+      pass.setProps({
+        transparentBackground:true,
+        multiSample:{...pass.props.multiSample,mode:'off'},
+        postprocessing:PD.merge(PostprocessingParams,pass.props.postprocessing,Plain),
+        illumination:{...pass.props.illumination,enabled:false},
+        guardBand: {name:guard?'auto':'off',params:{}},
+      });
+      await pass.updateBackground();
+      const sharp = await pass.getPixels(SyncRuntimeContext,size,size);
+      pass.setProps({postprocessing:PD.merge(PostprocessingParams,pass.props.postprocessing,on('dof',{blurReach:4/size,inFocus:100,focusRange:1}))});
+      const whole = await pass.getPixels(SyncRuntimeContext,size,size);
+      const tiled = await pass.getPixels(SyncRuntimeContext,size,size,{maxTargetSize:128});
+      const repeat = await pass.getPixels(SyncRuntimeContext,size,size);
+      let gained=0,changed=0,partial=0,covered=0,sharpCovered=0;
+      for(let i=3;i<whole.data.length;i+=4){
+        if(!sharp.data[i]&&whole.data[i])gained++;
+        if(sharp.data[i]!==whole.data[i])changed++;
+        if(whole.data[i]>0&&whole.data[i]<255)partial++;
+        if(whole.data[i])covered++;
+        if(sharp.data[i])sharpCovered++;
+      }
+      // Export bytes are straight alpha. Re-premultiplication is diagnostic, not a substitute for the original export criterion.
+      const premultiply = (bytes: Uint8Array) => {
+        const out = bytes.slice();
+        for (let i=0;i<out.length;i+=4) for(let k=0;k<3;k++) out[i+k]=Math.round(out[i+k]*out[i+3]/255);
+        return out;
+      };
+      const locations: {x:number,y:number,whole:number[],tiled:number[]}[]=[];
+      for(let i=0;i<whole.data.length;i+=4){
+        if(Math.max(...[0,1,2,3].map(k=>Math.abs(whole.data[i+k]-tiled.data[i+k])))>1)
+          locations.push({x:i/4%size,y:Math.floor(i/4/size),whole:Array.from(whole.data.slice(i,i+4)),tiled:Array.from(tiled.data.slice(i,i+4))});
+      }
+      const result={size,guard,gained,changed,partial,covered,sharpCovered,tiles:tiled.grid.tiles.length,d:compare(whole.data,tiled.data,size),premult:compare(premultiply(whole.data),premultiply(tiled.data),size),repeat:compare(whole.data,repeat.data,size),locations:locations.slice(0,100),locationCount:locations.length};
+      console.log('TILES2094',JSON.stringify(result));
+      expect(sharpCovered).toBeGreaterThan(0);
+      expect(sharpCovered).toBeLessThan(size*size);
+      expect(whole.grid.tiles.length).toBe(1);
+      expect(tiled.grid.tiles.length).toBeGreaterThan(1);
+      expect(canvas.graphics.takeErrors()).toEqual([]);
+    },180_000);
+  }
+});
