@@ -29,6 +29,8 @@ import { Mat4 } from '../../mol-math/linear-algebra';
 import { Overpaint } from '../../mol-theme/overpaint';
 import { Transparency } from '../../mol-theme/transparency';
 import { Mesh } from '../../mol-geo/geometry/mesh/mesh';
+import { Sphere3D } from '../../mol-math/geometry';
+import { updateTransformData } from '../../mol-geo/geometry/transform-data';
 import { SizeTheme } from '../../mol-theme/size';
 import { Spheres } from '../../mol-geo/geometry/spheres/spheres';
 import { Cylinders } from '../../mol-geo/geometry/cylinders/cylinders';
@@ -229,6 +231,12 @@ export function UnitsVisual<G extends Geometry, P extends StructureParams & Geom
                     // to trigger `uLod` update in `renderable.cull`
                     ValueCell.update(renderObject.values.lodLevels, renderObject.values.lodLevels.ref.value);
                 }
+            }
+
+            // Geometry-only mesh updates can change the sphere used to build the instance grid.
+            if (!updateState.updateMatrix && newGeometry?.kind === 'mesh' && !Sphere3D.exactEquals(newGeometry.boundingSphere, renderObject.values.invariantBoundingSphere.ref.value)) {
+                updateTransformData(renderObject.values, newGeometry.boundingSphere, newProps.cellSize, newProps.batchSize);
+                if ('lodLevels' in renderObject.values) ValueCell.update(renderObject.values.lodLevels, renderObject.values.lodLevels.ref.value);
             }
 
             if (updateState.createGeometry) {

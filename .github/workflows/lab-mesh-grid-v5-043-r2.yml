@@ -1,0 +1,63 @@
+name: Mesh grid v5 compatibility 043-R2
+on:
+  push:
+    branches:
+      - lab/mesh-grid-v5-043-r2
+permissions:
+  contents: read
+jobs:
+  differential:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare original and experimental port
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/gridv5"
+          mkdir -p "$root"
+          src=src/mol-repr/structure/units-visual.ts
+          restore() { git restore --source=HEAD -- "$src"; }
+          trap restore EXIT
+          for variant in original-a candidate original-b; do
+            restore
+            if [[ "$variant" == original* ]]; then
+              git restore --source=f4283feaefcb702d1447c6d73039a4d9f290fee0 -- "$src"
+            fi
+            set +e
+            npm run jest -- --runInBand --runTestsByPath src/mol-repr/structure/visual/util/_spec/element-sphere-grid-refresh.spec.ts 2>&1 | tee "$root/$variant.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            test "${codes[1]}" = 0
+            echo "${codes[0]}" > "$root/$variant.exit"
+          done
+          restore
+          git diff --exit-code
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for variant in ("original-a","candidate","original-b"):
+              rows=[json.loads(l.split("GRIDV5 ",1)[1]) for l in (root/f"{variant}.log").read_text().splitlines() if "GRIDV5 {" in l]
+              print("GRIDV5 summary",variant,json.dumps(rows))
+              code=(root/f"{variant}.exit").read_text().strip()
+              if variant=="candidate":
+                  assert code=="0" and len(rows)==10 and all(r["outside"]==0 for r in rows)
+              else:
+                  assert code=="1" and {r["moved"] for r in rows if r["offset"]==10 and r["outside"]>0}=={True,False}
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-grid-v5
+          path: ${{ runner.temp }}/gridv5/
+          retention-days: 14
