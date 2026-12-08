@@ -1,0 +1,58 @@
+name: Assist 1952 browser backend matrix
+on:
+  push:
+    branches:
+      - lab/assist-marking-1952-003
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'Addey34/molstar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Run actual browser backends
+        run: |
+          set -euo pipefail
+          git diff --exit-code edf9a5668bf2d389672c724308119a24373072a6 HEAD -- packages/graphics
+          root="$RUNNER_TEMP/mark1952-browser"
+          mkdir -p "$root"
+          for attempt in a b; do
+            extra=()
+            if [[ "$attempt" == b ]]; then extra+=(--no-build); fi
+            pnpm test:visual --filter 'lab/assist-marking-1952/browser' --profiles webgl2,webgpu --shards 1 --concurrency 1 --require-backends --allow-software --angle vulkan --browser-arg=--enable-features=Vulkan --browser-arg=--use-vulkan=native "${extra[@]}" 2>&1 | tee "$root/$attempt.log"
+          done
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          evidence={}
+          for attempt in ('a','b'):
+              rows=[json.loads(l.split('MARK1952BROWSER ',1)[1]) for l in (root/f'{attempt}.log').read_text().splitlines() if l.startswith('MARK1952BROWSER {')]
+              assert len(rows)==18, (attempt,len(rows))
+              assert {(r['backend'],r['mode'],r['aa']) for r in rows}=={(backend,mode,aa) for backend in ('webgl2','webgpu') for mode in ('off','on','temporal') for aa in ('off','fxaa','smaa')}
+              evidence[attempt]=rows
+              print('BROWSER1952SUMMARY',attempt,json.dumps(rows))
+          (root/'summary.json').write_text(json.dumps(evidence,indent=2))
+          print('BROWSER1952_EXACT_REPEAT',evidence['a']==evidence['b'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mark1952-browser
+          path: ${{ runner.temp }}/mark1952-browser/
+          retention-days: 14
