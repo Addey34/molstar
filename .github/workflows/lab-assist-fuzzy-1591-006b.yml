@@ -12,6 +12,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
           version: 12.15.0
@@ -40,6 +43,10 @@ jobs:
           root="$RUNNER_TEMP/fuzzy1591-dawn-attribution"
           mkdir -p "$root"
           files=(packages/graphics/src/gl/draw-table.ts packages/graphics/src/gl/webgl/shader/points.frag.ts packages/graphics/src/gl/webgpu/shader/points.wgsl.ts packages/graphics/src/gl/_test/draw-table.test.ts)
+          for revision in edf9a5668bf2d389672c724308119a24373072a6 21837ede7af033e51df5b63d16e2883fe86bfe13; do
+            git cat-file -e "$revision^{tree}"
+            for file in "${files[@]}"; do git cat-file -e "$revision:$file"; done
+          done
           for attempt in a1 b1 b2 a2 a3 b3; do
             if [[ "$attempt" == a* ]]; then
               git restore --source=edf9a5668bf2d389672c724308119a24373072a6 -- "${files[@]}"
