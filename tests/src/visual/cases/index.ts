@@ -47,4 +47,6 @@ for (const c of AllCases) {
 }
 
 /** Cases run only when a filter or tags select cases (`--filter`, `--tags`): too slow for every run */
-export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases];
+import { AssistMarking1952Cases } from './assist-marking-1952.js';
+
+export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases, ...AssistMarking1952Cases];
