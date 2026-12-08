@@ -5,6 +5,7 @@
  */
 
 import { type VisualTestCase } from '../framework/test-case.js';
+import { AssistVolume1954Cases } from './assist-volume-1954.js';
 import { ColorSpaceCases } from './color-space.js';
 import { CompositionCases } from './composition.js';
 import { ComputeCases } from './compute.js';
@@ -47,4 +48,4 @@ for (const c of AllCases) {
 }
 
 /** Cases run only when a filter or tags select cases (`--filter`, `--tags`): too slow for every run */
-export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases];
+export const OnDemandCases: VisualTestCase[] = [...ShaderVariantCases, ...AssistVolume1954Cases];
