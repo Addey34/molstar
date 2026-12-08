@@ -167,7 +167,9 @@ function writeContributions(c: DrawContributions, slot: number, values: Values, 
   const textOrImage = (facts & (DrawFact.TextOrImage | DrawFact.GaussianSplats)) !== 0 ? 0.5 : 1;
   c.opacity[slot] = (1 - values.transparencyAverage.ref.value) * alpha * xray * fuzzy * textOrImage;
   let min = 1;
-  if (alpha < 1) min = Math.min(min, 1 - alpha);
+  // Fuzzy points remain translucent at alpha 1, but their radial coverage can approach full opacity.
+  // Use the material alpha as a conservative lower bound on their minimum transparency.
+  if (alpha < 1 || (facts & DrawFact.FuzzyPoints) !== 0) min = Math.min(min, 1 - alpha);
   if (half) min = Math.min(min, 0.5);
   const transparencyMin = (getValue(values, 'transparencyMin') as number | undefined) ?? 0;
   if (transparencyMin > 0) min = Math.min(min, transparencyMin);
