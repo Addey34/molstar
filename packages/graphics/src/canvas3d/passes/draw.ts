@@ -1374,7 +1374,7 @@ export class DrawPass {
     this.imageTarget = image;
     if (image) {
       const output = toBuffer ? 'drawing-buffer' : undefined;
-      this.imageTarget = this.planChain(b, ctx, image, this.planned, props.postprocessing, output);
+      this.imageTarget = this.planChain(b, ctx, image, this.planned, props.postprocessing, output, ctx.phase, false, this.isSceneTransparent(ctx.scene, props));
     }
 
     return offscreen ? this.getColorTarget(ctx, props.postprocessing, ctx.phase) : undefined;
@@ -1398,10 +1398,11 @@ export class DrawPass {
     phase = ctx.phase,
     /** the image is illumination's (`LayerDraw.illumination` of the host's layer drawn after the image stage) */
     illumination = false,
+    mayHaveCoverage = true,
   ): RenderTarget | undefined {
     this.setChainFor(b, ctx, image, phase);
     try {
-      return this.planChainOver(b, ctx, image, products, props, output, phase, illumination);
+      return this.planChainOver(b, ctx, image, products, props, output, phase, illumination, mayHaveCoverage);
     } finally {
       this.chain.setHdr(this.plannedColorType !== 'uint8');
     }
@@ -1502,6 +1503,7 @@ export class DrawPass {
     output: 'drawing-buffer' | RenderTarget | undefined,
     phase: EffectPhase | undefined,
     illumination: boolean,
+    mayHaveCoverage: boolean,
   ): RenderTarget | undefined {
     const { camera, scene, helper } = ctx;
     const overlay = OverlayPass.isEnabled(helper);
@@ -1516,6 +1518,7 @@ export class DrawPass {
     this.overlayIllumination = illumination;
     const io = {
       input: image,
+      mayHaveCoverage,
       output,
       products,
       camera,

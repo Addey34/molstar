@@ -532,10 +532,10 @@ export class MultiSamplePass {
     const pp = props.postprocessing;
     if (!this.hasOutputEffects(ctx, props)) return false;
     if (StereoCamera.is(camera)) {
-      drawPass.planChain(b, { ...ctx, camera: camera.left }, image, products, pp, colorTarget, 'output');
-      drawPass.planChain(b, { ...ctx, camera: camera.right }, image, products, pp, colorTarget, 'output');
+      drawPass.planChain(b, { ...ctx, camera: camera.left }, image, products, pp, colorTarget, 'output', false, drawPass.isSceneTransparent(ctx.scene, props));
+      drawPass.planChain(b, { ...ctx, camera: camera.right }, image, products, pp, colorTarget, 'output', false, drawPass.isSceneTransparent(ctx.scene, props));
     } else {
-      drawPass.planChain(b, { ...ctx, camera }, image, products, pp, colorTarget, 'output');
+      drawPass.planChain(b, { ...ctx, camera }, image, products, pp, colorTarget, 'output', false, drawPass.isSceneTransparent(ctx.scene, props));
     }
     return true;
   }

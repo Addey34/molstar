@@ -3,6 +3,7 @@
  *
  * @author Ludovic Autin <autin@scripps.edu>
  * @author Alexander Rose <alexander.rose@weirdbyte.de>
+ * @author Zuolin Cheng <zuolin8@vt.edu>
  */
 
 import { common } from './chunks/common.glsl.js';
@@ -111,11 +112,33 @@ vec4 getBlurSums(const in vec2 coords) {
     return sums;
 }
 
+#if defined(dDofPass_alpha)
+vec4 getBlurRgba(const in vec2 coords, const in vec4 fallback) {
+    vec2 texelSize = 1.0 / uTexSize;
+    vec4 sums = vec4(0.0);
+    float weights = 0.0;
+    for (int x = 0; x <= 2 * MaxDofSamples; x++) {
+        if (x > 2 * uBlurSamples) break;
+        for (int y = 0; y <= 2 * MaxDofSamples; y++) {
+            if (y > 2 * uBlurSamples) break;
+            vec2 uv = coords + vec2(sampleOffset(x), sampleOffset(y)) * texelSize;
+            float weight = smoothstep(0.0, 1.0, abs(getCOC(uv)));
+            sums += texture2D(tColor, bounded(uv)) * weight;
+            weights += weight;
+        }
+    }
+    return weights > 0.0 ? sums / weights : fallback;
+}
+#endif
+
 // simplification from https://catlikecoding.com/unity/tutorials/advanced-rendering/depth-of-field/
 void main() {
     vec2 uv = gl_FragCoord.xy / uTexSize;
     #if defined(dDofPass_horizontal)
         gl_FragColor = getBlurSums(uv);
+    #elif defined(dDofPass_alpha)
+        vec4 color = texture2D(tColor, bounded(uv));
+        gl_FragColor = mix(color, getBlurRgba(uv, color), smoothstep(0.0, 1.0, abs(getCOC(uv))));
     #else
         vec4 color = texture2D(tColor, bounded(uv));
         vec4 sums = getBlurSums(uv);

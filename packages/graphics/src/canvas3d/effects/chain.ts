@@ -38,6 +38,7 @@ export type EffectChainProps = { readonly enabled: boolean } & { readonly [id: s
 
 /** What the chain draws over: the image so far and the frame's */
 export interface EffectChainIO {
+  readonly mayHaveCoverage?: boolean;
   readonly input: RenderTarget;
   /** where the last effect draws; the chain's `target` where undefined */
   readonly output?: 'drawing-buffer' | RenderTarget;
@@ -403,6 +404,7 @@ export class EffectChain implements EffectHolder {
     if (active.length === 0) return undefined;
     const builder = this.builder.use(b);
     const effectIO = this.io;
+    effectIO.mayHaveCoverage = io.mayHaveCoverage;
     effectIO.products = io.products;
     effectIO.camera = io.camera;
     effectIO.viewport = io.camera.viewport;

@@ -50,6 +50,7 @@ export const DofEffect: ScreenEffect<DofEffectProps> = {
           transparentDepth.texture,
           props.params,
           scene.boundingSphereVisible,
+          io.mayHaveCoverage !== false,
         );
         dof.render(b, io.viewport, io.output);
       },

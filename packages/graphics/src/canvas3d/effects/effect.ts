@@ -204,6 +204,8 @@ export interface EffectLight {
 }
 
 export interface EffectIO {
+  /** Whether the input may carry partial coverage; unknown inputs must conservatively preserve alpha. */
+  readonly mayHaveCoverage?: boolean;
   readonly input: Texture;
   readonly output: RenderPassTarget;
   /** what the frame drew (`FrameProducts`): what the effect declared it reads */
