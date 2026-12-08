@@ -1,0 +1,5593 @@
+{
+  "baseline": "edf9a5668bf2d389672c724308119a24373072a6",
+  "lot001": {
+    "run": 48062556340,
+    "job": 147464120126,
+    "head": "6e3eb698276a93a686721663f4e8107ed263a20c",
+    "attempts": {
+      "a": [
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        }
+      ],
+      "b": [
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        }
+      ]
+    }
+  },
+  "lot002": {
+    "run": 48064106122,
+    "job": 147469493338,
+    "head": "5d10d9a7868f98d5e8fede83e481a9c96498c518",
+    "attempts": {
+      "a": [
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        }
+      ],
+      "b": [
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 431,
+              "over2": 431,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 171
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1506,
+              "over2": 1506,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2960,
+              "over2": 2718,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 249
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 193
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgl2",
+          "prewarm": true,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2754,
+              "over2": 2682,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 409,
+              "over2": 409,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2321,
+              "over2": 2321,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)",
+          "vendor": "Google Inc. (Mesa)"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": false,
+          "preparation": 0,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              },
+              {
+                "kind": "scene",
+                "id": 5
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 5
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 3,
+              "settled": 3,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 204
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 169
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 219
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.3,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 432,
+              "over2": 432,
+              "max": 205
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 170
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 1501,
+              "over2": 1501,
+              "max": 220
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 0.5,
+          "metrics": {
+            "visibility": {
+              "changed": 2944,
+              "over2": 2734,
+              "max": 113
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 248
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 192
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        },
+        {
+          "backend": "webgpu",
+          "prewarm": true,
+          "preparation": 4,
+          "surfaceOpacity": 0.1,
+          "volumeResolutionScale": 1,
+          "metrics": {
+            "visibility": {
+              "changed": 2751,
+              "over2": 2690,
+              "max": 115
+            },
+            "baselineRepeat": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selected": {
+              "changed": 410,
+              "over2": 410,
+              "max": 247
+            },
+            "cleared": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "highlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 194
+            },
+            "restored": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "selectedVsHighlighted": {
+              "changed": 2316,
+              "over2": 2316,
+              "max": 255
+            },
+            "reselected": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            },
+            "final": {
+              "changed": 0,
+              "over2": 0,
+              "max": 0
+            }
+          },
+          "events": {
+            "selected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "cleared": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "highlighted": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "restored": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "reselected": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ],
+            "final": [
+              {
+                "kind": "marking",
+                "id": 4
+              }
+            ]
+          },
+          "work": {
+            "selected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "cleared": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "highlighted": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "restored": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "reselected": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            },
+            "final": {
+              "tracked": 0,
+              "settled": 0,
+              "ready": true
+            }
+          },
+          "renderer": "swiftshader SwiftShader Device (Subzero)",
+          "vendor": "google"
+        }
+      ]
+    }
+  }
+}
