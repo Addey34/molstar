@@ -1374,7 +1374,17 @@ export class DrawPass {
     this.imageTarget = image;
     if (image) {
       const output = toBuffer ? 'drawing-buffer' : undefined;
-      this.imageTarget = this.planChain(b, ctx, image, this.planned, props.postprocessing, output, ctx.phase, false, this.isSceneTransparent(ctx.scene, props));
+      this.imageTarget = this.planChain(
+        b,
+        ctx,
+        image,
+        this.planned,
+        props.postprocessing,
+        output,
+        ctx.phase,
+        false,
+        this.isSceneTransparent(ctx.scene, props),
+      );
     }
 
     return offscreen ? this.getColorTarget(ctx, props.postprocessing, ctx.phase) : undefined;

@@ -953,7 +953,17 @@ export class IlluminationPass {
     this.setupRenderer(ctx, props);
     // the products of the last iteration drawn: a plan that did not draw since (the targets' release) cleared `planned`
     this.planned.copyFrom(this._products);
-    const image = drawPass.planChain(b, ctx, input, this.planned, pp, this.outputTarget, phase, true, drawPass.isSceneTransparent(ctx.scene, props));
+    const image = drawPass.planChain(
+      b,
+      ctx,
+      input,
+      this.planned,
+      pp,
+      this.outputTarget,
+      phase,
+      true,
+      drawPass.isSceneTransparent(ctx.scene, props),
+    );
     // never the drawing buffer: the output is a target
     this._colorTarget = image!;
     this.setColorProduct(this._colorTarget, true, drawPass.chainLinear);
