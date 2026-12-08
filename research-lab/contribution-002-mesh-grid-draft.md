@@ -2,7 +2,7 @@
 
 Target: molstar/molstar master (v6), base edf9a5668bf2d389672c724308119a24373072a6.
 Candidate: [8b88ce32](https://github.com/Addey34/molstar/tree/candidate/mesh-grid-refresh-043-r2).
-Current official Build [47980089489](https://github.com/Addey34/molstar/actions/runs/47980089489) pending. Recheck before any submission.
+Clean official Build [47982185092](https://github.com/Addey34/molstar/actions/runs/47982185092): 8/9 passed at last check, Dawn pending. Recheck before any submission.
 
 ## Suggested issue title
 
@@ -14,16 +14,20 @@ Hi,
 
 I found a mesh culling issue while investigating geometry updates on instanced structure representations in v6.
 
-In `updateUnitsValues`, a geometry-only update can change the mesh's invariant bounding sphere without setting `updateMatrix`. The geometry bounds are updated, but the instance grid can retain the previous cell and batch spheres. Those spheres can then exclude vertices that should be considered by culling.
+In `updateUnitsValues`, a geometry-only update can change the mesh's invariant bounding sphere without setting `updateMatrix`. The geometry bounds are updated, but the instance grid can retain the previous cell and batch spheres. Those spheres can then incorrectly exclude an instance from the draw list.
 
 I reproduced this using the existing `ElementSphereMeshVisual`, with two atoms and four translated copies. With impostors disabled, changing `sizeFactor` from 1 to 8 and `stride` from 1 to 2 grows the actual mesh bounds without changing the instance transforms.
 
 On current master (`edf9a566`), the regression finds 68 transformed vertex-instance occurrences outside their cell or batch sphere in each of two configurations (base transforms and extra transforms). The proposed correction reduces both to zero. Reverting just the production change reproduces both failures again.
 
+I also checked the actual CPU culling draw list in a separate experiment. In a deliberately chosen orthographic frustum intersecting the grown mesh but not the old cell sphere, seven transformed vertices of instance 0 are inside the view. Current master excludes that instance from the draw list; the candidate retains it. Reverting the change reproduces the same exclusion. This checks draw-list behavior, not a framebuffer image.
+
 The change rebuilds the instance grid using the new mesh sphere when the existing matrix-update path has not run and the invariant sphere differs. It reuses `updateTransformData` and refreshes the LOD value version. The tests also check that instance identity, picking, markers and transforms are preserved, and that unchanged bounds do not cause repeated grid rebuilds.
 
 - [Small candidate diff](https://github.com/Addey34/molstar/compare/edf9a5668bf2d389672c724308119a24373072a6...8b88ce32c378d08cbd6a37f746066dd78aed59fd)
 - [Original / candidate / original regression results](https://github.com/Addey34/molstar/actions/runs/47980089524): two expected failures in each original run, two passing tests with the fix, and 85 related tests passing.
+
+- [Independent culling draw-list experiment](https://github.com/Addey34/molstar/actions/runs/47982274243): original A/B draw no instances, candidate draws instance 0; the seven in-frustum vertices are identical across variants.
 
 This is a mesh-specific correction, not a proposed change to all geometry types. I have not measured physical GPU performance or verified a v5 port.
 
@@ -33,7 +37,7 @@ Thanks!
 
 ## Internal review notes — not part of issue body
 
-- Do not claim a visual disappearing-object reproduction from this standalone ElementSphere fixture; the measured oracle is geometric. Prior framebuffer witness was for the combined Blob/grid candidate on the old base, not an isolated non-Blob R2 screenshot. Keep the two defects separate.
+- Do not claim a framebuffer reproduction from this standalone ElementSphere fixture; the measured oracles are geometric enclosure and actual draw-list selection. Prior framebuffer witness was for the combined Blob/grid candidate on the old base, not an isolated non-Blob R2 screenshot. Keep the two defects separate.
 - Current regression exact blobs verified. No relaxed tolerances. 68 is a count of transformed vertex occurrences, not atoms, instances or pixels. The two configurations use four instances each. Geometry bounds shrink may reuse a larger conservative sphere; the test expects exactly one rebuild in this fixture.
 - Full Build status must be refreshed before submission. Add link and exact final status to issue if useful. No guarantee of acceptance or policy approval inferred from previous contribution.
 - Existing issue search is not exhaustive; recheck current upstream and open reports immediately before publication.
