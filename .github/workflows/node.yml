@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: master
+    branches: lab/full-gate-marking-temporal-037-r6
   pull_request:
     branches: master
   workflow_dispatch:
